@@ -102,6 +102,8 @@ bun run build
 
 构建环境需要 bun（或用 node 跑 `scripts/*.ts` 需配 tsx）；构建命令为 `bun run build`，发布目录 `dist/client`。
 
+> ⚠️ **`bun.lock` 里的依赖下载地址固定为官方源 `registry.npmjs.org`，请勿改回国内镜像。** 锁文件会写死每个包的 tarball 直链，若指向 `registry.npmmirror.com` 等镜像，海外 CI / 服务器会因连不上镜像而批量下载失败（Vercel 上表现为 `FailedToOpenSocket downloading tarball`）。在镜像源重建锁文件后，务必确认 `bun.lock` 内没有残留镜像地址。
+
 ## 迁移说明（Next.js → Rspack）
 
 | 维度 | Next.js 16 | 现在 |
