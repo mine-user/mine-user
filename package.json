@@ -1,36 +1,54 @@
 {
   "name": "meredith-cook-blog",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
+  "description": "张文涛的个人博客 —— 基于 Rspack（Rsbuild）的静态站点",
   "scripts": {
-    "dev": "next dev",
-    "gen-static": "bun scripts/gen-static.ts",
-    "prebuild": "bun run gen-static",
-    "build": "next build",
-    "start": "next start"
+    "dev": "bun scripts/dev.ts",
+    "prebuild": "bun scripts/sync-fonts.ts",
+    "build": "bun run build:client && bun run build:static && bun run build:og && bun run build:ssg",
+    "build:client": "rsbuild build",
+    "build:static": "bun scripts/gen-static.ts",
+    "build:og": "bun scripts/gen-og.tsx",
+    "build:ssg": "bun scripts/build-ssg.ts",
+    "start": "bun server/index.ts",
+    "preview": "bun server/index.ts",
+    "gen:static": "bun scripts/gen-static.ts",
+    "gen:og": "bun scripts/gen-og.tsx",
+    "gen:covers": "bun scripts/gen-demo-covers.ts",
+    "sync:fonts": "bun scripts/sync-fonts.ts",
+    "check:tokens": "bun scripts/check-tokens.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource/noto-serif-sc": "^5.3.1",
     "gray-matter": "^4.0.3",
     "highlight.js": "^11.12.0",
     "lightense-images": "^1.0.17",
-    "lucide-react": "^1.82.0",
-    "next": "^16.4.6",
+    "lucide-react": "^1.83.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
+    "satori": "^0.63.2",
     "wawoff2": "^2.0.1"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@rsbuild/core": "^2.3.5",
+    "@rsbuild/plugin-react": "^2.1.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@unocss/postcss": "^66.13.0",
-    "png-to-ico": "^3.0.2",
+    "postcss": "^8.5.6",
     "typescript": "^7.0.2",
     "unocss": "^66.13.0"
+  },
+  "overrides": {
+    "highlight.js": "^11.12.0"
   }
 }

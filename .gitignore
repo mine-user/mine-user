@@ -1,16 +1,24 @@
 node_modules/
-.next/
-out/
+dist/
+assets/fonts/
 *.log
 *.tsbuildinfo
 .DS_Store
 
-# 工作区/IDE 状态
+# 工作区 / IDE 状态
 .trae/
 .screenshots/
 
-# 图片文件（通过其他方式上传）
-public/images/
+# 构建期生成的数据（由 scripts/gen-static.ts 生成到 public/ 或 dist/client/）
+public/__route-data.json
+public/search.json
+public/feed.xml
+public/robots.txt
+public/sitemap.xml
+public/manifest.webmanifest
+
+# 本项目以 bun 为准，npm 的锁文件不入库
+package-lock.json
 
 # 环境变量与密钥（微信公众号等凭据）
 .env
