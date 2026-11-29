@@ -215,463 +215,463 @@
 
     "@types/estree-jsx": ["@types/estree-jsx@1.0.5", "https://registry.npmjs.org/@types/estree-jsx/-/estree-jsx-1.0.5.tgz", { "dependencies": { "@types/estree": "*" } }, "sha512-52CcUVNFyfb1A2ALocQw/Dd1BQFNmSdkuC3BkZ6iqhdMfQz7JWOFRuJFloOzjk+6WijU56m9oKXFAXc7o3Towg=="],
 
-    "@types/hast": ["@types/hast@3.0.5", "https://registry.npmjs.org@types/hast/-/hast-3.0.5.tgz", { "dependencies": { "@types/unist": "*" } }, ""],
+    "@types/hast": ["@types/hast@3.0.5", "https://registry.npmjs.org/@types/hast/-/hast-3.0.5.tgz", { "dependencies": { "@types/unist": "*" } }, ""],
 
-    "@types/mdast": ["@types/mdast@4.0.4", "https://registry.npmjs.org@types/mdast/-/mdast-4.0.4.tgz", { "dependencies": { "@types/unist": "*" } }, ""],
+    "@types/mdast": ["@types/mdast@4.0.4", "https://registry.npmjs.org/@types/mdast/-/mdast-4.0.4.tgz", { "dependencies": { "@types/unist": "*" } }, ""],
 
-    "@types/ms": ["@types/ms@2.1.0", "https://registry.npmjs.org@types/ms/-/ms-2.1.0.tgz", {}, ""],
+    "@types/ms": ["@types/ms@2.1.0", "https://registry.npmjs.org/@types/ms/-/ms-2.1.0.tgz", {}, ""],
 
-    "@types/node": ["@types/node@26.6.11", "https://registry.npmjs.org@types/node/-/node-26.6.11.tgz", { "dependencies": { "undici-types": "~8.9.0" } }, ""],
+    "@types/node": ["@types/node@26.6.11", "https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz", { "dependencies": { "undici-types": "~8.9.0" } }, ""],
 
-    "@types/react": ["@types/react@19.3.3", "https://registry.npmjs.org@types/react/-/react-19.3.3.tgz", { "dependencies": { "csstype": "^3.2.2" } }, ""],
+    "@types/react": ["@types/react@19.3.3", "https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz", { "dependencies": { "csstype": "^3.2.2" } }, ""],
 
-    "@types/react-dom": ["@types/react-dom@19.3.0", "https://registry.npmjs.org@types/react-dom/-/react-dom-19.3.0.tgz", { "peerDependencies": { "@types/react": "^19.3.0" } }, ""],
+    "@types/react-dom": ["@types/react-dom@19.3.0", "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz", { "peerDependencies": { "@types/react": "^19.3.0" } }, ""],
 
-    "@types/unist": ["@types/unist@3.0.3", "https://registry.npmjs.org@types/unist/-/unist-3.0.3.tgz", {}, ""],
+    "@types/unist": ["@types/unist@3.0.3", "https://registry.npmjs.org/@types/unist/-/unist-3.0.3.tgz", {}, ""],
 
-    "@typescript/typescript-linux-x64": ["@typescript/typescript-linux-x64@7.0.2", "https://registry.npmjs.org@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz", { "os": "linux", "cpu": "x64" }, ""],
+    "@typescript/typescript-linux-x64": ["@typescript/typescript-linux-x64@7.0.2", "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz", { "os": "linux", "cpu": "x64" }, ""],
 
-    "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "https://registry.npmjs.org@ungap/structured-clone/-/structured-clone-1.4.0.tgz", {}, ""],
+    "@ungap/structured-clone": ["@ungap/structured-clone@1.4.0", "https://registry.npmjs.org/@ungap/structured-clone/-/structured-clone-1.4.0.tgz", {}, ""],
 
-    "@unocss/autocomplete": ["@unocss/autocomplete@66.13.0", "https://registry.npmjs.org@unocss/autocomplete/-/autocomplete-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "fzf": "^0.5.2" } }, ""],
+    "@unocss/autocomplete": ["@unocss/autocomplete@66.13.0", "https://registry.npmjs.org/@unocss/autocomplete/-/autocomplete-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "fzf": "^0.5.2" } }, ""],
 
-    "@unocss/cli": ["@unocss/cli@66.13.0", "https://registry.npmjs.org@unocss/cli/-/cli-66.13.0.tgz", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@unocss/config": "66.13.0", "@unocss/core": "66.13.0", "@unocss/preset-wind3": "66.13.0", "@unocss/preset-wind4": "66.13.0", "@unocss/transformer-directives": "66.13.0", "cac": "^7.1.0", "chokidar": "^5.0.0", "colorette": "^2.0.20", "consola": "^3.4.2", "magic-string": "^1.4.4", "pathe": "^2.0.3", "perfect-debounce": "^2.1.0", "tinyglobby": "^0.2.17", "unplugin-utils": "^0.3.2" }, "bin": { "unocss": "bin/unocss.mjs" } }, ""],
+    "@unocss/cli": ["@unocss/cli@66.13.0", "https://registry.npmjs.org/@unocss/cli/-/cli-66.13.0.tgz", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@unocss/config": "66.13.0", "@unocss/core": "66.13.0", "@unocss/preset-wind3": "66.13.0", "@unocss/preset-wind4": "66.13.0", "@unocss/transformer-directives": "66.13.0", "cac": "^7.1.0", "chokidar": "^5.0.0", "colorette": "^2.0.20", "consola": "^3.4.2", "magic-string": "^1.4.4", "pathe": "^2.0.3", "perfect-debounce": "^2.1.0", "tinyglobby": "^0.2.17", "unplugin-utils": "^0.3.2" }, "bin": { "unocss": "bin/unocss.mjs" } }, ""],
 
-    "@unocss/config": ["@unocss/config@66.13.0", "https://registry.npmjs.org@unocss/config/-/config-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "colorette": "^2.0.20", "consola": "^3.4.2", "unconfig": "^7.5.0" } }, ""],
+    "@unocss/config": ["@unocss/config@66.13.0", "https://registry.npmjs.org/@unocss/config/-/config-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "colorette": "^2.0.20", "consola": "^3.4.2", "unconfig": "^7.5.0" } }, ""],
 
-    "@unocss/core": ["@unocss/core@66.13.0", "https://registry.npmjs.org@unocss/core/-/core-66.13.0.tgz", { "dependencies": { "magic-string": "^1.4.4", "unconfig": "^7.5.0" } }, ""],
+    "@unocss/core": ["@unocss/core@66.13.0", "https://registry.npmjs.org/@unocss/core/-/core-66.13.0.tgz", { "dependencies": { "magic-string": "^1.4.4", "unconfig": "^7.5.0" } }, ""],
 
-    "@unocss/extractor-arbitrary-variants": ["@unocss/extractor-arbitrary-variants@66.13.0", "https://registry.npmjs.org@unocss/extractor-arbitrary-variants/-/extractor-arbitrary-variants-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0" } }, ""],
+    "@unocss/extractor-arbitrary-variants": ["@unocss/extractor-arbitrary-variants@66.13.0", "https://registry.npmjs.org/@unocss/extractor-arbitrary-variants/-/extractor-arbitrary-variants-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0" } }, ""],
 
-    "@unocss/inspector": ["@unocss/inspector@66.13.0", "https://registry.npmjs.org@unocss/inspector/-/inspector-66.13.0.tgz", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@unocss/autocomplete": "66.13.0", "@unocss/config": "66.13.0", "@unocss/core": "66.13.0", "@unocss/preset-mini": "66.13.0", "@unocss/rule-utils": "66.13.0", "devframe": "^1.2.6", "magic-string": "^1.4.4", "tinyglobby": "^0.2.17", "unplugin-utils": "^0.3.2" }, "peerDependencies": { "vite": "^5.0.0-0 || ^6.0.0-0 || ^7.0.0-0 || ^8.0.0-0" } }, ""],
+    "@unocss/inspector": ["@unocss/inspector@66.13.0", "https://registry.npmjs.org/@unocss/inspector/-/inspector-66.13.0.tgz", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@unocss/autocomplete": "66.13.0", "@unocss/config": "66.13.0", "@unocss/core": "66.13.0", "@unocss/preset-mini": "66.13.0", "@unocss/rule-utils": "66.13.0", "devframe": "^1.2.6", "magic-string": "^1.4.4", "tinyglobby": "^0.2.17", "unplugin-utils": "^0.3.2" }, "peerDependencies": { "vite": "^5.0.0-0 || ^6.0.0-0 || ^7.0.0-0 || ^8.0.0-0" } }, ""],
 
-    "@unocss/postcss": ["@unocss/postcss@66.13.0", "https://registry.npmjs.org@unocss/postcss/-/postcss-66.13.0.tgz", { "dependencies": { "@unocss/config": "66.13.0", "@unocss/core": "66.13.0", "@unocss/rule-utils": "66.13.0", "css-tree": "^3.2.1", "postcss": "^8.5.31", "tinyglobby": "^0.2.17" }, "peerDependencies": { "postcss": "^8.4.21" } }, ""],
+    "@unocss/postcss": ["@unocss/postcss@66.13.0", "https://registry.npmjs.org/@unocss/postcss/-/postcss-66.13.0.tgz", { "dependencies": { "@unocss/config": "66.13.0", "@unocss/core": "66.13.0", "@unocss/rule-utils": "66.13.0", "css-tree": "^3.2.1", "postcss": "^8.5.31", "tinyglobby": "^0.2.17" }, "peerDependencies": { "postcss": "^8.4.21" } }, ""],
 
-    "@unocss/preset-attributify": ["@unocss/preset-attributify@66.13.0", "https://registry.npmjs.org@unocss/preset-attributify/-/preset-attributify-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0" } }, ""],
+    "@unocss/preset-attributify": ["@unocss/preset-attributify@66.13.0", "https://registry.npmjs.org/@unocss/preset-attributify/-/preset-attributify-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0" } }, ""],
 
-    "@unocss/preset-icons": ["@unocss/preset-icons@66.13.0", "https://registry.npmjs.org@unocss/preset-icons/-/preset-icons-66.13.0.tgz", { "dependencies": { "@iconify/types": "^2.0.0", "@iconify/utils": "^3.1.7", "@unocss/core": "66.13.0", "ofetch": "^1.5.1" } }, ""],
+    "@unocss/preset-icons": ["@unocss/preset-icons@66.13.0", "https://registry.npmjs.org/@unocss/preset-icons/-/preset-icons-66.13.0.tgz", { "dependencies": { "@iconify/types": "^2.0.0", "@iconify/utils": "^3.1.7", "@unocss/core": "66.13.0", "ofetch": "^1.5.1" } }, ""],
 
-    "@unocss/preset-mini": ["@unocss/preset-mini@66.13.0", "https://registry.npmjs.org@unocss/preset-mini/-/preset-mini-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/extractor-arbitrary-variants": "66.13.0", "@unocss/rule-utils": "66.13.0" } }, ""],
+    "@unocss/preset-mini": ["@unocss/preset-mini@66.13.0", "https://registry.npmjs.org/@unocss/preset-mini/-/preset-mini-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/extractor-arbitrary-variants": "66.13.0", "@unocss/rule-utils": "66.13.0" } }, ""],
 
-    "@unocss/preset-tagify": ["@unocss/preset-tagify@66.13.0", "https://registry.npmjs.org@unocss/preset-tagify/-/preset-tagify-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0" } }, ""],
+    "@unocss/preset-tagify": ["@unocss/preset-tagify@66.13.0", "https://registry.npmjs.org/@unocss/preset-tagify/-/preset-tagify-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0" } }, ""],
 
-    "@unocss/preset-typography": ["@unocss/preset-typography@66.13.0", "https://registry.npmjs.org@unocss/preset-typography/-/preset-typography-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/rule-utils": "66.13.0" } }, ""],
+    "@unocss/preset-typography": ["@unocss/preset-typography@66.13.0", "https://registry.npmjs.org/@unocss/preset-typography/-/preset-typography-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/rule-utils": "66.13.0" } }, ""],
 
-    "@unocss/preset-uno": ["@unocss/preset-uno@66.13.0", "https://registry.npmjs.org@unocss/preset-uno/-/preset-uno-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/preset-wind3": "66.13.0" } }, ""],
+    "@unocss/preset-uno": ["@unocss/preset-uno@66.13.0", "https://registry.npmjs.org/@unocss/preset-uno/-/preset-uno-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/preset-wind3": "66.13.0" } }, ""],
 
-    "@unocss/preset-web-fonts": ["@unocss/preset-web-fonts@66.13.0", "https://registry.npmjs.org@unocss/preset-web-fonts/-/preset-web-fonts-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "ofetch": "^1.5.1" } }, ""],
+    "@unocss/preset-web-fonts": ["@unocss/preset-web-fonts@66.13.0", "https://registry.npmjs.org/@unocss/preset-web-fonts/-/preset-web-fonts-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "ofetch": "^1.5.1" } }, ""],
 
-    "@unocss/preset-wind": ["@unocss/preset-wind@66.13.0", "https://registry.npmjs.org@unocss/preset-wind/-/preset-wind-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/preset-wind3": "66.13.0" } }, ""],
+    "@unocss/preset-wind": ["@unocss/preset-wind@66.13.0", "https://registry.npmjs.org/@unocss/preset-wind/-/preset-wind-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/preset-wind3": "66.13.0" } }, ""],
 
-    "@unocss/preset-wind3": ["@unocss/preset-wind3@66.13.0", "https://registry.npmjs.org@unocss/preset-wind3/-/preset-wind3-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/preset-mini": "66.13.0", "@unocss/rule-utils": "66.13.0" } }, ""],
+    "@unocss/preset-wind3": ["@unocss/preset-wind3@66.13.0", "https://registry.npmjs.org/@unocss/preset-wind3/-/preset-wind3-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/preset-mini": "66.13.0", "@unocss/rule-utils": "66.13.0" } }, ""],
 
-    "@unocss/preset-wind4": ["@unocss/preset-wind4@66.13.0", "https://registry.npmjs.org@unocss/preset-wind4/-/preset-wind4-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/extractor-arbitrary-variants": "66.13.0", "@unocss/rule-utils": "66.13.0" } }, ""],
+    "@unocss/preset-wind4": ["@unocss/preset-wind4@66.13.0", "https://registry.npmjs.org/@unocss/preset-wind4/-/preset-wind4-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/extractor-arbitrary-variants": "66.13.0", "@unocss/rule-utils": "66.13.0" } }, ""],
 
-    "@unocss/rollup": ["@unocss/rollup@66.13.0", "https://registry.npmjs.org@unocss/rollup/-/rollup-66.13.0.tgz", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@unocss/config": "66.13.0", "@unocss/core": "66.13.0", "chokidar": "^5.0.0", "magic-string": "^1.4.4", "pathe": "^2.0.3", "tinyglobby": "^0.2.17", "unplugin-utils": "^0.3.2" }, "peerDependencies": { "rolldown": "^1.0.0", "rollup": "^4.0.0" }, "optionalPeers": ["rollup"] }, ""],
+    "@unocss/rollup": ["@unocss/rollup@66.13.0", "https://registry.npmjs.org/@unocss/rollup/-/rollup-66.13.0.tgz", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@unocss/config": "66.13.0", "@unocss/core": "66.13.0", "chokidar": "^5.0.0", "magic-string": "^1.4.4", "pathe": "^2.0.3", "tinyglobby": "^0.2.17", "unplugin-utils": "^0.3.2" }, "peerDependencies": { "rolldown": "^1.0.0", "rollup": "^4.0.0" }, "optionalPeers": ["rollup"] }, ""],
 
-    "@unocss/rule-utils": ["@unocss/rule-utils@66.13.0", "https://registry.npmjs.org@unocss/rule-utils/-/rule-utils-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "magic-string": "^1.4.4" } }, ""],
+    "@unocss/rule-utils": ["@unocss/rule-utils@66.13.0", "https://registry.npmjs.org/@unocss/rule-utils/-/rule-utils-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "magic-string": "^1.4.4" } }, ""],
 
-    "@unocss/transformer-attributify-jsx": ["@unocss/transformer-attributify-jsx@66.13.0", "https://registry.npmjs.org@unocss/transformer-attributify-jsx/-/transformer-attributify-jsx-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "magic-string": "^1.4.4", "oxc-parser": "^0.153.0", "oxc-walker": "^1.1.1" } }, ""],
+    "@unocss/transformer-attributify-jsx": ["@unocss/transformer-attributify-jsx@66.13.0", "https://registry.npmjs.org/@unocss/transformer-attributify-jsx/-/transformer-attributify-jsx-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "magic-string": "^1.4.4", "oxc-parser": "^0.153.0", "oxc-walker": "^1.1.1" } }, ""],
 
-    "@unocss/transformer-compile-class": ["@unocss/transformer-compile-class@66.13.0", "https://registry.npmjs.org@unocss/transformer-compile-class/-/transformer-compile-class-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0" } }, ""],
+    "@unocss/transformer-compile-class": ["@unocss/transformer-compile-class@66.13.0", "https://registry.npmjs.org/@unocss/transformer-compile-class/-/transformer-compile-class-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0" } }, ""],
 
-    "@unocss/transformer-directives": ["@unocss/transformer-directives@66.13.0", "https://registry.npmjs.org@unocss/transformer-directives/-/transformer-directives-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/rule-utils": "66.13.0", "css-tree": "^3.2.1", "magic-string": "^1.4.4" } }, ""],
+    "@unocss/transformer-directives": ["@unocss/transformer-directives@66.13.0", "https://registry.npmjs.org/@unocss/transformer-directives/-/transformer-directives-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0", "@unocss/rule-utils": "66.13.0", "css-tree": "^3.2.1", "magic-string": "^1.4.4" } }, ""],
 
-    "@unocss/transformer-variant-group": ["@unocss/transformer-variant-group@66.13.0", "https://registry.npmjs.org@unocss/transformer-variant-group/-/transformer-variant-group-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0" } }, ""],
+    "@unocss/transformer-variant-group": ["@unocss/transformer-variant-group@66.13.0", "https://registry.npmjs.org/@unocss/transformer-variant-group/-/transformer-variant-group-66.13.0.tgz", { "dependencies": { "@unocss/core": "66.13.0" } }, ""],
 
-    "@unocss/vite": ["@unocss/vite@66.13.0", "https://registry.npmjs.org@unocss/vite/-/vite-66.13.0.tgz", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@unocss/config": "66.13.0", "@unocss/core": "66.13.0", "@unocss/inspector": "66.13.0", "chokidar": "^5.0.0", "magic-string": "^1.4.4", "pathe": "^2.0.3", "tinyglobby": "^0.2.17", "unplugin-utils": "^0.3.2" }, "peerDependencies": { "vite": "^5.0.0-0 || ^6.0.0-0 || ^7.0.0-0 || ^8.0.0-0" } }, ""],
+    "@unocss/vite": ["@unocss/vite@66.13.0", "https://registry.npmjs.org/@unocss/vite/-/vite-66.13.0.tgz", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@unocss/config": "66.13.0", "@unocss/core": "66.13.0", "@unocss/inspector": "66.13.0", "chokidar": "^5.0.0", "magic-string": "^1.4.4", "pathe": "^2.0.3", "tinyglobby": "^0.2.17", "unplugin-utils": "^0.3.2" }, "peerDependencies": { "vite": "^5.0.0-0 || ^6.0.0-0 || ^7.0.0-0 || ^8.0.0-0" } }, ""],
 
-    "argparse": ["argparse@2.0.1", "https://registry.npmjs.orgargparse/-/argparse-2.0.1.tgz", {}, ""],
+    "argparse": ["argparse@2.0.1", "https://registry.npmjs.org/argparse/-/argparse-2.0.1.tgz", {}, ""],
 
-    "bail": ["bail@2.0.2", "https://registry.npmjs.orgbail/-/bail-2.0.2.tgz", {}, ""],
+    "bail": ["bail@2.0.2", "https://registry.npmjs.org/bail/-/bail-2.0.2.tgz", {}, ""],
 
-    "base64-js": ["base64-js@0.0.8", "https://registry.npmjs.orgbase64-js/-/base64-js-0.0.8.tgz", {}, ""],
+    "base64-js": ["base64-js@0.0.8", "https://registry.npmjs.org/base64-js/-/base64-js-0.0.8.tgz", {}, ""],
 
-    "cac": ["cac@7.1.1", "https://registry.npmjs.orgcac/-/cac-7.1.1.tgz", {}, ""],
+    "cac": ["cac@7.1.1", "https://registry.npmjs.org/cac/-/cac-7.1.1.tgz", {}, ""],
 
-    "camelize": ["camelize@1.0.1", "https://registry.npmjs.orgcamelize/-/camelize-1.0.1.tgz", {}, ""],
+    "camelize": ["camelize@1.0.1", "https://registry.npmjs.org/camelize/-/camelize-1.0.1.tgz", {}, ""],
 
-    "ccount": ["ccount@2.0.1", "https://registry.npmjs.orgccount/-/ccount-2.0.1.tgz", {}, ""],
+    "ccount": ["ccount@2.0.1", "https://registry.npmjs.org/ccount/-/ccount-2.0.1.tgz", {}, ""],
 
-    "character-entities": ["character-entities@2.0.2", "https://registry.npmjs.orgcharacter-entities/-/character-entities-2.0.2.tgz", {}, ""],
+    "character-entities": ["character-entities@2.0.2", "https://registry.npmjs.org/character-entities/-/character-entities-2.0.2.tgz", {}, ""],
 
-    "character-entities-html4": ["character-entities-html4@2.1.0", "https://registry.npmjs.orgcharacter-entities-html4/-/character-entities-html4-2.1.0.tgz", {}, ""],
+    "character-entities-html4": ["character-entities-html4@2.1.0", "https://registry.npmjs.org/character-entities-html4/-/character-entities-html4-2.1.0.tgz", {}, ""],
 
-    "character-entities-legacy": ["character-entities-legacy@3.0.0", "https://registry.npmjs.orgcharacter-entities-legacy/-/character-entities-legacy-3.0.0.tgz", {}, ""],
+    "character-entities-legacy": ["character-entities-legacy@3.0.0", "https://registry.npmjs.org/character-entities-legacy/-/character-entities-legacy-3.0.0.tgz", {}, ""],
 
-    "character-reference-invalid": ["character-reference-invalid@2.0.1", "https://registry.npmjs.orgcharacter-reference-invalid/-/character-reference-invalid-2.0.1.tgz", {}, ""],
+    "character-reference-invalid": ["character-reference-invalid@2.0.1", "https://registry.npmjs.org/character-reference-invalid/-/character-reference-invalid-2.0.1.tgz", {}, ""],
 
-    "chokidar": ["chokidar@5.0.0", "https://registry.npmjs.orgchokidar/-/chokidar-5.0.0.tgz", { "dependencies": { "readdirp": "^5.0.0" } }, ""],
+    "chokidar": ["chokidar@5.0.0", "https://registry.npmjs.org/chokidar/-/chokidar-5.0.0.tgz", { "dependencies": { "readdirp": "^5.0.0" } }, ""],
 
-    "color-name": ["color-name@1.1.4", "https://registry.npmjs.orgcolor-name/-/color-name-1.1.4.tgz", {}, ""],
+    "color-name": ["color-name@1.1.4", "https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz", {}, ""],
 
-    "colorette": ["colorette@2.0.20", "https://registry.npmjs.orgcolorette/-/colorette-2.0.20.tgz", {}, ""],
+    "colorette": ["colorette@2.0.20", "https://registry.npmjs.org/colorette/-/colorette-2.0.20.tgz", {}, ""],
 
-    "comma-separated-tokens": ["comma-separated-tokens@2.0.3", "https://registry.npmjs.orgcomma-separated-tokens/-/comma-separated-tokens-2.0.3.tgz", {}, ""],
+    "comma-separated-tokens": ["comma-separated-tokens@2.0.3", "https://registry.npmjs.org/comma-separated-tokens/-/comma-separated-tokens-2.0.3.tgz", {}, ""],
 
-    "consola": ["consola@3.4.2", "https://registry.npmjs.orgconsola/-/consola-3.4.2.tgz", {}, ""],
+    "consola": ["consola@3.4.2", "https://registry.npmjs.org/consola/-/consola-3.4.2.tgz", {}, ""],
 
-    "crossws": ["crossws@0.4.17", "https://registry.npmjs.orgcrossws/-/crossws-0.4.17.tgz", { "peerDependencies": { "srvx": ">=0.11.5" } }, ""],
+    "crossws": ["crossws@0.4.17", "https://registry.npmjs.org/crossws/-/crossws-0.4.17.tgz", { "peerDependencies": { "srvx": ">=0.11.5" } }, ""],
 
-    "css-background-parser": ["css-background-parser@0.1.0", "https://registry.npmjs.orgcss-background-parser/-/css-background-parser-0.1.0.tgz", {}, ""],
+    "css-background-parser": ["css-background-parser@0.1.0", "https://registry.npmjs.org/css-background-parser/-/css-background-parser-0.1.0.tgz", {}, ""],
 
-    "css-box-shadow": ["css-box-shadow@1.0.0-3", "https://registry.npmjs.orgcss-box-shadow/-/css-box-shadow-1.0.0-3.tgz", {}, ""],
+    "css-box-shadow": ["css-box-shadow@1.0.0-3", "https://registry.npmjs.org/css-box-shadow/-/css-box-shadow-1.0.0-3.tgz", {}, ""],
 
-    "css-color-keywords": ["css-color-keywords@1.0.0", "https://registry.npmjs.orgcss-color-keywords/-/css-color-keywords-1.0.0.tgz", {}, ""],
+    "css-color-keywords": ["css-color-keywords@1.0.0", "https://registry.npmjs.org/css-color-keywords/-/css-color-keywords-1.0.0.tgz", {}, ""],
 
-    "css-gradient-parser": ["css-gradient-parser@0.0.17", "https://registry.npmjs.orgcss-gradient-parser/-/css-gradient-parser-0.0.17.tgz", {}, ""],
+    "css-gradient-parser": ["css-gradient-parser@0.0.17", "https://registry.npmjs.org/css-gradient-parser/-/css-gradient-parser-0.0.17.tgz", {}, ""],
 
-    "css-to-react-native": ["css-to-react-native@3.2.0", "https://registry.npmjs.orgcss-to-react-native/-/css-to-react-native-3.2.0.tgz", { "dependencies": { "camelize": "^1.0.0", "css-color-keywords": "^1.0.0", "postcss-value-parser": "^4.0.2" } }, ""],
+    "css-to-react-native": ["css-to-react-native@3.2.0", "https://registry.npmjs.org/css-to-react-native/-/css-to-react-native-3.2.0.tgz", { "dependencies": { "camelize": "^1.0.0", "css-color-keywords": "^1.0.0", "postcss-value-parser": "^4.0.2" } }, ""],
 
-    "css-tree": ["css-tree@3.2.1", "https://registry.npmjs.orgcss-tree/-/css-tree-3.2.1.tgz", { "dependencies": { "mdn-data": "2.27.1", "source-map-js": "^1.2.1" } }, ""],
+    "css-tree": ["css-tree@3.2.1", "https://registry.npmjs.org/css-tree/-/css-tree-3.2.1.tgz", { "dependencies": { "mdn-data": "2.27.1", "source-map-js": "^1.2.1" } }, ""],
 
-    "csstype": ["csstype@3.2.4", "https://registry.npmjs.orgcsstype/-/csstype-3.2.4.tgz", {}, ""],
+    "csstype": ["csstype@3.2.4", "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz", {}, ""],
 
-    "debug": ["debug@4.4.3", "https://registry.npmjs.orgdebug/-/debug-4.4.3.tgz", { "dependencies": { "ms": "^2.1.3" } }, ""],
+    "debug": ["debug@4.4.3", "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz", { "dependencies": { "ms": "^2.1.3" } }, ""],
 
-    "decode-named-character-reference": ["decode-named-character-reference@1.3.0", "https://registry.npmjs.orgdecode-named-character-reference/-/decode-named-character-reference-1.3.0.tgz", { "dependencies": { "character-entities": "^2.0.0" } }, ""],
+    "decode-named-character-reference": ["decode-named-character-reference@1.3.0", "https://registry.npmjs.org/decode-named-character-reference/-/decode-named-character-reference-1.3.0.tgz", { "dependencies": { "character-entities": "^2.0.0" } }, ""],
 
-    "defu": ["defu@6.1.7", "https://registry.npmjs.orgdefu/-/defu-6.1.7.tgz", {}, ""],
+    "defu": ["defu@6.1.7", "https://registry.npmjs.org/defu/-/defu-6.1.7.tgz", {}, ""],
 
-    "dequal": ["dequal@2.0.3", "https://registry.npmjs.orgdequal/-/dequal-2.0.3.tgz", {}, ""],
+    "dequal": ["dequal@2.0.3", "https://registry.npmjs.org/dequal/-/dequal-2.0.3.tgz", {}, ""],
 
-    "destr": ["destr@2.0.5", "https://registry.npmjs.orgdestr/-/destr-2.0.5.tgz", {}, ""],
+    "destr": ["destr@2.0.5", "https://registry.npmjs.org/destr/-/destr-2.0.5.tgz", {}, ""],
 
-    "detect-libc": ["detect-libc@2.1.2", "https://registry.npmjs.orgdetect-libc/-/detect-libc-2.1.2.tgz", {}, ""],
+    "detect-libc": ["detect-libc@2.1.2", "https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz", {}, ""],
 
-    "devframe": ["devframe@1.4.0", "https://registry.npmjs.orgdevframe/-/devframe-1.4.0.tgz", { "dependencies": { "crossws": "^0.4.17", "h3": "^2.0.8", "nostics": "^1.4.0", "pathe": "^2.0.3" }, "peerDependencies": { "@devframes/agentic": "1.4.0", "cac": "^7.0.0" }, "optionalPeers": ["@devframes/agentic"], "bin": "bin/devframe.mjs" }, ""],
+    "devframe": ["devframe@1.4.0", "https://registry.npmjs.org/devframe/-/devframe-1.4.0.tgz", { "dependencies": { "crossws": "^0.4.17", "h3": "^2.0.8", "nostics": "^1.4.0", "pathe": "^2.0.3" }, "peerDependencies": { "@devframes/agentic": "1.4.0", "cac": "^7.0.0" }, "optionalPeers": ["@devframes/agentic"], "bin": "bin/devframe.mjs" }, ""],
 
-    "devlop": ["devlop@1.1.0", "https://registry.npmjs.orgdevlop/-/devlop-1.1.0.tgz", { "dependencies": { "dequal": "^2.0.0" } }, ""],
+    "devlop": ["devlop@1.1.0", "https://registry.npmjs.org/devlop/-/devlop-1.1.0.tgz", { "dependencies": { "dequal": "^2.0.0" } }, ""],
 
-    "emoji-regex-xs": ["emoji-regex-xs@2.0.1", "https://registry.npmjs.orgemoji-regex-xs/-/emoji-regex-xs-2.0.1.tgz", {}, ""],
+    "emoji-regex-xs": ["emoji-regex-xs@2.0.1", "https://registry.npmjs.org/emoji-regex-xs/-/emoji-regex-xs-2.0.1.tgz", {}, ""],
 
-    "entities": ["entities@9.0.0", "https://registry.npmjs.orgentities/-/entities-9.0.0.tgz", {}, ""],
+    "entities": ["entities@9.0.0", "https://registry.npmjs.org/entities/-/entities-9.0.0.tgz", {}, ""],
 
-    "escape-html": ["escape-html@1.0.3", "https://registry.npmjs.orgescape-html/-/escape-html-1.0.3.tgz", {}, ""],
+    "escape-html": ["escape-html@1.0.3", "https://registry.npmjs.org/escape-html/-/escape-html-1.0.3.tgz", {}, ""],
 
-    "escape-string-regexp": ["escape-string-regexp@5.0.0", "https://registry.npmjs.orgescape-string-regexp/-/escape-string-regexp-5.0.0.tgz", {}, ""],
+    "escape-string-regexp": ["escape-string-regexp@5.0.0", "https://registry.npmjs.org/escape-string-regexp/-/escape-string-regexp-5.0.0.tgz", {}, ""],
 
-    "esprima": ["esprima@4.0.1", "https://registry.npmjs.orgesprima/-/esprima-4.0.1.tgz", { "bin": { "esparse": "bin/esparse.js", "esvalidate": "bin/esvalidate.js" } }, ""],
+    "esprima": ["esprima@4.0.1", "https://registry.npmjs.org/esprima/-/esprima-4.0.1.tgz", { "bin": { "esparse": "bin/esparse.js", "esvalidate": "bin/esvalidate.js" } }, ""],
 
-    "estree-util-is-identifier-name": ["estree-util-is-identifier-name@3.0.0", "https://registry.npmjs.orgestree-util-is-identifier-name/-/estree-util-is-identifier-name-3.0.0.tgz", {}, ""],
+    "estree-util-is-identifier-name": ["estree-util-is-identifier-name@3.0.0", "https://registry.npmjs.org/estree-util-is-identifier-name/-/estree-util-is-identifier-name-3.0.0.tgz", {}, ""],
 
-    "extend": ["extend@3.0.2", "https://registry.npmjs.orgextend/-/extend-3.0.2.tgz", {}, ""],
+    "extend": ["extend@3.0.2", "https://registry.npmjs.org/extend/-/extend-3.0.2.tgz", {}, ""],
 
-    "extend-shallow": ["extend-shallow@2.0.1", "https://registry.npmjs.orgextend-shallow/-/extend-shallow-2.0.1.tgz", { "dependencies": { "is-extendable": "^0.1.0" } }, ""],
+    "extend-shallow": ["extend-shallow@2.0.1", "https://registry.npmjs.org/extend-shallow/-/extend-shallow-2.0.1.tgz", { "dependencies": { "is-extendable": "^0.1.0" } }, ""],
 
-    "fdir": ["fdir@6.5.0", "https://registry.npmjs.orgfdir/-/fdir-6.5.0.tgz", { "peerDependencies": { "picomatch": "^3 || ^4" } }, ""],
+    "fdir": ["fdir@6.5.0", "https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz", { "peerDependencies": { "picomatch": "^3 || ^4" } }, ""],
 
-    "fflate": ["fflate@0.7.3", "https://registry.npmjs.orgfflate/-/fflate-0.7.3.tgz", {}, ""],
+    "fflate": ["fflate@0.7.3", "https://registry.npmjs.org/fflate/-/fflate-0.7.3.tgz", {}, ""],
 
-    "fzf": ["fzf@0.5.2", "https://registry.npmjs.orgfzf/-/fzf-0.5.2.tgz", {}, ""],
+    "fzf": ["fzf@0.5.2", "https://registry.npmjs.org/fzf/-/fzf-0.5.2.tgz", {}, ""],
 
-    "gray-matter": ["gray-matter@4.0.3", "https://registry.npmjs.orggray-matter/-/gray-matter-4.0.3.tgz", { "dependencies": { "js-yaml": "^3.13.1", "kind-of": "^6.0.2", "section-matter": "^1.0.0", "strip-bom-string": "^1.0.0" } }, ""],
+    "gray-matter": ["gray-matter@4.0.3", "https://registry.npmjs.org/gray-matter/-/gray-matter-4.0.3.tgz", { "dependencies": { "js-yaml": "^3.13.1", "kind-of": "^6.0.2", "section-matter": "^1.0.0", "strip-bom-string": "^1.0.0" } }, ""],
 
-    "h3": ["h3@2.0.8", "https://registry.npmjs.orgh3/-/h3-2.0.8.tgz", { "dependencies": { "rou3": "^1.0.0", "srvx": "^1.0.6" }, "peerDependencies": { "crossws": "^0.4.12", "ocache": ">=0.3.0" }, "optionalPeers": ["ocache"], "bin": "bin/h3.mjs" }, ""],
+    "h3": ["h3@2.0.8", "https://registry.npmjs.org/h3/-/h3-2.0.8.tgz", { "dependencies": { "rou3": "^1.0.0", "srvx": "^1.0.6" }, "peerDependencies": { "crossws": "^0.4.12", "ocache": ">=0.3.0" }, "optionalPeers": ["ocache"], "bin": "bin/h3.mjs" }, ""],
 
-    "harfbuzzjs": ["harfbuzzjs@0.10.0", "https://registry.npmjs.orgharfbuzzjs/-/harfbuzzjs-0.10.0.tgz", {}, ""],
+    "harfbuzzjs": ["harfbuzzjs@0.10.0", "https://registry.npmjs.org/harfbuzzjs/-/harfbuzzjs-0.10.0.tgz", {}, ""],
 
-    "hast-util-from-parse5": ["hast-util-from-parse5@8.0.4", "https://registry.npmjs.orghast-util-from-parse5/-/hast-util-from-parse5-8.0.4.tgz", { "dependencies": { "@types/hast": "^3.0.0", "@types/unist": "^3.0.0", "devlop": "^1.0.0", "hastscript": "^9.0.0", "property-information": "^7.0.0", "vfile": "^6.0.0", "vfile-location": "^5.0.0", "web-namespaces": "^2.0.0" } }, ""],
+    "hast-util-from-parse5": ["hast-util-from-parse5@8.0.4", "https://registry.npmjs.org/hast-util-from-parse5/-/hast-util-from-parse5-8.0.4.tgz", { "dependencies": { "@types/hast": "^3.0.0", "@types/unist": "^3.0.0", "devlop": "^1.0.0", "hastscript": "^9.0.0", "property-information": "^7.0.0", "vfile": "^6.0.0", "vfile-location": "^5.0.0", "web-namespaces": "^2.0.0" } }, ""],
 
-    "hast-util-parse-selector": ["hast-util-parse-selector@4.0.0", "https://registry.npmjs.orghast-util-parse-selector/-/hast-util-parse-selector-4.0.0.tgz", { "dependencies": { "@types/hast": "^3.0.0" } }, ""],
+    "hast-util-parse-selector": ["hast-util-parse-selector@4.0.0", "https://registry.npmjs.org/hast-util-parse-selector/-/hast-util-parse-selector-4.0.0.tgz", { "dependencies": { "@types/hast": "^3.0.0" } }, ""],
 
-    "hast-util-raw": ["hast-util-raw@9.2.1", "https://registry.npmjs.orghast-util-raw/-/hast-util-raw-9.2.1.tgz", { "dependencies": { "@types/hast": "^3.0.0", "@types/unist": "^3.0.0", "@ungap/structured-clone": "^1.0.0", "hast-util-from-parse5": "^8.0.0", "hast-util-to-parse5": "^8.0.0", "html-void-elements": "^3.0.0", "mdast-util-to-hast": "^13.0.0", "parse5": "^8.1.0", "unist-util-position": "^5.0.0", "unist-util-visit": "^5.0.0", "vfile": "^6.0.0", "web-namespaces": "^2.0.0", "zwitch": "^2.0.0" } }, ""],
+    "hast-util-raw": ["hast-util-raw@9.2.1", "https://registry.npmjs.org/hast-util-raw/-/hast-util-raw-9.2.1.tgz", { "dependencies": { "@types/hast": "^3.0.0", "@types/unist": "^3.0.0", "@ungap/structured-clone": "^1.0.0", "hast-util-from-parse5": "^8.0.0", "hast-util-to-parse5": "^8.0.0", "html-void-elements": "^3.0.0", "mdast-util-to-hast": "^13.0.0", "parse5": "^8.1.0", "unist-util-position": "^5.0.0", "unist-util-visit": "^5.0.0", "vfile": "^6.0.0", "web-namespaces": "^2.0.0", "zwitch": "^2.0.0" } }, ""],
 
-    "hast-util-to-jsx-runtime": ["hast-util-to-jsx-runtime@2.3.7", "https://registry.npmjs.orghast-util-to-jsx-runtime/-/hast-util-to-jsx-runtime-2.3.7.tgz", { "dependencies": { "@types/estree": "^1.0.0", "@types/hast": "^3.0.0", "@types/unist": "^3.0.0", "comma-separated-tokens": "^2.0.0", "devlop": "^1.0.0", "estree-util-is-identifier-name": "^3.0.0", "hast-util-whitespace": "^3.0.0", "mdast-util-mdx-expression": "^2.0.0", "mdast-util-mdx-jsx": "^3.0.0", "mdast-util-mdxjs-esm": "^2.0.0", "property-information": "^7.0.0", "space-separated-tokens": "^2.0.0", "style-to-object": "^2.0.0", "unist-util-position": "^5.0.0", "vfile-message": "^4.0.0" } }, ""],
+    "hast-util-to-jsx-runtime": ["hast-util-to-jsx-runtime@2.3.7", "https://registry.npmjs.org/hast-util-to-jsx-runtime/-/hast-util-to-jsx-runtime-2.3.7.tgz", { "dependencies": { "@types/estree": "^1.0.0", "@types/hast": "^3.0.0", "@types/unist": "^3.0.0", "comma-separated-tokens": "^2.0.0", "devlop": "^1.0.0", "estree-util-is-identifier-name": "^3.0.0", "hast-util-whitespace": "^3.0.0", "mdast-util-mdx-expression": "^2.0.0", "mdast-util-mdx-jsx": "^3.0.0", "mdast-util-mdxjs-esm": "^2.0.0", "property-information": "^7.0.0", "space-separated-tokens": "^2.0.0", "style-to-object": "^2.0.0", "unist-util-position": "^5.0.0", "vfile-message": "^4.0.0" } }, ""],
 
-    "hast-util-to-parse5": ["hast-util-to-parse5@8.0.1", "https://registry.npmjs.orghast-util-to-parse5/-/hast-util-to-parse5-8.0.1.tgz", { "dependencies": { "@types/hast": "^3.0.0", "comma-separated-tokens": "^2.0.0", "devlop": "^1.0.0", "property-information": "^7.0.0", "space-separated-tokens": "^2.0.0", "web-namespaces": "^2.0.0", "zwitch": "^2.0.0" } }, ""],
+    "hast-util-to-parse5": ["hast-util-to-parse5@8.0.1", "https://registry.npmjs.org/hast-util-to-parse5/-/hast-util-to-parse5-8.0.1.tgz", { "dependencies": { "@types/hast": "^3.0.0", "comma-separated-tokens": "^2.0.0", "devlop": "^1.0.0", "property-information": "^7.0.0", "space-separated-tokens": "^2.0.0", "web-namespaces": "^2.0.0", "zwitch": "^2.0.0" } }, ""],
 
-    "hast-util-to-text": ["hast-util-to-text@4.0.5", "https://registry.npmjs.orghast-util-to-text/-/hast-util-to-text-4.0.5.tgz", { "dependencies": { "@types/hast": "^3.0.0" } }, ""],
+    "hast-util-to-text": ["hast-util-to-text@4.0.5", "https://registry.npmjs.org/hast-util-to-text/-/hast-util-to-text-4.0.5.tgz", { "dependencies": { "@types/hast": "^3.0.0" } }, ""],
 
-    "hast-util-whitespace": ["hast-util-whitespace@3.0.0", "https://registry.npmjs.orghast-util-whitespace/-/hast-util-whitespace-3.0.0.tgz", { "dependencies": { "@types/hast": "^3.0.0" } }, ""],
+    "hast-util-whitespace": ["hast-util-whitespace@3.0.0", "https://registry.npmjs.org/hast-util-whitespace/-/hast-util-whitespace-3.0.0.tgz", { "dependencies": { "@types/hast": "^3.0.0" } }, ""],
 
-    "hastscript": ["hastscript@9.0.3", "https://registry.npmjs.orghastscript/-/hastscript-9.0.3.tgz", { "dependencies": { "@types/hast": "^3.0.0", "comma-separated-tokens": "^2.0.0", "hast-util-parse-selector": "^4.0.0", "property-information": "^7.0.0", "space-separated-tokens": "^2.0.0" } }, ""],
+    "hastscript": ["hastscript@9.0.3", "https://registry.npmjs.org/hastscript/-/hastscript-9.0.3.tgz", { "dependencies": { "@types/hast": "^3.0.0", "comma-separated-tokens": "^2.0.0", "hast-util-parse-selector": "^4.0.0", "property-information": "^7.0.0", "space-separated-tokens": "^2.0.0" } }, ""],
 
-    "hex-rgb": ["hex-rgb@4.3.0", "https://registry.npmjs.orghex-rgb/-/hex-rgb-4.3.0.tgz", {}, ""],
+    "hex-rgb": ["hex-rgb@4.3.0", "https://registry.npmjs.org/hex-rgb/-/hex-rgb-4.3.0.tgz", {}, ""],
 
-    "highlight.js": ["highlight.js@11.12.0", "https://registry.npmjs.orghighlight.js/-/highlight.js-11.12.0.tgz", {}, ""],
+    "highlight.js": ["highlight.js@11.12.0", "https://registry.npmjs.org/highlight.js/-/highlight.js-11.12.0.tgz", {}, ""],
 
-    "html-url-attributes": ["html-url-attributes@3.0.1", "https://registry.npmjs.orghtml-url-attributes/-/html-url-attributes-3.0.1.tgz", {}, ""],
+    "html-url-attributes": ["html-url-attributes@3.0.1", "https://registry.npmjs.org/html-url-attributes/-/html-url-attributes-3.0.1.tgz", {}, ""],
 
-    "html-void-elements": ["html-void-elements@3.0.0", "https://registry.npmjs.orghtml-void-elements/-/html-void-elements-3.0.0.tgz", {}, ""],
+    "html-void-elements": ["html-void-elements@3.0.0", "https://registry.npmjs.org/html-void-elements/-/html-void-elements-3.0.0.tgz", {}, ""],
 
-    "import-meta-resolve": ["import-meta-resolve@4.2.0", "https://registry.npmjs.orgimport-meta-resolve/-/import-meta-resolve-4.2.0.tgz", {}, ""],
+    "import-meta-resolve": ["import-meta-resolve@4.2.0", "https://registry.npmjs.org/import-meta-resolve/-/import-meta-resolve-4.2.0.tgz", {}, ""],
 
-    "inline-style-parser": ["inline-style-parser@0.2.9", "https://registry.npmjs.orginline-style-parser/-/inline-style-parser-0.2.9.tgz", {}, ""],
+    "inline-style-parser": ["inline-style-parser@0.2.9", "https://registry.npmjs.org/inline-style-parser/-/inline-style-parser-0.2.9.tgz", {}, ""],
 
-    "is-alphabetical": ["is-alphabetical@2.0.1", "https://registry.npmjs.orgis-alphabetical/-/is-alphabetical-2.0.1.tgz", {}, ""],
+    "is-alphabetical": ["is-alphabetical@2.0.1", "https://registry.npmjs.org/is-alphabetical/-/is-alphabetical-2.0.1.tgz", {}, ""],
 
-    "is-alphanumerical": ["is-alphanumerical@2.0.1", "https://registry.npmjs.orgis-alphanumerical/-/is-alphanumerical-2.0.1.tgz", { "dependencies": { "is-alphabetical": "^2.0.0", "is-decimal": "^2.0.0" } }, ""],
+    "is-alphanumerical": ["is-alphanumerical@2.0.1", "https://registry.npmjs.org/is-alphanumerical/-/is-alphanumerical-2.0.1.tgz", { "dependencies": { "is-alphabetical": "^2.0.0", "is-decimal": "^2.0.0" } }, ""],
 
-    "is-decimal": ["is-decimal@2.0.1", "https://registry.npmjs.orgis-decimal/-/is-decimal-2.0.1.tgz", {}, ""],
+    "is-decimal": ["is-decimal@2.0.1", "https://registry.npmjs.org/is-decimal/-/is-decimal-2.0.1.tgz", {}, ""],
 
-    "is-extendable": ["is-extendable@0.1.1", "https://registry.npmjs.orgis-extendable/-/is-extendable-0.1.1.tgz", {}, ""],
+    "is-extendable": ["is-extendable@0.1.1", "https://registry.npmjs.org/is-extendable/-/is-extendable-0.1.1.tgz", {}, ""],
 
-    "is-hexadecimal": ["is-hexadecimal@2.0.1", "https://registry.npmjs.orgis-hexadecimal/-/is-hexadecimal-2.0.1.tgz", {}, ""],
+    "is-hexadecimal": ["is-hexadecimal@2.0.1", "https://registry.npmjs.org/is-hexadecimal/-/is-hexadecimal-2.0.1.tgz", {}, ""],
 
-    "is-plain-obj": ["is-plain-obj@4.1.0", "https://registry.npmjs.orgis-plain-obj/-/is-plain-obj-4.1.0.tgz", {}, ""],
+    "is-plain-obj": ["is-plain-obj@4.1.0", "https://registry.npmjs.org/is-plain-obj/-/is-plain-obj-4.1.0.tgz", {}, ""],
 
-    "jiti": ["jiti@2.7.0", "https://registry.npmjs.orgjiti/-/jiti-2.7.0.tgz", { "bin": "lib/jiti-cli.mjs" }, ""],
+    "jiti": ["jiti@2.7.0", "https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz", { "bin": "lib/jiti-cli.mjs" }, ""],
 
-    "js-yaml": ["js-yaml@3.15.2", "https://registry.npmjs.orgjs-yaml/-/js-yaml-3.15.2.tgz", { "dependencies": { "argparse": "^1.0.7", "esprima": "^4.0.0" }, "bin": "bin/js-yaml.js" }, ""],
+    "js-yaml": ["js-yaml@3.15.2", "https://registry.npmjs.org/js-yaml/-/js-yaml-3.15.2.tgz", { "dependencies": { "argparse": "^1.0.7", "esprima": "^4.0.0" }, "bin": "bin/js-yaml.js" }, ""],
 
-    "kind-of": ["kind-of@6.0.3", "https://registry.npmjs.orgkind-of/-/kind-of-6.0.3.tgz", {}, ""],
+    "kind-of": ["kind-of@6.0.3", "https://registry.npmjs.org/kind-of/-/kind-of-6.0.3.tgz", {}, ""],
 
-    "lightense-images": ["lightense-images@1.0.17", "https://registry.npmjs.orglightense-images/-/lightense-images-1.0.17.tgz", {}, ""],
+    "lightense-images": ["lightense-images@1.0.17", "https://registry.npmjs.org/lightense-images/-/lightense-images-1.0.17.tgz", {}, ""],
 
-    "lightningcss": ["lightningcss@1.33.0", "https://registry.npmjs.orglightningcss/-/lightningcss-1.33.0.tgz", { "dependencies": { "detect-libc": "^2.0.3" }, "optionalDependencies": { "lightningcss-linux-x64-gnu": "1.33.0", "lightningcss-linux-x64-musl": "1.33.0" } }, ""],
+    "lightningcss": ["lightningcss@1.33.0", "https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz", { "dependencies": { "detect-libc": "^2.0.3" }, "optionalDependencies": { "lightningcss-linux-x64-gnu": "1.33.0", "lightningcss-linux-x64-musl": "1.33.0" } }, ""],
 
-    "lightningcss-linux-x64-gnu": ["lightningcss-linux-x64-gnu@1.33.0", "https://registry.npmjs.orglightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz", { "os": "linux", "cpu": "x64" }, ""],
+    "lightningcss-linux-x64-gnu": ["lightningcss-linux-x64-gnu@1.33.0", "https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz", { "os": "linux", "cpu": "x64" }, ""],
 
-    "lightningcss-linux-x64-musl": ["lightningcss-linux-x64-musl@1.33.0", "https://registry.npmjs.orglightningcss-linux-x64-musl/-/lightningcss-linux-x64-musl-1.33.0.tgz", { "os": "linux", "cpu": "x64" }, ""],
+    "lightningcss-linux-x64-musl": ["lightningcss-linux-x64-musl@1.33.0", "https://registry.npmjs.org/lightningcss-linux-x64-musl/-/lightningcss-linux-x64-musl-1.33.0.tgz", { "os": "linux", "cpu": "x64" }, ""],
 
-    "linebreak": ["linebreak@1.1.0", "https://registry.npmjs.orglinebreak/-/linebreak-1.1.0.tgz", { "dependencies": { "base64-js": "0.0.8", "unicode-trie": "^2.0.0" } }, ""],
+    "linebreak": ["linebreak@1.1.0", "https://registry.npmjs.org/linebreak/-/linebreak-1.1.0.tgz", { "dependencies": { "base64-js": "0.0.8", "unicode-trie": "^2.0.0" } }, ""],
 
-    "longest-streak": ["longest-streak@3.1.0", "https://registry.npmjs.orglongest-streak/-/longest-streak-3.1.0.tgz", {}, ""],
+    "longest-streak": ["longest-streak@3.1.0", "https://registry.npmjs.org/longest-streak/-/longest-streak-3.1.0.tgz", {}, ""],
 
-    "lowlight": ["lowlight@3.3.0", "https://registry.npmjs.orglowlight/-/lowlight-3.3.0.tgz", { "dependencies": { "@types/hast": "^3.0.0", "devlop": "^1.0.0", "highlight.js": "~11.11.0" } }, ""],
+    "lowlight": ["lowlight@3.3.0", "https://registry.npmjs.org/lowlight/-/lowlight-3.3.0.tgz", { "dependencies": { "@types/hast": "^3.0.0", "devlop": "^1.0.0", "highlight.js": "~11.11.0" } }, ""],
 
-    "lucide-react": ["lucide-react@1.83.0", "https://registry.npmjs.orglucide-react/-/lucide-react-1.83.0.tgz", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, ""],
+    "lucide-react": ["lucide-react@1.83.0", "https://registry.npmjs.org/lucide-react/-/lucide-react-1.83.0.tgz", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, ""],
 
-    "magic-string": ["magic-string@1.4.5", "https://registry.npmjs.orgmagic-string/-/magic-string-1.4.5.tgz", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, ""],
+    "magic-string": ["magic-string@1.4.5", "https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, ""],
 
-    "markdown-table": ["markdown-table@3.1.0", "https://registry.npmjs.orgmarkdown-table/-/markdown-table-3.1.0.tgz", {}, ""],
+    "markdown-table": ["markdown-table@3.1.0", "https://registry.npmjs.org/markdown-table/-/markdown-table-3.1.0.tgz", {}, ""],
 
-    "mdast-util-find-and-replace": ["mdast-util-find-and-replace@3.0.5", "https://registry.npmjs.orgmdast-util-find-and-replace/-/mdast-util-find-and-replace-3.0.5.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "escape-string-regexp": "^5.0.0", "unist-util-is": "^6.0.0", "unist-util-visit-parents": "^6.1.0" } }, ""],
+    "mdast-util-find-and-replace": ["mdast-util-find-and-replace@3.0.5", "https://registry.npmjs.org/mdast-util-find-and-replace/-/mdast-util-find-and-replace-3.0.5.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "escape-string-regexp": "^5.0.0", "unist-util-is": "^6.0.0", "unist-util-visit-parents": "^6.1.0" } }, ""],
 
-    "mdast-util-from-markdown": ["mdast-util-from-markdown@2.1.0", "https://registry.npmjs.orgmdast-util-from-markdown/-/mdast-util-from-markdown-2.1.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "@types/unist": "^3.0.0", "decode-named-character-reference": "^1.0.0", "devlop": "^1.0.0", "mdast-util-to-string": "^4.0.0", "micromark": "^4.0.0", "micromark-util-decode-numeric-character-reference": "^2.0.0", "micromark-util-decode-string": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0", "unist-util-stringify-position": "^4.0.0" } }, ""],
+    "mdast-util-from-markdown": ["mdast-util-from-markdown@2.1.0", "https://registry.npmjs.org/mdast-util-from-markdown/-/mdast-util-from-markdown-2.1.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "@types/unist": "^3.0.0", "decode-named-character-reference": "^1.0.0", "devlop": "^1.0.0", "mdast-util-to-string": "^4.0.0", "micromark": "^4.0.0", "micromark-util-decode-numeric-character-reference": "^2.0.0", "micromark-util-decode-string": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0", "unist-util-stringify-position": "^4.0.0" } }, ""],
 
-    "mdast-util-gfm": ["mdast-util-gfm@3.1.0", "https://registry.npmjs.orgmdast-util-gfm/-/mdast-util-gfm-3.1.0.tgz", { "dependencies": { "mdast-util-from-markdown": "^2.0.0", "mdast-util-gfm-autolink-literal": "^2.0.0", "mdast-util-gfm-footnote": "^2.0.0", "mdast-util-gfm-strikethrough": "^2.0.0", "mdast-util-gfm-table": "^2.0.0", "mdast-util-gfm-task-list-item": "^2.0.0", "mdast-util-to-markdown": "^2.0.0" } }, ""],
+    "mdast-util-gfm": ["mdast-util-gfm@3.1.0", "https://registry.npmjs.org/mdast-util-gfm/-/mdast-util-gfm-3.1.0.tgz", { "dependencies": { "mdast-util-from-markdown": "^2.0.0", "mdast-util-gfm-autolink-literal": "^2.0.0", "mdast-util-gfm-footnote": "^2.0.0", "mdast-util-gfm-strikethrough": "^2.0.0", "mdast-util-gfm-table": "^2.0.0", "mdast-util-gfm-task-list-item": "^2.0.0", "mdast-util-to-markdown": "^2.0.0" } }, ""],
 
-    "mdast-util-gfm-autolink-literal": ["mdast-util-gfm-autolink-literal@2.1.2", "https://registry.npmjs.orgmdast-util-gfm-autolink-literal/-/mdast-util-gfm-autolink-literal-2.1.2.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "ccount": "^2.0.0", "devlop": "^1.0.0", "mdast-util-find-and-replace": "^3.0.0", "micromark-util-character": "^2.0.0" } }, ""],
+    "mdast-util-gfm-autolink-literal": ["mdast-util-gfm-autolink-literal@2.1.2", "https://registry.npmjs.org/mdast-util-gfm-autolink-literal/-/mdast-util-gfm-autolink-literal-2.1.2.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "ccount": "^2.0.0", "devlop": "^1.0.0", "mdast-util-find-and-replace": "^3.0.0", "micromark-util-character": "^2.0.0" } }, ""],
 
-    "mdast-util-gfm-footnote": ["mdast-util-gfm-footnote@2.1.0", "https://registry.npmjs.orgmdast-util-gfm-footnote/-/mdast-util-gfm-footnote-2.1.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "devlop": "^1.1.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0" } }, ""],
+    "mdast-util-gfm-footnote": ["mdast-util-gfm-footnote@2.1.0", "https://registry.npmjs.org/mdast-util-gfm-footnote/-/mdast-util-gfm-footnote-2.1.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "devlop": "^1.1.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0" } }, ""],
 
-    "mdast-util-gfm-strikethrough": ["mdast-util-gfm-strikethrough@2.0.1", "https://registry.npmjs.orgmdast-util-gfm-strikethrough/-/mdast-util-gfm-strikethrough-2.0.1.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0" } }, ""],
+    "mdast-util-gfm-strikethrough": ["mdast-util-gfm-strikethrough@2.0.1", "https://registry.npmjs.org/mdast-util-gfm-strikethrough/-/mdast-util-gfm-strikethrough-2.0.1.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0" } }, ""],
 
-    "mdast-util-gfm-table": ["mdast-util-gfm-table@2.0.1", "https://registry.npmjs.orgmdast-util-gfm-table/-/mdast-util-gfm-table-2.0.1.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "markdown-table": "^3.0.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0", "mdast-util-to-string": "^4.0.0", "unist-util-visit": "^5.0.0" } }, ""],
+    "mdast-util-gfm-table": ["mdast-util-gfm-table@2.0.1", "https://registry.npmjs.org/mdast-util-gfm-table/-/mdast-util-gfm-table-2.0.1.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "markdown-table": "^3.0.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0", "mdast-util-to-string": "^4.0.0", "unist-util-visit": "^5.0.0" } }, ""],
 
-    "mdast-util-gfm-task-list-item": ["mdast-util-gfm-task-list-item@2.0.1", "https://registry.npmjs.orgmdast-util-gfm-task-list-item/-/mdast-util-gfm-task-list-item-2.0.1.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0" } }, ""],
+    "mdast-util-gfm-task-list-item": ["mdast-util-gfm-task-list-item@2.0.1", "https://registry.npmjs.org/mdast-util-gfm-task-list-item/-/mdast-util-gfm-task-list-item-2.0.1.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0" } }, ""],
 
-    "mdast-util-mdx-expression": ["mdast-util-mdx-expression@2.0.1", "https://registry.npmjs.orgmdast-util-mdx-expression/-/mdast-util-mdx-expression-2.0.1.tgz", { "dependencies": { "@types/estree-jsx": "^1.0.0", "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0" } }, ""],
+    "mdast-util-mdx-expression": ["mdast-util-mdx-expression@2.0.1", "https://registry.npmjs.org/mdast-util-mdx-expression/-/mdast-util-mdx-expression-2.0.1.tgz", { "dependencies": { "@types/estree-jsx": "^1.0.0", "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0" } }, ""],
 
-    "mdast-util-mdx-jsx": ["mdast-util-mdx-jsx@3.2.2", "https://registry.npmjs.orgmdast-util-mdx-jsx/-/mdast-util-mdx-jsx-3.2.2.tgz", { "dependencies": { "@types/estree-jsx": "^1.0.0", "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "@types/unist": "^3.0.0", "ccount": "^2.0.0", "devlop": "^1.1.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0", "parse-entities": "^4.0.0", "stringify-entities": "^4.0.0", "unist-util-stringify-position": "^4.0.0", "vfile-message": "^4.0.0" } }, ""],
+    "mdast-util-mdx-jsx": ["mdast-util-mdx-jsx@3.2.2", "https://registry.npmjs.org/mdast-util-mdx-jsx/-/mdast-util-mdx-jsx-3.2.2.tgz", { "dependencies": { "@types/estree-jsx": "^1.0.0", "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "@types/unist": "^3.0.0", "ccount": "^2.0.0", "devlop": "^1.1.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0", "parse-entities": "^4.0.0", "stringify-entities": "^4.0.0", "unist-util-stringify-position": "^4.0.0", "vfile-message": "^4.0.0" } }, ""],
 
-    "mdast-util-mdxjs-esm": ["mdast-util-mdxjs-esm@2.0.1", "https://registry.npmjs.orgmdast-util-mdxjs-esm/-/mdast-util-mdxjs-esm-2.0.1.tgz", { "dependencies": { "@types/estree-jsx": "^1.0.0", "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0" } }, ""],
+    "mdast-util-mdxjs-esm": ["mdast-util-mdxjs-esm@2.0.1", "https://registry.npmjs.org/mdast-util-mdxjs-esm/-/mdast-util-mdxjs-esm-2.0.1.tgz", { "dependencies": { "@types/estree-jsx": "^1.0.0", "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "mdast-util-from-markdown": "^2.0.0", "mdast-util-to-markdown": "^2.0.0" } }, ""],
 
-    "mdast-util-phrasing": ["mdast-util-phrasing@4.1.0", "https://registry.npmjs.orgmdast-util-phrasing/-/mdast-util-phrasing-4.1.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "unist-util-is": "^6.0.0" } }, ""],
+    "mdast-util-phrasing": ["mdast-util-phrasing@4.1.0", "https://registry.npmjs.org/mdast-util-phrasing/-/mdast-util-phrasing-4.1.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "unist-util-is": "^6.0.0" } }, ""],
 
-    "mdast-util-to-hast": ["mdast-util-to-hast@13.2.2", "https://registry.npmjs.orgmdast-util-to-hast/-/mdast-util-to-hast-13.2.2.tgz", { "dependencies": { "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "@ungap/structured-clone": "^1.0.0", "devlop": "^1.0.0", "micromark-util-sanitize-uri": "^2.0.0", "trim-lines": "^3.0.0", "unist-util-position": "^5.0.0", "unist-util-visit": "^5.0.0", "vfile": "^6.0.0" } }, ""],
+    "mdast-util-to-hast": ["mdast-util-to-hast@13.2.2", "https://registry.npmjs.org/mdast-util-to-hast/-/mdast-util-to-hast-13.2.2.tgz", { "dependencies": { "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "@ungap/structured-clone": "^1.0.0", "devlop": "^1.0.0", "micromark-util-sanitize-uri": "^2.0.0", "trim-lines": "^3.0.0", "unist-util-position": "^5.0.0", "unist-util-visit": "^5.0.0", "vfile": "^6.0.0" } }, ""],
 
-    "mdast-util-to-markdown": ["mdast-util-to-markdown@2.2.5", "https://registry.npmjs.orgmdast-util-to-markdown/-/mdast-util-to-markdown-2.2.5.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "@types/unist": "^3.0.0", "longest-streak": "^3.0.0", "mdast-util-phrasing": "^4.0.0", "mdast-util-to-string": "^4.0.0", "micromark-util-character": "^2.0.0", "micromark-util-classify-character": "^2.0.0", "micromark-util-decode-string": "^2.0.0", "micromark-util-html-tag-name": "^2.0.0", "unist-util-visit": "^5.0.0", "zwitch": "^2.0.0" } }, ""],
+    "mdast-util-to-markdown": ["mdast-util-to-markdown@2.2.5", "https://registry.npmjs.org/mdast-util-to-markdown/-/mdast-util-to-markdown-2.2.5.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "@types/unist": "^3.0.0", "longest-streak": "^3.0.0", "mdast-util-phrasing": "^4.0.0", "mdast-util-to-string": "^4.0.0", "micromark-util-character": "^2.0.0", "micromark-util-classify-character": "^2.0.0", "micromark-util-decode-string": "^2.0.0", "micromark-util-html-tag-name": "^2.0.0", "unist-util-visit": "^5.0.0", "zwitch": "^2.0.0" } }, ""],
 
-    "mdast-util-to-string": ["mdast-util-to-string@4.0.0", "https://registry.npmjs.orgmdast-util-to-string/-/mdast-util-to-string-4.0.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0" } }, ""],
+    "mdast-util-to-string": ["mdast-util-to-string@4.0.0", "https://registry.npmjs.org/mdast-util-to-string/-/mdast-util-to-string-4.0.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0" } }, ""],
 
-    "mdn-data": ["mdn-data@2.27.1", "https://registry.npmjs.orgmdn-data/-/mdn-data-2.27.1.tgz", {}, ""],
+    "mdn-data": ["mdn-data@2.27.1", "https://registry.npmjs.org/mdn-data/-/mdn-data-2.27.1.tgz", {}, ""],
 
-    "micromark": ["micromark@4.0.3", "https://registry.npmjs.orgmicromark/-/micromark-4.0.3.tgz", { "dependencies": { "@types/debug": "^4.0.0", "debug": "^4.0.0", "decode-named-character-reference": "^1.0.0", "devlop": "^1.0.0", "micromark-core-commonmark": "^2.0.0", "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-chunked": "^2.0.0", "micromark-util-combine-extensions": "^2.0.0", "micromark-util-decode-numeric-character-reference": "^2.0.0", "micromark-util-edit-map": "^1.0.0", "micromark-util-encode": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0", "micromark-util-resolve-all": "^2.0.0", "micromark-util-sanitize-uri": "^2.0.0", "micromark-util-subtokenize": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark": ["micromark@4.0.3", "https://registry.npmjs.org/micromark/-/micromark-4.0.3.tgz", { "dependencies": { "@types/debug": "^4.0.0", "debug": "^4.0.0", "decode-named-character-reference": "^1.0.0", "devlop": "^1.0.0", "micromark-core-commonmark": "^2.0.0", "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-chunked": "^2.0.0", "micromark-util-combine-extensions": "^2.0.0", "micromark-util-decode-numeric-character-reference": "^2.0.0", "micromark-util-edit-map": "^1.0.0", "micromark-util-encode": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0", "micromark-util-resolve-all": "^2.0.0", "micromark-util-sanitize-uri": "^2.0.0", "micromark-util-subtokenize": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-core-commonmark": ["micromark-core-commonmark@2.0.4", "https://registry.npmjs.orgmicromark-core-commonmark/-/micromark-core-commonmark-2.0.4.tgz", { "dependencies": { "decode-named-character-reference": "^1.0.0", "devlop": "^1.0.0", "micromark-factory-destination": "^2.0.0", "micromark-factory-label": "^2.0.0", "micromark-factory-space": "^2.1.0", "micromark-factory-title": "^2.0.0", "micromark-factory-whitespace": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-chunked": "^2.0.0", "micromark-util-classify-character": "^2.0.0", "micromark-util-edit-map": "^1.0.0", "micromark-util-html-tag-name": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0", "micromark-util-resolve-all": "^2.0.0", "micromark-util-subtokenize": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.3" } }, ""],
+    "micromark-core-commonmark": ["micromark-core-commonmark@2.0.4", "https://registry.npmjs.org/micromark-core-commonmark/-/micromark-core-commonmark-2.0.4.tgz", { "dependencies": { "decode-named-character-reference": "^1.0.0", "devlop": "^1.0.0", "micromark-factory-destination": "^2.0.0", "micromark-factory-label": "^2.0.0", "micromark-factory-space": "^2.1.0", "micromark-factory-title": "^2.0.0", "micromark-factory-whitespace": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-chunked": "^2.0.0", "micromark-util-classify-character": "^2.0.0", "micromark-util-edit-map": "^1.0.0", "micromark-util-html-tag-name": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0", "micromark-util-resolve-all": "^2.0.0", "micromark-util-subtokenize": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.3" } }, ""],
 
-    "micromark-extension-gfm": ["micromark-extension-gfm@3.0.0", "https://registry.npmjs.orgmicromark-extension-gfm/-/micromark-extension-gfm-3.0.0.tgz", { "dependencies": { "micromark-extension-gfm-autolink-literal": "^2.0.0", "micromark-extension-gfm-footnote": "^2.0.0", "micromark-extension-gfm-strikethrough": "^2.0.0", "micromark-extension-gfm-table": "^2.0.0", "micromark-extension-gfm-tagfilter": "^2.0.0", "micromark-extension-gfm-task-list-item": "^2.0.0", "micromark-util-combine-extensions": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-extension-gfm": ["micromark-extension-gfm@3.0.0", "https://registry.npmjs.org/micromark-extension-gfm/-/micromark-extension-gfm-3.0.0.tgz", { "dependencies": { "micromark-extension-gfm-autolink-literal": "^2.0.0", "micromark-extension-gfm-footnote": "^2.0.0", "micromark-extension-gfm-strikethrough": "^2.0.0", "micromark-extension-gfm-table": "^2.0.0", "micromark-extension-gfm-tagfilter": "^2.0.0", "micromark-extension-gfm-task-list-item": "^2.0.0", "micromark-util-combine-extensions": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-extension-gfm-autolink-literal": ["micromark-extension-gfm-autolink-literal@2.1.0", "https://registry.npmjs.orgmicromark-extension-gfm-autolink-literal/-/micromark-extension-gfm-autolink-literal-2.1.0.tgz", { "dependencies": { "micromark-util-character": "^2.0.0", "micromark-util-sanitize-uri": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-extension-gfm-autolink-literal": ["micromark-extension-gfm-autolink-literal@2.1.0", "https://registry.npmjs.org/micromark-extension-gfm-autolink-literal/-/micromark-extension-gfm-autolink-literal-2.1.0.tgz", { "dependencies": { "micromark-util-character": "^2.0.0", "micromark-util-sanitize-uri": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-extension-gfm-footnote": ["micromark-extension-gfm-footnote@2.1.0", "https://registry.npmjs.orgmicromark-extension-gfm-footnote/-/micromark-extension-gfm-footnote-2.1.0.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-core-commonmark": "^2.0.0", "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0", "micromark-util-sanitize-uri": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-extension-gfm-footnote": ["micromark-extension-gfm-footnote@2.1.0", "https://registry.npmjs.org/micromark-extension-gfm-footnote/-/micromark-extension-gfm-footnote-2.1.0.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-core-commonmark": "^2.0.0", "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0", "micromark-util-sanitize-uri": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-extension-gfm-strikethrough": ["micromark-extension-gfm-strikethrough@2.1.0", "https://registry.npmjs.orgmicromark-extension-gfm-strikethrough/-/micromark-extension-gfm-strikethrough-2.1.0.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-util-chunked": "^2.0.0", "micromark-util-classify-character": "^2.0.0", "micromark-util-resolve-all": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-extension-gfm-strikethrough": ["micromark-extension-gfm-strikethrough@2.1.0", "https://registry.npmjs.org/micromark-extension-gfm-strikethrough/-/micromark-extension-gfm-strikethrough-2.1.0.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-util-chunked": "^2.0.0", "micromark-util-classify-character": "^2.0.0", "micromark-util-resolve-all": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-extension-gfm-table": ["micromark-extension-gfm-table@2.1.2", "https://registry.npmjs.orgmicromark-extension-gfm-table/-/micromark-extension-gfm-table-2.1.2.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-extension-gfm-table": ["micromark-extension-gfm-table@2.1.2", "https://registry.npmjs.org/micromark-extension-gfm-table/-/micromark-extension-gfm-table-2.1.2.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-extension-gfm-tagfilter": ["micromark-extension-gfm-tagfilter@2.0.0", "https://registry.npmjs.orgmicromark-extension-gfm-tagfilter/-/micromark-extension-gfm-tagfilter-2.0.0.tgz", { "dependencies": { "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-extension-gfm-tagfilter": ["micromark-extension-gfm-tagfilter@2.0.0", "https://registry.npmjs.org/micromark-extension-gfm-tagfilter/-/micromark-extension-gfm-tagfilter-2.0.0.tgz", { "dependencies": { "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-extension-gfm-task-list-item": ["micromark-extension-gfm-task-list-item@2.1.0", "https://registry.npmjs.orgmicromark-extension-gfm-task-list-item/-/micromark-extension-gfm-task-list-item-2.1.0.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-extension-gfm-task-list-item": ["micromark-extension-gfm-task-list-item@2.1.0", "https://registry.npmjs.org/micromark-extension-gfm-task-list-item/-/micromark-extension-gfm-task-list-item-2.1.0.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-factory-destination": ["micromark-factory-destination@2.0.1", "https://registry.npmjs.orgmicromark-factory-destination/-/micromark-factory-destination-2.0.1.tgz", { "dependencies": { "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-factory-destination": ["micromark-factory-destination@2.0.1", "https://registry.npmjs.org/micromark-factory-destination/-/micromark-factory-destination-2.0.1.tgz", { "dependencies": { "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-factory-label": ["micromark-factory-label@2.0.1", "https://registry.npmjs.orgmicromark-factory-label/-/micromark-factory-label-2.0.1.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-factory-label": ["micromark-factory-label@2.0.1", "https://registry.npmjs.org/micromark-factory-label/-/micromark-factory-label-2.0.1.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-factory-space": ["micromark-factory-space@2.1.0", "https://registry.npmjs.orgmicromark-factory-space/-/micromark-factory-space-2.1.0.tgz", { "dependencies": { "micromark-util-character": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-factory-space": ["micromark-factory-space@2.1.0", "https://registry.npmjs.org/micromark-factory-space/-/micromark-factory-space-2.1.0.tgz", { "dependencies": { "micromark-util-character": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-factory-title": ["micromark-factory-title@2.0.1", "https://registry.npmjs.orgmicromark-factory-title/-/micromark-factory-title-2.0.1.tgz", { "dependencies": { "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-factory-title": ["micromark-factory-title@2.0.1", "https://registry.npmjs.org/micromark-factory-title/-/micromark-factory-title-2.0.1.tgz", { "dependencies": { "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-factory-whitespace": ["micromark-factory-whitespace@2.0.1", "https://registry.npmjs.orgmicromark-factory-whitespace/-/micromark-factory-whitespace-2.0.1.tgz", { "dependencies": { "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-factory-whitespace": ["micromark-factory-whitespace@2.0.1", "https://registry.npmjs.org/micromark-factory-whitespace/-/micromark-factory-whitespace-2.0.1.tgz", { "dependencies": { "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-util-character": ["micromark-util-character@2.1.1", "https://registry.npmjs.orgmicromark-util-character/-/micromark-util-character-2.1.1.tgz", { "dependencies": { "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-util-character": ["micromark-util-character@2.1.1", "https://registry.npmjs.org/micromark-util-character/-/micromark-util-character-2.1.1.tgz", { "dependencies": { "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-util-chunked": ["micromark-util-chunked@2.0.1", "https://registry.npmjs.orgmicromark-util-chunked/-/micromark-util-chunked-2.0.1.tgz", { "dependencies": { "micromark-util-symbol": "^2.0.0" } }, ""],
+    "micromark-util-chunked": ["micromark-util-chunked@2.0.1", "https://registry.npmjs.org/micromark-util-chunked/-/micromark-util-chunked-2.0.1.tgz", { "dependencies": { "micromark-util-symbol": "^2.0.0" } }, ""],
 
-    "micromark-util-classify-character": ["micromark-util-classify-character@2.0.1", "https://registry.npmjs.orgmicromark-util-classify-character/-/micromark-util-classify-character-2.0.1.tgz", { "dependencies": { "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-util-classify-character": ["micromark-util-classify-character@2.0.1", "https://registry.npmjs.org/micromark-util-classify-character/-/micromark-util-classify-character-2.0.1.tgz", { "dependencies": { "micromark-util-character": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-util-combine-extensions": ["micromark-util-combine-extensions@2.0.1", "https://registry.npmjs.orgmicromark-util-combine-extensions/-/micromark-util-combine-extensions-2.0.1.tgz", { "dependencies": { "micromark-util-chunked": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-util-combine-extensions": ["micromark-util-combine-extensions@2.0.1", "https://registry.npmjs.org/micromark-util-combine-extensions/-/micromark-util-combine-extensions-2.0.1.tgz", { "dependencies": { "micromark-util-chunked": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-util-decode-numeric-character-reference": ["micromark-util-decode-numeric-character-reference@2.0.2", "https://registry.npmjs.orgmicromark-util-decode-numeric-character-reference/-/micromark-util-decode-numeric-character-reference-2.0.2.tgz", { "dependencies": { "micromark-util-symbol": "^2.0.0" } }, ""],
+    "micromark-util-decode-numeric-character-reference": ["micromark-util-decode-numeric-character-reference@2.0.2", "https://registry.npmjs.org/micromark-util-decode-numeric-character-reference/-/micromark-util-decode-numeric-character-reference-2.0.2.tgz", { "dependencies": { "micromark-util-symbol": "^2.0.0" } }, ""],
 
-    "micromark-util-decode-string": ["micromark-util-decode-string@2.0.1", "https://registry.npmjs.orgmicromark-util-decode-string/-/micromark-util-decode-string-2.0.1.tgz", { "dependencies": { "decode-named-character-reference": "^1.0.0", "micromark-util-character": "^2.0.0", "micromark-util-decode-numeric-character-reference": "^2.0.0", "micromark-util-symbol": "^2.0.0" } }, ""],
+    "micromark-util-decode-string": ["micromark-util-decode-string@2.0.1", "https://registry.npmjs.org/micromark-util-decode-string/-/micromark-util-decode-string-2.0.1.tgz", { "dependencies": { "decode-named-character-reference": "^1.0.0", "micromark-util-character": "^2.0.0", "micromark-util-decode-numeric-character-reference": "^2.0.0", "micromark-util-symbol": "^2.0.0" } }, ""],
 
-    "micromark-util-edit-map": ["micromark-util-edit-map@1.0.0", "https://registry.npmjs.orgmicromark-util-edit-map/-/micromark-util-edit-map-1.0.0.tgz", { "dependencies": { "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-util-edit-map": ["micromark-util-edit-map@1.0.0", "https://registry.npmjs.org/micromark-util-edit-map/-/micromark-util-edit-map-1.0.0.tgz", { "dependencies": { "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-util-encode": ["micromark-util-encode@2.0.1", "https://registry.npmjs.orgmicromark-util-encode/-/micromark-util-encode-2.0.1.tgz", {}, ""],
+    "micromark-util-encode": ["micromark-util-encode@2.0.1", "https://registry.npmjs.org/micromark-util-encode/-/micromark-util-encode-2.0.1.tgz", {}, ""],
 
-    "micromark-util-html-tag-name": ["micromark-util-html-tag-name@2.0.1", "https://registry.npmjs.orgmicromark-util-html-tag-name/-/micromark-util-html-tag-name-2.0.1.tgz", {}, ""],
+    "micromark-util-html-tag-name": ["micromark-util-html-tag-name@2.0.1", "https://registry.npmjs.org/micromark-util-html-tag-name/-/micromark-util-html-tag-name-2.0.1.tgz", {}, ""],
 
-    "micromark-util-normalize-identifier": ["micromark-util-normalize-identifier@2.0.1", "https://registry.npmjs.orgmicromark-util-normalize-identifier/-/micromark-util-normalize-identifier-2.0.1.tgz", { "dependencies": { "micromark-util-symbol": "^2.0.0" } }, ""],
+    "micromark-util-normalize-identifier": ["micromark-util-normalize-identifier@2.0.1", "https://registry.npmjs.org/micromark-util-normalize-identifier/-/micromark-util-normalize-identifier-2.0.1.tgz", { "dependencies": { "micromark-util-symbol": "^2.0.0" } }, ""],
 
-    "micromark-util-resolve-all": ["micromark-util-resolve-all@2.0.1", "https://registry.npmjs.orgmicromark-util-resolve-all/-/micromark-util-resolve-all-2.0.1.tgz", { "dependencies": { "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-util-resolve-all": ["micromark-util-resolve-all@2.0.1", "https://registry.npmjs.org/micromark-util-resolve-all/-/micromark-util-resolve-all-2.0.1.tgz", { "dependencies": { "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-util-sanitize-uri": ["micromark-util-sanitize-uri@2.0.1", "https://registry.npmjs.orgmicromark-util-sanitize-uri/-/micromark-util-sanitize-uri-2.0.1.tgz", { "dependencies": { "micromark-util-character": "^2.0.0", "micromark-util-encode": "^2.0.0", "micromark-util-symbol": "^2.0.0" } }, ""],
+    "micromark-util-sanitize-uri": ["micromark-util-sanitize-uri@2.0.1", "https://registry.npmjs.org/micromark-util-sanitize-uri/-/micromark-util-sanitize-uri-2.0.1.tgz", { "dependencies": { "micromark-util-character": "^2.0.0", "micromark-util-encode": "^2.0.0", "micromark-util-symbol": "^2.0.0" } }, ""],
 
-    "micromark-util-subtokenize": ["micromark-util-subtokenize@2.1.0", "https://registry.npmjs.orgmicromark-util-subtokenize/-/micromark-util-subtokenize-2.1.0.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-util-chunked": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
+    "micromark-util-subtokenize": ["micromark-util-subtokenize@2.1.0", "https://registry.npmjs.org/micromark-util-subtokenize/-/micromark-util-subtokenize-2.1.0.tgz", { "dependencies": { "devlop": "^1.0.0", "micromark-util-chunked": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, ""],
 
-    "micromark-util-symbol": ["micromark-util-symbol@2.0.1", "https://registry.npmjs.orgmicromark-util-symbol/-/micromark-util-symbol-2.0.1.tgz", {}, ""],
+    "micromark-util-symbol": ["micromark-util-symbol@2.0.1", "https://registry.npmjs.org/micromark-util-symbol/-/micromark-util-symbol-2.0.1.tgz", {}, ""],
 
-    "micromark-util-types": ["micromark-util-types@2.0.3", "https://registry.npmjs.orgmicromark-util-types/-/micromark-util-types-2.0.3.tgz", {}, ""],
+    "micromark-util-types": ["micromark-util-types@2.0.3", "https://registry.npmjs.org/micromark-util-types/-/micromark-util-types-2.0.3.tgz", {}, ""],
 
-    "ms": ["ms@2.1.3", "https://registry.npmjs.orgms/-/ms-2.1.3.tgz", {}, ""],
+    "ms": ["ms@2.1.3", "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz", {}, ""],
 
-    "nanoid": ["nanoid@3.3.20", "https://registry.npmjs.orgnanoid/-/nanoid-3.3.20.tgz", { "bin": "bin/nanoid.cjs" }, ""],
+    "nanoid": ["nanoid@3.3.20", "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz", { "bin": "bin/nanoid.cjs" }, ""],
 
-    "node-fetch-native": ["node-fetch-native@1.6.7", "https://registry.npmjs.orgnode-fetch-native/-/node-fetch-native-1.6.7.tgz", {}, ""],
+    "node-fetch-native": ["node-fetch-native@1.6.7", "https://registry.npmjs.org/node-fetch-native/-/node-fetch-native-1.6.7.tgz", {}, ""],
 
-    "nostics": ["nostics@1.4.0", "https://registry.npmjs.orgnostics/-/nostics-1.4.0.tgz", {}, ""],
+    "nostics": ["nostics@1.4.0", "https://registry.npmjs.org/nostics/-/nostics-1.4.0.tgz", {}, ""],
 
-    "ofetch": ["ofetch@1.5.1", "https://registry.npmjs.orgofetch/-/ofetch-1.5.1.tgz", { "dependencies": { "destr": "^2.0.5", "node-fetch-native": "^1.6.7", "ufo": "^1.6.1" } }, ""],
+    "ofetch": ["ofetch@1.5.1", "https://registry.npmjs.org/ofetch/-/ofetch-1.5.1.tgz", { "dependencies": { "destr": "^2.0.5", "node-fetch-native": "^1.6.7", "ufo": "^1.6.1" } }, ""],
 
-    "oxc-parser": ["oxc-parser@0.153.0", "https://registry.npmjs.orgoxc-parser/-/oxc-parser-0.153.0.tgz", { "dependencies": { "@oxc-project/types": "^0.153.0" }, "optionalDependencies": { "@oxc-parser/binding-android-arm-eabi": "0.153.0", "@oxc-parser/binding-android-arm64": "0.153.0", "@oxc-parser/binding-darwin-arm64": "0.153.0", "@oxc-parser/binding-darwin-x64": "0.153.0", "@oxc-parser/binding-freebsd-x64": "0.153.0", "@oxc-parser/binding-linux-arm-gnueabihf": "0.153.0", "@oxc-parser/binding-linux-arm-musleabihf": "0.153.0", "@oxc-parser/binding-linux-arm64-gnu": "0.153.0", "@oxc-parser/binding-linux-arm64-musl": "0.153.0", "@oxc-parser/binding-linux-ppc64-gnu": "0.153.0", "@oxc-parser/binding-linux-riscv64-gnu": "0.153.0", "@oxc-parser/binding-linux-riscv64-musl": "0.153.0", "@oxc-parser/binding-linux-s390x-gnu": "0.153.0", "@oxc-parser/binding-linux-x64-gnu": "0.153.0", "@oxc-parser/binding-linux-x64-musl": "0.153.0", "@oxc-parser/binding-openharmony-arm64": "0.153.0", "@oxc-parser/binding-win32-arm64-msvc": "0.153.0", "@oxc-parser/binding-win32-ia32-msvc": "0.153.0", "@oxc-parser/binding-win32-x64-msvc": "0.153.0" } }, ""],
+    "oxc-parser": ["oxc-parser@0.153.0", "https://registry.npmjs.org/oxc-parser/-/oxc-parser-0.153.0.tgz", { "dependencies": { "@oxc-project/types": "^0.153.0" }, "optionalDependencies": { "@oxc-parser/binding-android-arm-eabi": "0.153.0", "@oxc-parser/binding-android-arm64": "0.153.0", "@oxc-parser/binding-darwin-arm64": "0.153.0", "@oxc-parser/binding-darwin-x64": "0.153.0", "@oxc-parser/binding-freebsd-x64": "0.153.0", "@oxc-parser/binding-linux-arm-gnueabihf": "0.153.0", "@oxc-parser/binding-linux-arm-musleabihf": "0.153.0", "@oxc-parser/binding-linux-arm64-gnu": "0.153.0", "@oxc-parser/binding-linux-arm64-musl": "0.153.0", "@oxc-parser/binding-linux-ppc64-gnu": "0.153.0", "@oxc-parser/binding-linux-riscv64-gnu": "0.153.0", "@oxc-parser/binding-linux-riscv64-musl": "0.153.0", "@oxc-parser/binding-linux-s390x-gnu": "0.153.0", "@oxc-parser/binding-linux-x64-gnu": "0.153.0", "@oxc-parser/binding-linux-x64-musl": "0.153.0", "@oxc-parser/binding-openharmony-arm64": "0.153.0", "@oxc-parser/binding-win32-arm64-msvc": "0.153.0", "@oxc-parser/binding-win32-ia32-msvc": "0.153.0", "@oxc-parser/binding-win32-x64-msvc": "0.153.0" } }, ""],
 
-    "oxc-walker": ["oxc-walker@1.1.1", "https://registry.npmjs.orgoxc-walker/-/oxc-walker-1.1.1.tgz", { "peerDependencies": { "@oxc-project/types": ">=0.98.0", "oxc-parser": ">=0.98.0", "rolldown": ">=1.0.0" } }, ""],
+    "oxc-walker": ["oxc-walker@1.1.1", "https://registry.npmjs.org/oxc-walker/-/oxc-walker-1.1.1.tgz", { "peerDependencies": { "@oxc-project/types": ">=0.98.0", "oxc-parser": ">=0.98.0", "rolldown": ">=1.0.0" } }, ""],
 
-    "package-manager-detector": ["package-manager-detector@1.9.0", "https://registry.npmjs.orgpackage-manager-detector/-/package-manager-detector-1.9.0.tgz", {}, ""],
+    "package-manager-detector": ["package-manager-detector@1.9.0", "https://registry.npmjs.org/package-manager-detector/-/package-manager-detector-1.9.0.tgz", {}, ""],
 
-    "pako": ["pako@0.2.9", "https://registry.npmjs.orgpako/-/pako-0.2.9.tgz", {}, ""],
+    "pako": ["pako@0.2.9", "https://registry.npmjs.org/pako/-/pako-0.2.9.tgz", {}, ""],
 
-    "parse-css-color": ["parse-css-color@0.2.1", "https://registry.npmjs.orgparse-css-color/-/parse-css-color-0.2.1.tgz", { "dependencies": { "color-name": "^1.1.4", "hex-rgb": "^4.1.0" } }, ""],
+    "parse-css-color": ["parse-css-color@0.2.1", "https://registry.npmjs.org/parse-css-color/-/parse-css-color-0.2.1.tgz", { "dependencies": { "color-name": "^1.1.4", "hex-rgb": "^4.1.0" } }, ""],
 
-    "parse-entities": ["parse-entities@4.0.2", "https://registry.npmjs.orgparse-entities/-/parse-entities-4.0.2.tgz", { "dependencies": { "@types/unist": "^2.0.0", "character-entities-legacy": "^3.0.0", "character-reference-invalid": "^2.0.0", "decode-named-character-reference": "^1.0.0", "is-alphanumerical": "^2.0.0", "is-decimal": "^2.0.0", "is-hexadecimal": "^2.0.0" } }, ""],
+    "parse-entities": ["parse-entities@4.0.2", "https://registry.npmjs.org/parse-entities/-/parse-entities-4.0.2.tgz", { "dependencies": { "@types/unist": "^2.0.0", "character-entities-legacy": "^3.0.0", "character-reference-invalid": "^2.0.0", "decode-named-character-reference": "^1.0.0", "is-alphanumerical": "^2.0.0", "is-decimal": "^2.0.0", "is-hexadecimal": "^2.0.0" } }, ""],
 
-    "parse5": ["parse5@8.1.1", "https://registry.npmjs.orgparse5/-/parse5-8.1.1.tgz", { "dependencies": { "entities": "^9.0.0" } }, ""],
+    "parse5": ["parse5@8.1.1", "https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz", { "dependencies": { "entities": "^9.0.0" } }, ""],
 
-    "pathe": ["pathe@2.0.3", "https://registry.npmjs.orgpathe/-/pathe-2.0.3.tgz", {}, ""],
+    "pathe": ["pathe@2.0.3", "https://registry.npmjs.org/pathe/-/pathe-2.0.3.tgz", {}, ""],
 
-    "perfect-debounce": ["perfect-debounce@2.1.0", "https://registry.npmjs.orgperfect-debounce/-/perfect-debounce-2.1.0.tgz", {}, ""],
+    "perfect-debounce": ["perfect-debounce@2.1.0", "https://registry.npmjs.org/perfect-debounce/-/perfect-debounce-2.1.0.tgz", {}, ""],
 
-    "picocolors": ["picocolors@1.1.1", "https://registry.npmjs.orgpicocolors/-/picocolors-1.1.1.tgz", {}, ""],
+    "picocolors": ["picocolors@1.1.1", "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz", {}, ""],
 
-    "picomatch": ["picomatch@4.0.7", "https://registry.npmjs.orgpicomatch/-/picomatch-4.0.7.tgz", {}, ""],
+    "picomatch": ["picomatch@4.0.7", "https://registry.npmjs.org/picomatch/-/picomatch-4.0.7.tgz", {}, ""],
 
-    "postcss": ["postcss@8.5.34", "https://registry.npmjs.orgpostcss/-/postcss-8.5.34.tgz", { "dependencies": { "nanoid": "^3.3.20", "picocolors": "^1.1.1", "source-map-js": "^1.2.4" } }, ""],
+    "postcss": ["postcss@8.5.34", "https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz", { "dependencies": { "nanoid": "^3.3.20", "picocolors": "^1.1.1", "source-map-js": "^1.2.4" } }, ""],
 
-    "postcss-value-parser": ["postcss-value-parser@4.2.0", "https://registry.npmjs.orgpostcss-value-parser/-/postcss-value-parser-4.2.0.tgz", {}, ""],
+    "postcss-value-parser": ["postcss-value-parser@4.2.0", "https://registry.npmjs.org/postcss-value-parser/-/postcss-value-parser-4.2.0.tgz", {}, ""],
 
-    "property-information": ["property-information@7.2.0", "https://registry.npmjs.orgproperty-information/-/property-information-7.2.0.tgz", {}, ""],
+    "property-information": ["property-information@7.2.0", "https://registry.npmjs.org/property-information/-/property-information-7.2.0.tgz", {}, ""],
 
-    "quansync": ["quansync@1.0.0", "https://registry.npmjs.orgquansync/-/quansync-1.0.0.tgz", {}, ""],
+    "quansync": ["quansync@1.0.0", "https://registry.npmjs.org/quansync/-/quansync-1.0.0.tgz", {}, ""],
 
-    "react": ["react@19.3.1", "https://registry.npmjs.orgreact/-/react-19.3.1.tgz", {}, ""],
+    "react": ["react@19.3.1", "https://registry.npmjs.org/react/-/react-19.3.1.tgz", {}, ""],
 
-    "react-dom": ["react-dom@19.3.1", "https://registry.npmjs.orgreact-dom/-/react-dom-19.3.1.tgz", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, ""],
+    "react-dom": ["react-dom@19.3.1", "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, ""],
 
-    "react-markdown": ["react-markdown@10.1.0", "https://registry.npmjs.orgreact-markdown/-/react-markdown-10.1.0.tgz", { "dependencies": { "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "hast-util-to-jsx-runtime": "^2.0.0", "html-url-attributes": "^3.0.0", "mdast-util-to-hast": "^13.0.0", "remark-parse": "^11.0.0", "remark-rehype": "^11.0.0", "unified": "^11.0.0", "unist-util-visit": "^5.0.0", "vfile": "^6.0.0" }, "peerDependencies": { "@types/react": ">=18", "react": ">=18" } }, ""],
+    "react-markdown": ["react-markdown@10.1.0", "https://registry.npmjs.org/react-markdown/-/react-markdown-10.1.0.tgz", { "dependencies": { "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "devlop": "^1.0.0", "hast-util-to-jsx-runtime": "^2.0.0", "html-url-attributes": "^3.0.0", "mdast-util-to-hast": "^13.0.0", "remark-parse": "^11.0.0", "remark-rehype": "^11.0.0", "unified": "^11.0.0", "unist-util-visit": "^5.0.0", "vfile": "^6.0.0" }, "peerDependencies": { "@types/react": ">=18", "react": ">=18" } }, ""],
 
-    "react-refresh": ["react-refresh@0.19.0", "https://registry.npmjs.orgreact-refresh/-/react-refresh-0.19.0.tgz", {}, ""],
+    "react-refresh": ["react-refresh@0.19.0", "https://registry.npmjs.org/react-refresh/-/react-refresh-0.19.0.tgz", {}, ""],
 
-    "readdirp": ["readdirp@5.1.1", "https://registry.npmjs.orgreaddirp/-/readdirp-5.1.1.tgz", {}, ""],
+    "readdirp": ["readdirp@5.1.1", "https://registry.npmjs.org/readdirp/-/readdirp-5.1.1.tgz", {}, ""],
 
-    "rehype-highlight": ["rehype-highlight@7.0.2", "https://registry.npmjs.orgrehype-highlight/-/rehype-highlight-7.0.2.tgz", { "dependencies": { "@types/hast": "^3.0.0", "hast-util-to-text": "^4.0.0", "lowlight": "^3.0.0", "unist-util-visit": "^5.0.0", "vfile": "^6.0.0" } }, ""],
+    "rehype-highlight": ["rehype-highlight@7.0.2", "https://registry.npmjs.org/rehype-highlight/-/rehype-highlight-7.0.2.tgz", { "dependencies": { "@types/hast": "^3.0.0", "hast-util-to-text": "^4.0.0", "lowlight": "^3.0.0", "unist-util-visit": "^5.0.0", "vfile": "^6.0.0" } }, ""],
 
-    "rehype-raw": ["rehype-raw@7.0.0", "https://registry.npmjs.orgrehype-raw/-/rehype-raw-7.0.0.tgz", { "dependencies": { "@types/hast": "^3.0.0", "hast-util-raw": "^9.0.0", "vfile": "^6.0.0" } }, ""],
+    "rehype-raw": ["rehype-raw@7.0.0", "https://registry.npmjs.org/rehype-raw/-/rehype-raw-7.0.0.tgz", { "dependencies": { "@types/hast": "^3.0.0", "hast-util-raw": "^9.0.0", "vfile": "^6.0.0" } }, ""],
 
-    "remark-gfm": ["remark-gfm@4.0.1", "https://registry.npmjs.orgremark-gfm/-/remark-gfm-4.0.1.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "mdast-util-gfm": "^3.0.0", "micromark-extension-gfm": "^3.0.0", "remark-parse": "^11.0.0", "remark-stringify": "^11.0.0", "unified": "^11.0.0" } }, ""],
+    "remark-gfm": ["remark-gfm@4.0.1", "https://registry.npmjs.org/remark-gfm/-/remark-gfm-4.0.1.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "mdast-util-gfm": "^3.0.0", "micromark-extension-gfm": "^3.0.0", "remark-parse": "^11.0.0", "remark-stringify": "^11.0.0", "unified": "^11.0.0" } }, ""],
 
-    "remark-parse": ["remark-parse@11.0.0", "https://registry.npmjs.orgremark-parse/-/remark-parse-11.0.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "mdast-util-from-markdown": "^2.0.0", "micromark-util-types": "^2.0.0", "unified": "^11.0.0" } }, ""],
+    "remark-parse": ["remark-parse@11.0.0", "https://registry.npmjs.org/remark-parse/-/remark-parse-11.0.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "mdast-util-from-markdown": "^2.0.0", "micromark-util-types": "^2.0.0", "unified": "^11.0.0" } }, ""],
 
-    "remark-rehype": ["remark-rehype@11.1.2", "https://registry.npmjs.orgremark-rehype/-/remark-rehype-11.1.2.tgz", { "dependencies": { "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "mdast-util-to-hast": "^13.0.0", "unified": "^11.0.0", "vfile": "^6.0.0" } }, ""],
+    "remark-rehype": ["remark-rehype@11.1.2", "https://registry.npmjs.org/remark-rehype/-/remark-rehype-11.1.2.tgz", { "dependencies": { "@types/hast": "^3.0.0", "@types/mdast": "^4.0.0", "mdast-util-to-hast": "^13.0.0", "unified": "^11.0.0", "vfile": "^6.0.0" } }, ""],
 
-    "remark-stringify": ["remark-stringify@11.0.0", "https://registry.npmjs.orgremark-stringify/-/remark-stringify-11.0.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "mdast-util-to-markdown": "^2.0.0", "unified": "^11.0.0" } }, ""],
+    "remark-stringify": ["remark-stringify@11.0.0", "https://registry.npmjs.org/remark-stringify/-/remark-stringify-11.0.0.tgz", { "dependencies": { "@types/mdast": "^4.0.0", "mdast-util-to-markdown": "^2.0.0", "unified": "^11.0.0" } }, ""],
 
-    "rolldown": ["rolldown@1.3.4", "https://registry.npmjs.orgrolldown/-/rolldown-1.3.4.tgz", { "dependencies": { "@oxc-project/types": "=0.160.0", "@rolldown/pluginutils": "^1.0.0" }, "optionalDependencies": { "@rolldown/binding-android-arm-eabi": "1.3.4", "@rolldown/binding-android-arm64": "1.3.4", "@rolldown/binding-darwin-arm64": "1.3.4", "@rolldown/binding-darwin-x64": "1.3.4", "@rolldown/binding-freebsd-x64": "1.3.4", "@rolldown/binding-linux-arm-gnueabihf": "1.3.4", "@rolldown/binding-linux-arm64-gnu": "1.3.4", "@rolldown/binding-linux-arm64-musl": "1.3.4", "@rolldown/binding-linux-ppc64-gnu": "1.3.4", "@rolldown/binding-linux-s390x-gnu": "1.3.4", "@rolldown/binding-linux-x64-gnu": "1.3.4", "@rolldown/binding-linux-x64-musl": "1.3.4", "@rolldown/binding-openharmony-arm64": "1.3.4", "@rolldown/binding-wasm32-wasi": "1.3.4", "@rolldown/binding-win32-arm64-msvc": "1.3.4", "@rolldown/binding-win32-x64-msvc": "1.3.4" }, "bin": "bin/cli.mjs" }, ""],
+    "rolldown": ["rolldown@1.3.4", "https://registry.npmjs.org/rolldown/-/rolldown-1.3.4.tgz", { "dependencies": { "@oxc-project/types": "=0.160.0", "@rolldown/pluginutils": "^1.0.0" }, "optionalDependencies": { "@rolldown/binding-android-arm-eabi": "1.3.4", "@rolldown/binding-android-arm64": "1.3.4", "@rolldown/binding-darwin-arm64": "1.3.4", "@rolldown/binding-darwin-x64": "1.3.4", "@rolldown/binding-freebsd-x64": "1.3.4", "@rolldown/binding-linux-arm-gnueabihf": "1.3.4", "@rolldown/binding-linux-arm64-gnu": "1.3.4", "@rolldown/binding-linux-arm64-musl": "1.3.4", "@rolldown/binding-linux-ppc64-gnu": "1.3.4", "@rolldown/binding-linux-s390x-gnu": "1.3.4", "@rolldown/binding-linux-x64-gnu": "1.3.4", "@rolldown/binding-linux-x64-musl": "1.3.4", "@rolldown/binding-openharmony-arm64": "1.3.4", "@rolldown/binding-wasm32-wasi": "1.3.4", "@rolldown/binding-win32-arm64-msvc": "1.3.4", "@rolldown/binding-win32-x64-msvc": "1.3.4" }, "bin": "bin/cli.mjs" }, ""],
 
-    "rou3": ["rou3@1.0.0", "https://registry.npmjs.orgrou3/-/rou3-1.0.0.tgz", {}, ""],
+    "rou3": ["rou3@1.0.0", "https://registry.npmjs.org/rou3/-/rou3-1.0.0.tgz", {}, ""],
 
-    "satori": ["satori@0.63.2", "https://registry.npmjs.orgsatori/-/satori-0.63.2.tgz", { "dependencies": { "@shuding/opentype.js": "1.4.0-beta.0", "css-background-parser": "^0.1.0", "css-box-shadow": "1.0.0-3", "css-gradient-parser": "^0.0.17", "css-to-react-native": "^3.0.0", "emoji-regex-xs": "^2.0.1", "escape-html": "^1.0.3", "fflate": "0.7.3", "harfbuzzjs": "0.10.0", "linebreak": "^1.1.0", "parse-css-color": "^0.2.1", "postcss-value-parser": "^4.2.0" } }, ""],
+    "satori": ["satori@0.63.2", "https://registry.npmjs.org/satori/-/satori-0.63.2.tgz", { "dependencies": { "@shuding/opentype.js": "1.4.0-beta.0", "css-background-parser": "^0.1.0", "css-box-shadow": "1.0.0-3", "css-gradient-parser": "^0.0.17", "css-to-react-native": "^3.0.0", "emoji-regex-xs": "^2.0.1", "escape-html": "^1.0.3", "fflate": "0.7.3", "harfbuzzjs": "0.10.0", "linebreak": "^1.1.0", "parse-css-color": "^0.2.1", "postcss-value-parser": "^4.2.0" } }, ""],
 
-    "scheduler": ["scheduler@0.28.0", "https://registry.npmjs.orgscheduler/-/scheduler-0.28.0.tgz", {}, ""],
+    "scheduler": ["scheduler@0.28.0", "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz", {}, ""],
 
-    "section-matter": ["section-matter@1.0.0", "https://registry.npmjs.orgsection-matter/-/section-matter-1.0.0.tgz", { "dependencies": { "extend-shallow": "^2.0.1", "kind-of": "^6.0.0" } }, ""],
+    "section-matter": ["section-matter@1.0.0", "https://registry.npmjs.org/section-matter/-/section-matter-1.0.0.tgz", { "dependencies": { "extend-shallow": "^2.0.1", "kind-of": "^6.0.0" } }, ""],
 
-    "source-map-js": ["source-map-js@1.2.4", "https://registry.npmjs.orgsource-map-js/-/source-map-js-1.2.4.tgz", {}, ""],
+    "source-map-js": ["source-map-js@1.2.4", "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.4.tgz", {}, ""],
 
-    "space-separated-tokens": ["space-separated-tokens@2.0.2", "https://registry.npmjs.orgspace-separated-tokens/-/space-separated-tokens-2.0.2.tgz", {}, ""],
+    "space-separated-tokens": ["space-separated-tokens@2.0.2", "https://registry.npmjs.org/space-separated-tokens/-/space-separated-tokens-2.0.2.tgz", {}, ""],
 
-    "sprintf-js": ["sprintf-js@1.0.3", "https://registry.npmjs.orgsprintf-js/-/sprintf-js-1.0.3.tgz", {}, ""],
+    "sprintf-js": ["sprintf-js@1.0.3", "https://registry.npmjs.org/sprintf-js/-/sprintf-js-1.0.3.tgz", {}, ""],
 
-    "srvx": ["srvx@1.0.8", "https://registry.npmjs.orgsrvx/-/srvx-1.0.8.tgz", { "bin": "bin/srvx.mjs" }, ""],
+    "srvx": ["srvx@1.0.8", "https://registry.npmjs.org/srvx/-/srvx-1.0.8.tgz", { "bin": "bin/srvx.mjs" }, ""],
 
-    "string.prototype.codepointat": ["string.prototype.codepointat@0.2.1", "https://registry.npmjs.orgstring.prototype.codepointat/-/string.prototype.codepointat-0.2.1.tgz", {}, ""],
+    "string.prototype.codepointat": ["string.prototype.codepointat@0.2.1", "https://registry.npmjs.org/string.prototype.codepointat/-/string.prototype.codepointat-0.2.1.tgz", {}, ""],
 
-    "stringify-entities": ["stringify-entities@4.0.5", "https://registry.npmjs.orgstringify-entities/-/stringify-entities-4.0.5.tgz", { "dependencies": { "character-entities-html4": "^2.0.0", "character-entities-legacy": "^3.0.0" } }, ""],
+    "stringify-entities": ["stringify-entities@4.0.5", "https://registry.npmjs.org/stringify-entities/-/stringify-entities-4.0.5.tgz", { "dependencies": { "character-entities-html4": "^2.0.0", "character-entities-legacy": "^3.0.0" } }, ""],
 
-    "strip-bom-string": ["strip-bom-string@1.0.0", "https://registry.npmjs.orgstrip-bom-string/-/strip-bom-string-1.0.0.tgz", {}, ""],
+    "strip-bom-string": ["strip-bom-string@1.0.0", "https://registry.npmjs.org/strip-bom-string/-/strip-bom-string-1.0.0.tgz", {}, ""],
 
-    "style-to-object": ["style-to-object@2.0.2", "https://registry.npmjs.orgstyle-to-object/-/style-to-object-2.0.2.tgz", { "dependencies": { "inline-style-parser": "0.2.9" } }, ""],
+    "style-to-object": ["style-to-object@2.0.2", "https://registry.npmjs.org/style-to-object/-/style-to-object-2.0.2.tgz", { "dependencies": { "inline-style-parser": "0.2.9" } }, ""],
 
-    "tiny-inflate": ["tiny-inflate@1.0.3", "https://registry.npmjs.orgtiny-inflate/-/tiny-inflate-1.0.3.tgz", {}, ""],
+    "tiny-inflate": ["tiny-inflate@1.0.3", "https://registry.npmjs.org/tiny-inflate/-/tiny-inflate-1.0.3.tgz", {}, ""],
 
-    "tinyexec": ["tinyexec@1.4.0", "https://registry.npmjs.orgtinyexec/-/tinyexec-1.4.0.tgz", {}, ""],
+    "tinyexec": ["tinyexec@1.4.0", "https://registry.npmjs.org/tinyexec/-/tinyexec-1.4.0.tgz", {}, ""],
 
-    "tinyglobby": ["tinyglobby@0.2.17", "https://registry.npmjs.orgtinyglobby/-/tinyglobby-0.2.17.tgz", { "dependencies": { "fdir": "^6.5.0", "picomatch": "^4.0.4" } }, ""],
+    "tinyglobby": ["tinyglobby@0.2.17", "https://registry.npmjs.org/tinyglobby/-/tinyglobby-0.2.17.tgz", { "dependencies": { "fdir": "^6.5.0", "picomatch": "^4.0.4" } }, ""],
 
-    "trim-lines": ["trim-lines@3.0.1", "https://registry.npmjs.orgtrim-lines/-/trim-lines-3.0.1.tgz", {}, ""],
+    "trim-lines": ["trim-lines@3.0.1", "https://registry.npmjs.org/trim-lines/-/trim-lines-3.0.1.tgz", {}, ""],
 
-    "trough": ["trough@2.2.0", "https://registry.npmjs.orgtrough/-/trough-2.2.0.tgz", {}, ""],
+    "trough": ["trough@2.2.0", "https://registry.npmjs.org/trough/-/trough-2.2.0.tgz", {}, ""],
 
     "tslib": ["tslib@2.9.1", "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz", {}, "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA=="],
 
-    "typescript": ["typescript@7.0.2", "https://registry.npmjs.orgtypescript/-/typescript-7.0.2.tgz", { "optionalDependencies": { "@typescript/typescript-linux-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, ""],
+    "typescript": ["typescript@7.0.2", "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz", { "optionalDependencies": { "@typescript/typescript-linux-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, ""],
 
-    "ufo": ["ufo@1.6.4", "https://registry.npmjs.orgufo/-/ufo-1.6.4.tgz", {}, ""],
+    "ufo": ["ufo@1.6.4", "https://registry.npmjs.org/ufo/-/ufo-1.6.4.tgz", {}, ""],
 
-    "unconfig": ["unconfig@7.5.0", "https://registry.npmjs.orgunconfig/-/unconfig-7.5.0.tgz", { "dependencies": { "@quansync/fs": "^1.0.0", "defu": "^6.1.4", "jiti": "^2.6.1", "quansync": "^1.0.0", "unconfig-core": "7.5.0" } }, ""],
+    "unconfig": ["unconfig@7.5.0", "https://registry.npmjs.org/unconfig/-/unconfig-7.5.0.tgz", { "dependencies": { "@quansync/fs": "^1.0.0", "defu": "^6.1.4", "jiti": "^2.6.1", "quansync": "^1.0.0", "unconfig-core": "7.5.0" } }, ""],
 
-    "unconfig-core": ["unconfig-core@7.5.0", "https://registry.npmjs.orgunconfig-core/-/unconfig-core-7.5.0.tgz", { "dependencies": { "@quansync/fs": "^1.0.0", "quansync": "^1.0.0" } }, ""],
+    "unconfig-core": ["unconfig-core@7.5.0", "https://registry.npmjs.org/unconfig-core/-/unconfig-core-7.5.0.tgz", { "dependencies": { "@quansync/fs": "^1.0.0", "quansync": "^1.0.0" } }, ""],
 
-    "undici-types": ["undici-types@8.9.0", "https://registry.npmjs.orgundici-types/-/undici-types-8.9.0.tgz", {}, ""],
+    "undici-types": ["undici-types@8.9.0", "https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz", {}, ""],
 
-    "unicode-trie": ["unicode-trie@2.0.0", "https://registry.npmjs.orgunicode-trie/-/unicode-trie-2.0.0.tgz", { "dependencies": { "pako": "^0.2.5", "tiny-inflate": "^1.0.0" } }, ""],
+    "unicode-trie": ["unicode-trie@2.0.0", "https://registry.npmjs.org/unicode-trie/-/unicode-trie-2.0.0.tgz", { "dependencies": { "pako": "^0.2.5", "tiny-inflate": "^1.0.0" } }, ""],
 
-    "unified": ["unified@11.0.5", "https://registry.npmjs.orgunified/-/unified-11.0.5.tgz", { "dependencies": { "@types/unist": "^3.0.0", "bail": "^2.0.0", "devlop": "^1.0.0", "extend": "^3.0.0", "is-plain-obj": "^4.0.0", "trough": "^2.0.0", "vfile": "^6.0.0" } }, ""],
+    "unified": ["unified@11.0.5", "https://registry.npmjs.org/unified/-/unified-11.0.5.tgz", { "dependencies": { "@types/unist": "^3.0.0", "bail": "^2.0.0", "devlop": "^1.0.0", "extend": "^3.0.0", "is-plain-obj": "^4.0.0", "trough": "^2.0.0", "vfile": "^6.0.0" } }, ""],
 
-    "unist-util-is": ["unist-util-is@6.0.1", "https://registry.npmjs.orgunist-util-is/-/unist-util-is-6.0.1.tgz", { "dependencies": { "@types/unist": "^3.0.0" } }, ""],
+    "unist-util-is": ["unist-util-is@6.0.1", "https://registry.npmjs.org/unist-util-is/-/unist-util-is-6.0.1.tgz", { "dependencies": { "@types/unist": "^3.0.0" } }, ""],
 
-    "unist-util-position": ["unist-util-position@5.0.0", "https://registry.npmjs.orgunist-util-position/-/unist-util-position-5.0.0.tgz", { "dependencies": { "@types/unist": "^3.0.0" } }, ""],
+    "unist-util-position": ["unist-util-position@5.0.0", "https://registry.npmjs.org/unist-util-position/-/unist-util-position-5.0.0.tgz", { "dependencies": { "@types/unist": "^3.0.0" } }, ""],
 
-    "unist-util-stringify-position": ["unist-util-stringify-position@4.0.0", "https://registry.npmjs.orgunist-util-stringify-position/-/unist-util-stringify-position-4.0.0.tgz", { "dependencies": { "@types/unist": "^3.0.0" } }, ""],
+    "unist-util-stringify-position": ["unist-util-stringify-position@4.0.0", "https://registry.npmjs.org/unist-util-stringify-position/-/unist-util-stringify-position-4.0.0.tgz", { "dependencies": { "@types/unist": "^3.0.0" } }, ""],
 
-    "unist-util-visit": ["unist-util-visit@5.2.0", "https://registry.npmjs.orgunist-util-visit/-/unist-util-visit-5.2.0.tgz", { "dependencies": { "@types/unist": "^3.0.0", "unist-util-is": "^6.0.0", "unist-util-visit-parents": "^6.1.0" } }, ""],
+    "unist-util-visit": ["unist-util-visit@5.2.0", "https://registry.npmjs.org/unist-util-visit/-/unist-util-visit-5.2.0.tgz", { "dependencies": { "@types/unist": "^3.0.0", "unist-util-is": "^6.0.0", "unist-util-visit-parents": "^6.1.0" } }, ""],
 
-    "unist-util-visit-parents": ["unist-util-visit-parents@6.1.0", "https://registry.npmjs.orgunist-util-visit-parents/-/unist-util-visit-parents-6.1.0.tgz", { "dependencies": { "@types/unist": "^3.0.0", "unist-util-is": "^6.0.0" } }, ""],
+    "unist-util-visit-parents": ["unist-util-visit-parents@6.1.0", "https://registry.npmjs.org/unist-util-visit-parents/-/unist-util-visit-parents-6.1.0.tgz", { "dependencies": { "@types/unist": "^3.0.0", "unist-util-is": "^6.0.0" } }, ""],
 
-    "unocss": ["unocss@66.13.0", "https://registry.npmjs.orgunocss/-/unocss-66.13.0.tgz", { "dependencies": { "@unocss/cli": "66.13.0", "@unocss/core": "66.13.0", "@unocss/preset-attributify": "66.13.0", "@unocss/preset-icons": "66.13.0", "@unocss/preset-mini": "66.13.0", "@unocss/preset-tagify": "66.13.0", "@unocss/preset-typography": "66.13.0", "@unocss/preset-uno": "66.13.0", "@unocss/preset-web-fonts": "66.13.0", "@unocss/preset-wind": "66.13.0", "@unocss/preset-wind3": "66.13.0", "@unocss/preset-wind4": "66.13.0", "@unocss/rollup": "66.13.0", "@unocss/transformer-attributify-jsx": "66.13.0", "@unocss/transformer-compile-class": "66.13.0", "@unocss/transformer-directives": "66.13.0", "@unocss/transformer-variant-group": "66.13.0", "@unocss/vite": "66.13.0" }, "peerDependencies": { "@unocss/astro": "66.13.0", "@unocss/postcss": "66.13.0", "@unocss/webpack": "66.13.0" }, "optionalPeers": ["@unocss/astro", "@unocss/webpack"] }, ""],
+    "unocss": ["unocss@66.13.0", "https://registry.npmjs.org/unocss/-/unocss-66.13.0.tgz", { "dependencies": { "@unocss/cli": "66.13.0", "@unocss/core": "66.13.0", "@unocss/preset-attributify": "66.13.0", "@unocss/preset-icons": "66.13.0", "@unocss/preset-mini": "66.13.0", "@unocss/preset-tagify": "66.13.0", "@unocss/preset-typography": "66.13.0", "@unocss/preset-uno": "66.13.0", "@unocss/preset-web-fonts": "66.13.0", "@unocss/preset-wind": "66.13.0", "@unocss/preset-wind3": "66.13.0", "@unocss/preset-wind4": "66.13.0", "@unocss/rollup": "66.13.0", "@unocss/transformer-attributify-jsx": "66.13.0", "@unocss/transformer-compile-class": "66.13.0", "@unocss/transformer-directives": "66.13.0", "@unocss/transformer-variant-group": "66.13.0", "@unocss/vite": "66.13.0" }, "peerDependencies": { "@unocss/astro": "66.13.0", "@unocss/postcss": "66.13.0", "@unocss/webpack": "66.13.0" }, "optionalPeers": ["@unocss/astro", "@unocss/webpack"] }, ""],
 
-    "unplugin-utils": ["unplugin-utils@0.3.2", "https://registry.npmjs.orgunplugin-utils/-/unplugin-utils-0.3.2.tgz", { "dependencies": { "pathe": "^2.0.3", "picomatch": "^4.0.4" } }, ""],
+    "unplugin-utils": ["unplugin-utils@0.3.2", "https://registry.npmjs.org/unplugin-utils/-/unplugin-utils-0.3.2.tgz", { "dependencies": { "pathe": "^2.0.3", "picomatch": "^4.0.4" } }, ""],
 
-    "vfile": ["vfile@6.0.3", "https://registry.npmjs.orgvfile/-/vfile-6.0.3.tgz", { "dependencies": { "@types/unist": "^3.0.0", "vfile-message": "^4.0.0" } }, ""],
+    "vfile": ["vfile@6.0.3", "https://registry.npmjs.org/vfile/-/vfile-6.0.3.tgz", { "dependencies": { "@types/unist": "^3.0.0", "vfile-message": "^4.0.0" } }, ""],
 
-    "vfile-location": ["vfile-location@5.0.4", "https://registry.npmjs.orgvfile-location/-/vfile-location-5.0.4.tgz", { "dependencies": { "@types/unist": "^3.0.0", "vfile": "^6.0.0" } }, ""],
+    "vfile-location": ["vfile-location@5.0.4", "https://registry.npmjs.org/vfile-location/-/vfile-location-5.0.4.tgz", { "dependencies": { "@types/unist": "^3.0.0", "vfile": "^6.0.0" } }, ""],
 
-    "vfile-message": ["vfile-message@4.0.4", "https://registry.npmjs.orgvfile-message/-/vfile-message-4.0.4.tgz", { "dependencies": { "@types/unist": "^3.0.0", "unist-util-stringify-position": "^4.0.0" } }, ""],
+    "vfile-message": ["vfile-message@4.0.4", "https://registry.npmjs.org/vfile-message/-/vfile-message-4.0.4.tgz", { "dependencies": { "@types/unist": "^3.0.0", "unist-util-stringify-position": "^4.0.0" } }, ""],
 
-    "vite": ["vite@8.4.0", "https://registry.npmjs.orgvite/-/vite-8.4.0.tgz", { "dependencies": { "lightningcss": "^1.33.0", "picomatch": "^4.0.7", "postcss": "^8.5.33", "rolldown": "~1.3.2", "tinyglobby": "^0.2.17" }, "peerDependencies": { "@types/node": "^20.19.0 || >=22.12.0", "@vitejs/devtools": "^0.7.1 || ^0.8.0", "esbuild": "^0.27.0 || ^0.28.0", "jiti": ">=1.21.0", "less": "^4.0.0", "sass": "^1.70.0", "sass-embedded": "^1.70.0", "stylus": ">=0.54.8", "sugarss": "^5.0.0", "terser": "^5.16.0", "tsx": "^4.8.1", "yaml": "^2.4.2" }, "optionalPeers": ["@vitejs/devtools", "esbuild", "less", "sass", "sass-embedded", "stylus", "sugarss", "terser", "tsx", "yaml"], "bin": "bin/vite.js" }, ""],
+    "vite": ["vite@8.4.0", "https://registry.npmjs.org/vite/-/vite-8.4.0.tgz", { "dependencies": { "lightningcss": "^1.33.0", "picomatch": "^4.0.7", "postcss": "^8.5.33", "rolldown": "~1.3.2", "tinyglobby": "^0.2.17" }, "peerDependencies": { "@types/node": "^20.19.0 || >=22.12.0", "@vitejs/devtools": "^0.7.1 || ^0.8.0", "esbuild": "^0.27.0 || ^0.28.0", "jiti": ">=1.21.0", "less": "^4.0.0", "sass": "^1.70.0", "sass-embedded": "^1.70.0", "stylus": ">=0.54.8", "sugarss": "^5.0.0", "terser": "^5.16.0", "tsx": "^4.8.1", "yaml": "^2.4.2" }, "optionalPeers": ["@vitejs/devtools", "esbuild", "less", "sass", "sass-embedded", "stylus", "sugarss", "terser", "tsx", "yaml"], "bin": "bin/vite.js" }, ""],
 
-    "wawoff2": ["wawoff2@2.0.1", "https://registry.npmjs.orgwawoff2/-/wawoff2-2.0.1.tgz", { "dependencies": { "argparse": "^2.0.1" }, "bin": { "woff2_compress.js": "bin/woff2_compress.js", "woff2_decompress.js": "bin/woff2_decompress.js" } }, ""],
+    "wawoff2": ["wawoff2@2.0.1", "https://registry.npmjs.org/wawoff2/-/wawoff2-2.0.1.tgz", { "dependencies": { "argparse": "^2.0.1" }, "bin": { "woff2_compress.js": "bin/woff2_compress.js", "woff2_decompress.js": "bin/woff2_decompress.js" } }, ""],
 
-    "web-namespaces": ["web-namespaces@2.0.1", "https://registry.npmjs.orgweb-namespaces/-/web-namespaces-2.0.1.tgz", {}, ""],
+    "web-namespaces": ["web-namespaces@2.0.1", "https://registry.npmjs.org/web-namespaces/-/web-namespaces-2.0.1.tgz", {}, ""],
 
-    "zwitch": ["zwitch@2.0.4", "https://registry.npmjs.orgzwitch/-/zwitch-2.0.4.tgz", {}, ""],
+    "zwitch": ["zwitch@2.0.4", "https://registry.npmjs.org/zwitch/-/zwitch-2.0.4.tgz", {}, ""],
 
     "@rolldown/binding-wasm32-wasi/@oxc-project/types": ["@oxc-project/types@0.160.0", "https://registry.npmjs.org/@oxc-project/types/-/types-0.160.0.tgz", {}, "sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA=="],
 
-    "js-yaml/argparse": ["argparse@1.0.10", "https://registry.npmjs.orgargparse/-/argparse-1.0.10.tgz", { "dependencies": { "sprintf-js": "~1.0.2" } }, ""],
+    "js-yaml/argparse": ["argparse@1.0.10", "https://registry.npmjs.org/argparse/-/argparse-1.0.10.tgz", { "dependencies": { "sprintf-js": "~1.0.2" } }, ""],
 
     "oxc-parser/@oxc-project/types": ["@oxc-project/types@0.153.0", "https://registry.npmjs.org/@oxc-project/types/-/types-0.153.0.tgz", {}, "sha512-jSNrRIyvPVLL5E1z/tS5zLAprosGz/FuI1PWwEOz59j3E4TTTzSpqKb/RDGqJhhW0QHYISGXxq582wGx6T11Tw=="],
 
