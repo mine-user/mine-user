@@ -102,7 +102,19 @@ bun run build
 
 构建环境需要 bun（或用 node 跑 `scripts/*.ts` 需配 tsx）；构建命令为 `bun run build`，发布目录 `dist/client`。
 
-> ⚠️ **`bun.lock` 里的依赖下载地址固定为官方源 `registry.npmjs.org`，请勿改回国内镜像。** 锁文件会写死每个包的 tarball 直链，若指向 `registry.npmmirror.com` 等镜像，海外 CI / 服务器会因连不上镜像而批量下载失败（Vercel 上表现为 `FailedToOpenSocket downloading tarball`）。在镜像源重建锁文件后，务必确认 `bun.lock` 内没有残留镜像地址。
+> ⚠️ **`bun.lock` 会写死每个包的 tarball 直链，有两个必须避开的坑：**
+>
+> 1. **不要在镜像源下重建锁文件。** 国内镜像（`registry.npmmirror.com` 等）会把直链指向镜像，海外 CI / 服务器连不上，表现为 `FailedToOpenSocket downloading tarball`。
+> 2. **registry 配置必须带尾斜杠。** 写成 `registry=https://registry.npmjs.org`（无尾斜杠）时，bun 会把前缀与包路径直接拼接，写出 `registry.npmjs.orgargparse/-/argparse-2.0.1.tgz` 这种**少一个斜杠**的畸形地址，同样下载失败。
+>
+> 提交前请自检：
+>
+> ```bash
+> grep -c 'npmmirror\|aliyun\|taobao' bun.lock            # 期望 0
+> grep -o 'https://registry[^"]*' bun.lock | head -3        # 形如 .../<包名>/-/<文件>.tgz
+> ```
+>
+> 推荐本地 `.npmrc` 写 `registry=https://registry.npmjs.org/`（带尾斜杠）。
 
 ## 迁移说明（Next.js → Rspack）
 
