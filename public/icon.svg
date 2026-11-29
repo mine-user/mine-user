@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="张文涛">
+  <rect width="64" height="64" rx="12" fill="#0073ec"/>
+  <text x="32" y="45" text-anchor="middle"
+        font-family="'Noto Serif SC','Songti SC','STSong',serif"
+        font-size="38" font-weight="900" fill="#ffffff">文</text>
+</svg>
