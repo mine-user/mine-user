@@ -38,13 +38,31 @@ function render(b: FeishuDocumentBlock, byId: Map<string,FeishuDocumentBlock>, d
     case "bullet": return `${"  ".repeat(Math.max(0,depth-1))}- ${content}`;
     case "ordered": return `${"  ".repeat(Math.max(0,depth-1))}1. ${content}`;
     case "todo": return `- [${obj(data.style).done ? "x" : " "}] ${content}`;
-    case "quote": return content.split("\n").map(x=>`> ${x}`).join("\n");
+    case "quote": case "quote_container": return content.split("\n").map(x=>`> ${x}`).join("\n");
     case "code": return `\`\`\`${String(obj(data.style).language ?? "")}\n${value}\n\`\`\``;
     case "divider": return "---";
     case "image": { const t=String(data.token ?? data.file_token ?? ""); return t ? `![image](feishu-media:${t})` : ""; }
     case "file": { const t=String(data.token ?? data.file_token ?? ""); return t ? `[${String(data.name ?? "附件")}](feishu-media:${t})` : String(data.name ?? ""); }
     case "callout": return `> **提示**：${content}`;
-    case "table": {\n      const property = obj(data.property);\n      const columns = Number(property.column_size ?? 0);\n      const rows = Number(property.row_size ?? 0);\n      const cells = childIds(b).map(id => { const cell=byId.get(id); return cell ? render(cell,byId,depth+1).replace(/\\|/g,"\\\\|").replace(/\\n/g,"<br>") : ""; });\n      if (columns > 0 && rows > 0 && cells.length >= columns * rows) {\n        const lines: string[] = [];\n        for (let row=0; row<rows; row++) lines.push("| " + cells.slice(row*columns,(row+1)*columns).join(" | ") + " |");\n        if (lines.length) lines.splice(1,0,"| " + Array(columns).fill("---").join(" | ") + " |");\n        return lines.join("\\n");\n      }\n      return nested || content;\n    }\n    case "table_cell": return nested || content;
+    case "table": {
+      const property = obj(data.property);
+      const columns = Number(property.column_size ?? 0);
+      const rows = Number(property.row_size ?? 0);
+      const cells = childIds(b).map(id => {
+        const cell = byId.get(id);
+        return cell ? render(cell, byId, depth + 1).replace(/\|/g, "\\|").replace(/\n/g, "<br>") : "";
+      });
+      if (columns > 0 && rows > 0 && cells.length >= columns * rows) {
+        const lines: string[] = [];
+        for (let row = 0; row < rows; row++) {
+          lines.push("| " + cells.slice(row * columns, (row + 1) * columns).join(" | ") + " |");
+        }
+        if (lines.length) lines.splice(1, 0, "| " + Array(columns).fill("---").join(" | ") + " |");
+        return lines.join("\n");
+      }
+      return nested || content;
+    }
+    case "table_cell": return nested || content;
     case "text": return content;
     default: return content;
   }
