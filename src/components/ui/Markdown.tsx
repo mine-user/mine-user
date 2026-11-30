@@ -4,8 +4,6 @@ import rehypeRaw from "rehype-raw";
 import { createLowlight } from "lowlight";
 import javascript from "highlight.js/lib/languages/javascript";
 import typescript from "highlight.js/lib/languages/typescript";
-import jsx from "highlight.js/lib/languages/xml";
-import tsx from "highlight.js/lib/languages/typescript";
 import json from "highlight.js/lib/languages/json";
 import bash from "highlight.js/lib/languages/bash";
 import css from "highlight.js/lib/languages/css";
@@ -21,8 +19,6 @@ import { MencaImage } from "./MencaImage";
 const lowlight = createLowlight({
   javascript,
   typescript,
-  jsx,
-  tsx,
   json,
   bash,
   css,
