@@ -55,7 +55,7 @@ export function createStaticFileService(distDir: string) {
     const decoded = safeDecode(pathname);
     if (decoded === null || decoded.includes("\0")) return null;
 
-    const relative = decoded.replace(/^\\/+/, "");
+    const relative = decoded.replace(/^\/+/, "");
     const candidate = path.resolve(root, relative);
     if (candidate !== root && !candidate.startsWith(root + path.sep)) return null;
 
