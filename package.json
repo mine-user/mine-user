@@ -23,7 +23,8 @@
     "typecheck": "tsc --noEmit",
     "analyze:build": "bun scripts/report-build-size.ts",
     "test:markdown": "bun scripts/test-markdown-highlighting.tsx",
-    "test:feishu": "bun scripts/test-feishu.ts"
+    "test:feishu": "bun scripts/test-feishu.ts",
+    "feishu:inspect": "bun scripts/feishu-inspect.ts"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
