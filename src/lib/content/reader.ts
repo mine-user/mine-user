@@ -8,7 +8,7 @@ export const POSTS_DIR = path.join(process.cwd(), "content");
 function normalizeImage(value?: string): string | undefined {
   if (!value) return undefined;
   if (/^https?:\/\//i.test(value) || value.startsWith("data:")) return value;
-  return value.startsWith("/") ? value : \`/\${value}\`;
+  return value.startsWith("/") ? value : "/" + value;
 }
 
 function normalizeTags(raw: unknown): string[] {
@@ -33,7 +33,7 @@ function parseDate(raw: unknown, file: string): Date {
     const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
     if (!Number.isNaN(date.getTime())) return date;
   }
-  throw new Error(\`文章 \${file} 的日期无法解析，请补充合法 date 字段或使用 YYYY-M-D- 文件名前缀。\`);
+  throw new Error("文章 " + file + " 的日期无法解析，请补充合法 date 字段或使用 YYYY-M-D- 文件名前缀。");
 }
 
 interface CacheEntry { signature: string; post: Post }
@@ -42,11 +42,12 @@ const cache = new Map<string, CacheEntry>();
 function readOne(file: string): Post {
   const fullPath = path.join(POSTS_DIR, file);
   const stat = fs.statSync(fullPath);
-  const signature = \`\${stat.mtimeMs}:\${stat.size}\`;
+  const signature = String(stat.mtimeMs) + ":" + String(stat.size);
   const cached = cache.get(file);
   if (cached?.signature === signature) return cached.post;
 
-  const { metadata, body } = parseMarkdownDocument(fs.readFileSync(fullPath, "utf8"));
+  const parsed = parseMarkdownDocument(fs.readFileSync(fullPath, "utf8"));
+  const metadata = parsed.metadata;
   const slug = slugFromFilename(file);
   const post: Post = {
     slug,
@@ -57,7 +58,7 @@ function readOne(file: string): Post {
     tags: normalizeTags(metadata.tags ?? metadata.category),
     category: metadata.category ? String(metadata.category) : undefined,
     videoEmbed: metadata.video_embed ? String(metadata.video_embed) : undefined,
-    content: body,
+    content: parsed.body,
   };
   cache.set(file, { signature, post });
   return post;
