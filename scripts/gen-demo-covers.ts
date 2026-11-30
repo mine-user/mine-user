@@ -103,7 +103,7 @@ function coverSvg(c: Cover): string {
   <rect width="${W}" height="${H}" fill="url(#bg)"/>
   ${patterns[c.pattern](c.from)}
   <rect width="${W}" height="${H}" fill="url(#shade)"/>
-  <g fill="#ffffff" font-family="'PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
+  <g fill="#ffffff" font-family="'Douyin Sans','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif">
     <text x="80" y="548" font-size="28" letter-spacing="8" opacity="0.85">${escapeXml(c.label)}</text>
     <text x="80" y="616" font-size="56" font-weight="700">${escapeXml(c.title)}</text>
   </g>

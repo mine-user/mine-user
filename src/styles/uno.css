@@ -2087,7 +2087,7 @@ ul li, ol li {
 }
 
 body {
-  font-family: "Noto Serif SC", var(--font-jost), "Jost", Helvetica Neue, Helvetica, Arial, sans-serif;
+  font-family: "Douyin Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   font-size: 18px;
   line-height: 1.75;
   overflow-x: hidden;
@@ -2113,7 +2113,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: "Noto Serif SC", var(--font-jost), "Jost", Helvetica Neue, Helvetica, Arial, sans-serif;
+  font-family: "Douyin Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: 0;
@@ -2347,7 +2347,7 @@ table td {
   align-items: center;
   gap: 10px;
   padding: 2px 0;
-  font-family: "Noto Serif SC", var(--font-jost), "Jost", Helvetica Neue, Helvetica, Arial, sans-serif;
+  font-family: "Douyin Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   transition: color 0.25s ease;
 }
 .logo__seal {
@@ -2356,7 +2356,7 @@ table td {
   justify-content: center;
   width: 36px;
   height: 36px;
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STKaiti", "KaiTi", "SimSun", serif;
+  font-family: "Douyin Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   font-size: 20px;
   font-weight: 700;
   line-height: 1;
@@ -2383,7 +2383,7 @@ table td {
 .logo__sub {
   display: block;
   margin-top: 3px;
-  font-family: var(--font-jost), "Jost", Helvetica Neue, Helvetica, Arial, sans-serif;
+  font-family: "Douyin Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   font-size: 9px;
   line-height: 1;
   font-weight: 500;
@@ -2514,7 +2514,7 @@ table td {
   .main-nav__box .nav__title {
     display: inline-block;
     margin-bottom: 12px;
-    font-family: "Noto Serif SC", var(--font-jost), "Jost", Helvetica Neue, Helvetica, Arial, sans-serif;
+    font-family: "Douyin Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
     font-size: 36px;
     font-weight: 700;
     letter-spacing: -1px;
@@ -3612,7 +3612,7 @@ table td {
   background: var(--background-alt-color);
 }
 .tag__counter span {
-  font-family: "Noto Serif SC", var(--font-jost), "Jost", Helvetica Neue, Helvetica, Arial, sans-serif;
+  font-family: "Douyin Sans", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   font-size: 32px;
   font-weight: 700;
   line-height: 1;

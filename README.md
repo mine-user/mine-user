@@ -1,6 +1,6 @@
 # 张文涛 · 个人博客
 
-基于 **Rspack（Rsbuild）** + React 19 的个人博客，内容为随笔、生活与影像。全站中文使用思源宋体（本地化分片加载），支持深浅色主题、站内搜索、RSS 与构建期生成的 Open Graph 分享卡。
+基于 **Rspack（Rsbuild）** + React 19 的个人博客，内容为随笔、生活与影像。全站统一使用抖音美好体（本地化分片加载），支持深浅色主题、站内搜索、RSS 与构建期生成的 Open Graph 分享卡。
 
 > 2026 年从 Next.js 16（App Router / RSC）迁移到 Rspack 静态站点方案，详见文末「迁移说明」。
 
@@ -36,9 +36,10 @@
 │   ├── build-ssg.ts          # 按路由预渲染 HTML
 │   ├── gen-static.ts         # 生成 search.json / feed.xml / robots / sitemap / manifest
 │   ├── gen-og.tsx            # 生成 OG 分享卡 PNG
-│   ├── sync-fonts.ts         # 从 node_modules 同步 OG 所需字体
+│   ├── sync-fonts.ts         # 同步 OG 所需字体（fonts/ → assets/fonts/）
 │   ├── check-tokens.ts       # 校验 UnoCSS 令牌与 site 配置一致
-│   └── fetch-fonts.mjs       # 下载思源宋体分片
+│   └── build-fonts.py        # 【作者工具】把 OTF 切成 unicode-range 分片并生成 fonts.css
+├── fonts/                    # 字体源文件（DouyinSansBold.otf：分片切分与 OG 渲染的源头）
 ├── server/
 │   ├── index.ts              # 本地预览服务器（node:http，bun/node 均可运行）
 │   └── api/wechat-sign.ts    # 微信 JS-SDK 签名接口（可选启用）
@@ -84,6 +85,31 @@ bun run build
 ```
 
 客户端启动时优先读取内联载荷完成 hydration（**零额外请求**）；开发环境没有预渲染步骤，退化为读取 `/__route-data.json`。
+
+## 字体
+
+全站（正文、标题、导航、代码块以外的所有文本、OG 分享卡）统一使用 **抖音美好体 Bold（Douyin Sans Bold）**，
+字体文件随仓库入库，**零外部字体请求**。
+
+```
+fonts/DouyinSansBold.otf                       源文件（CFF 轮廓，单字重 700）
+   │  python3 scripts/build-fonts.py           （作者工具，构建机不需要 Python）
+   ├─▶ public/fonts/douyin-sans/*.woff2        98 个 unicode-range 分片，约 1.4 MB
+   │      └─▶ src/styles/fonts.css             自动生成的 @font-face 表
+   └─▶ assets/fonts/DouyinSansBold.otf         （sync-fonts 复制，供 satori 渲染 OG）
+```
+
+要点：
+
+- **按需加载**：沿用 Google Fonts 的分片边界（`scripts/font-chunks.json`），浏览器只下载当前页面用到的分片；
+  实测一篇长文加载 21 个分片、约 600 KB。
+- **单字重映射到全区间**：`@font-face` 声明 `font-weight: 100 900`，让 400/700/900 的请求全部命中同一份字形，
+  避免浏览器伪加粗，保证全站字形一致。
+- **字形覆盖率**：`scripts/build-fonts.py` 的覆盖率口径为**站点实际用字** —— 目前 29 篇文章 + 全部组件文案
+  共 1395 个不同字符，字体全部覆盖（缺字时按字体栈回退到 PingFang SC / 微软雅黑）。
+- **代码块保留等宽字体**：`pre/code/kbd/samp` 仍用 `monospace`，这是可读性刚需，不在「全站换字体」范围内。
+- **重新切分**：换字体或换分片边界时，把新 OTF 放到 `fonts/`，改 `scripts/build-fonts.py` 里的 `SRC_FONT`，
+  执行一次 `python3 scripts/build-fonts.py`，再提交 `public/fonts/` 与 `src/styles/fonts.css`。
 
 ## 环境变量
 

@@ -36,7 +36,19 @@ export default defineConfig({
       tr: "var(--tr-color)",
     },
     fontFamily: {
-      sans: ["Noto Serif SC", "var(--font-jost)", "Jost", "Helvetica Neue", "Helvetica", "Arial", "sans-serif"],
+      // 全站统一使用抖音美好体（Douyin Sans Bold），见 src/styles/fonts.css。
+      // 后续字体仅作缺字兜底：该字体覆盖站点实际用字的 100%。
+      sans: [
+        "Douyin Sans",
+        "PingFang SC",
+        "Microsoft YaHei",
+        "Noto Sans SC",
+        "system-ui",
+        "-apple-system",
+        "Helvetica Neue",
+        "Arial",
+        "sans-serif",
+      ],
     },
     // 与 Menca 原始断点对齐（移动端优先的 min-width，对应原始 max-width 体系）
     breakpoints: {

@@ -8,8 +8,8 @@
  * - 抓取时由 CDN 直接返回图片，零运行时开销；
  * - 渲染管线从 next/og 换成 satori + @resvg/resvg-js（两者都是 Next 官方同款方案）。
  *
- * 依赖：satori 不支持 woff2，也不支持可变字体，
- * 因此用 @fontsource 提供的静态实例（简体中文全量 + 拉丁），woff2 在内存中解压为 TTF。
+ * 依赖：satori 支持 ttf / otf / woff，但不支持 woff2；
+ * 抖音美好体（Douyin Sans Bold）是 CFF 轮廓的 OTF，satori 可直接使用，无需解压。
  */
 
 import fs from "node:fs";
@@ -17,7 +17,6 @@ import path from "node:path";
 import React from "react";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
-import { decompress } from "wawoff2";
 import { getAllPosts, toSummary } from "../src/lib/content";
 import { site } from "../src/lib/site";
 import { formatDate } from "../src/lib/format";
@@ -27,14 +26,15 @@ const ROOT = process.cwd();
 const FONT_DIR = path.join(ROOT, "assets", "fonts");
 const OUT_DIR = path.join(ROOT, "dist", "client", "og");
 
-/** 与 scripts/sync-fonts.ts 保持一致。 */
+/**
+ * 与 scripts/sync-fonts.ts 保持一致。
+ * 抖音美好体只有一个字重（Bold），这里把同一份字体注册到 400/700/900，
+ * 让 satori 的每一次 fontWeight 请求都能精确命中，避免回退到默认字体。
+ */
 const FONT_FILES = [
-  { file: "noto-serif-sc-chinese-simplified-400-normal.woff2", weight: 400 },
-  { file: "noto-serif-sc-chinese-simplified-700-normal.woff2", weight: 700 },
-  { file: "noto-serif-sc-chinese-simplified-900-normal.woff2", weight: 900 },
-  { file: "noto-serif-sc-latin-400-normal.woff2", weight: 400 },
-  { file: "noto-serif-sc-latin-700-normal.woff2", weight: 700 },
-  { file: "noto-serif-sc-latin-900-normal.woff2", weight: 900 },
+  { file: "DouyinSansBold.otf", weight: 400 },
+  { file: "DouyinSansBold.otf", weight: 700 },
+  { file: "DouyinSansBold.otf", weight: 900 },
 ] as const;
 
 const fontCache = new Map<string, Buffer>();
@@ -50,10 +50,10 @@ async function loadFonts() {
     }
     let data = fontCache.get(file);
     if (!data) {
-      data = Buffer.from(await decompress(fs.readFileSync(full)));
+      data = fs.readFileSync(full);
       fontCache.set(file, data);
     }
-    fonts.push({ name: "Noto Serif SC", data, weight, style: "normal" as const });
+    fonts.push({ name: "Douyin Sans", data, weight, style: "normal" as const });
   }
   return fonts;
 }
@@ -92,7 +92,7 @@ function Card({ title, subtitle, footerLeft, footerRight, tag }: CardProps) {
         padding: "72px 80px",
         backgroundColor: C.ink,
         backgroundImage: `linear-gradient(135deg, ${C.ink} 0%, #16233d 62%, #1c3f6e 100%)`,
-        fontFamily: "Noto Serif SC",
+        fontFamily: "Douyin Sans",
         color: C.white,
       }}
     >
