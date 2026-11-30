@@ -1,7 +1,7 @@
 import { MencaImage } from "@/components/ui/MencaImage";
 import type { PostDetail } from "@/lib/types";
 
-/** 文章媒体展示：只负责封面图片或视频，不处理标题与正文。 */
+/** 文章封面与视频展示：只负责封面图片或视频，不处理标题与正文。 */
 export function PostHero({ post }: { post: Pick<PostDetail, "title" | "image" | "videoEmbed"> }) {
   if (!post.videoEmbed && !post.image) return null;
 
