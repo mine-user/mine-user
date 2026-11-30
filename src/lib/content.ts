@@ -2,7 +2,7 @@
  * 内容数据层公共门面。
  *
  * 文件读取、Markdown/front matter 解析、页面载荷转换各自独立；
- * 本模块只保留既有 API，避免一次重构引发全仓库导入路径变更。
+ * 本模块只保留既有 API，避免一次重构引发全项目导入路径变更。
  */
 import { readAllPosts } from "./content/reader";
 import { toPostDetail, toPostSummary } from "./content/transform";
