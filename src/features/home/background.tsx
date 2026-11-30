@@ -84,9 +84,9 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
         const y = height * (0.28 + index * 0.23);
         const offset = Math.sin(drift + index * 1.8) * height * 0.055;
         const gradient = context.createLinearGradient(0, y - 100, width, y + 100);
-        gradient.addColorStop(0, 'rgba(52, 211, 235, 0)');
-        gradient.addColorStop(0.48, 'rgba(67, 160, 190, 0.075)');
-        gradient.addColorStop(1, 'rgba(139, 92, 246, 0)');
+        gradient.addColorStop(0, 'rgba(190, 210, 224, 0)');
+        gradient.addColorStop(0.48, 'rgba(190, 210, 224, 0.13)');
+        gradient.addColorStop(1, 'rgba(160, 174, 196, 0)');
         context.beginPath();
         context.moveTo(-40, y + offset);
         context.bezierCurveTo(
@@ -128,7 +128,7 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
         const pulse = 0.78 + Math.sin(particle.phase) * 0.22;
         context.beginPath();
         context.arc(particle.x, particle.y, particle.radius * pulse, 0, Math.PI * 2);
-        context.fillStyle = `rgba(133, 220, 232, ${particle.alpha * pulse})`;
+        context.fillStyle = `rgba(205, 220, 234, ${particle.alpha * pulse})`;
         context.fill();
 
         for (let j = i + 1; j < particles.length; j += 1) {
@@ -139,7 +139,7 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
           context.beginPath();
           context.moveTo(particle.x, particle.y);
           context.lineTo(other.x, other.y);
-          context.strokeStyle = `rgba(93, 190, 211, ${opacity})`;
+          context.strokeStyle = `rgba(185, 205, 224, ${opacity * 1.35})`;
           context.lineWidth = 0.65;
           context.stroke();
         }
