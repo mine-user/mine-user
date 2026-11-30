@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Search as SearchIcon, SearchX, X } from "lucide-react";
+import { SearchX, X } from "lucide-react";
 import type { SearchHit } from "@/lib/types";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { SearchResultItem } from "./SearchResultItem";
@@ -35,15 +35,13 @@ function normalizeSearchText(hit: SearchHit): string {
     .toLowerCase();
 }
 
-export function Search() {
-  const [open, setOpen] = useState(false);
+/** 由 Header 在用户主动打开搜索时动态加载。 */
+export function SearchPanel({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState<SearchHit[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!open) return;
-
     lockScroll();
     let active = true;
     const frame = window.requestAnimationFrame(() => inputRef.current?.focus());
@@ -52,24 +50,18 @@ export function Search() {
       if (active) setIndex(data);
     });
 
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+
     return () => {
       active = false;
       window.cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", onKey);
       unlockScroll();
     };
-  }, [open]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setOpen(true);
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [onClose]);
 
   const term = query.trim().toLowerCase();
   const searchableIndex = useMemo(
@@ -86,74 +78,59 @@ export function Search() {
   }, [searchableIndex, term]);
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="搜索"
-        className="nav__icon icon__search"
-        aria-expanded={open}
-        aria-controls="site-search-panel"
-      >
-        <SearchIcon aria-hidden="true" strokeWidth={1.75} />
-      </button>
-      <div
-        className={`search${open ? " is-visible" : ""}`}
-        id="site-search-panel"
-        role="dialog"
-        aria-modal={open}
-        aria-label="站内搜索"
-        aria-hidden={!open}
-      >
-        <div className="container">
-          <div className="row">
-            <div className="col col-12">
-              <div className="search__box">
-                <div className="search__group">
-                  <button
-                    type="button"
-                    className="search__close"
-                    onClick={() => setOpen(false)}
-                    aria-label="关闭搜索"
-                    tabIndex={open ? 0 : -1}
-                  >
-                    <X aria-hidden="true" strokeWidth={1.75} />
-                  </button>
-                  <label htmlFor="js-search-input" className="screen-reader-text">
-                    搜索文章
-                  </label>
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    id="js-search-input"
-                    title="搜索文章"
-                    className="search__text"
-                    autoComplete="off"
-                    placeholder="输入关键词搜索…"
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    tabIndex={open ? 0 : -1}
-                  />
-                </div>
+    <div
+      className="search is-visible"
+      id="site-search-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="站内搜索"
+    >
+      <div className="container">
+        <div className="row">
+          <div className="col col-12">
+            <div className="search__box">
+              <div className="search__group">
+                <button
+                  type="button"
+                  className="search__close"
+                  onClick={onClose}
+                  aria-label="关闭搜索"
+                >
+                  <X aria-hidden="true" strokeWidth={1.75} />
+                </button>
+                <label htmlFor="js-search-input" className="screen-reader-text">
+                  搜索文章
+                </label>
+                <input
+                  ref={inputRef}
+                  type="text"
+                  id="js-search-input"
+                  title="搜索文章"
+                  className="search__text"
+                  autoComplete="off"
+                  placeholder="输入关键词搜索…"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
               </div>
             </div>
           </div>
         </div>
-        <div className="container">
-          {term ? <p className="search__count">共 {hits.length} 篇结果</p> : null}
-          <div className="row search-results-list" id="js-results-container" aria-live="polite">
-            {term && hits.length === 0 ? (
-              <div className="search__empty">
-                <SearchX aria-hidden="true" strokeWidth={1.75} />
-                <p>没有找到相关内容，换个关键词试试。</p>
-              </div>
-            ) : null}
-            {hits.map((hit) => (
-              <SearchResultItem key={hit.url} hit={hit} onNavigate={() => setOpen(false)} />
-            ))}
-          </div>
+      </div>
+      <div className="container">
+        {term ? <p className="search__count">共 {hits.length} 篇结果</p> : null}
+        <div className="row search-results-list" id="js-results-container" aria-live="polite">
+          {term && hits.length === 0 ? (
+            <div className="search__empty">
+              <SearchX aria-hidden="true" strokeWidth={1.75} />
+              <p>没有找到相关内容，换个关键词试试。</p>
+            </div>
+          ) : null}
+          {hits.map((hit) => (
+            <SearchResultItem key={hit.url} hit={hit} onNavigate={onClose} />
+          ))}
         </div>
       </div>
-    </>
+    </div>
   );
 }
