@@ -515,7 +515,7 @@ body [contenteditable=''] {
 /* 无图片的氛围背景：CSS 光晕负责空间感，Canvas 负责细微动态。 */
 .ambient-background {
   isolation: isolate;
-  background: #080c14;
+  background: transparent;
   contain: paint;
 }
 
