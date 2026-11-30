@@ -33,7 +33,7 @@ function parseDate(raw: unknown, file: string): Date {
     const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
     if (!Number.isNaN(date.getTime())) return date;
   }
-  throw new Error("文章 " + file + " 的日期无法解析，请补充合法 date 字段或使用 YYYY-M-D- 文件名前缀。");
+  throw new Error("Invalid post date in " + file + ". Add a valid date field or use a YYYY-M-D- filename prefix.");
 }
 
 interface CacheEntry { signature: string; post: Post }
@@ -64,7 +64,7 @@ function readOne(file: string): Post {
   return post;
 }
 
-/** 文件系统边界：枚举 Markdown 文件并读取已缓存的文章实体。 */
+/** 文件系统边界：查找 Markdown 文件并读取已缓存的文章实体。 */
 export function readAllPosts(): Post[] {
   if (!fs.existsSync(POSTS_DIR)) return [];
   return fs.readdirSync(POSTS_DIR)
