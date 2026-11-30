@@ -7,13 +7,13 @@
 export const FONT_FAMILY = "Douyin Sans";
 
 /** 字体文件的站点绝对路径（文件名带内容哈希，可长期 immutable 缓存） */
-export const FONT_URL = "/fonts/douyin-sans/DouyinSansBold-c79edaea.woff2";
+export const FONT_URL = "/fonts/douyin-sans/DouyinSansBold-115591f5.woff2";
 
 /** 文件内容哈希前 8 位 */
-export const FONT_HASH = "c79edaea";
+export const FONT_HASH = "115591f5";
 
 /** 文件字节数 */
-export const FONT_BYTES = 621380;
+export const FONT_BYTES = 249532;
 
 /** 子集覆盖的字符数 */
-export const FONT_CHARS = 4726;
+export const FONT_CHARS = 2237;

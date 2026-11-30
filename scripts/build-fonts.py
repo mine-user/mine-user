@@ -12,14 +12,23 @@
 
 字符集怎么定的
 --------------
-  站点实际用字（content/ + src/ + uno.config.ts + icon.svg）
-  ∪ GB2312 一级汉字（3755 个常用字，覆盖现代中文 99.5% 以上的使用频次）
-  ∪ 源字体里所有非汉字字符（拉丁、标点、符号、数学、箭头……）
+  默认（快）：
+    站点实际用字（content/ + src/ + uno.config.ts + icon.svg）
+    ∪ 源字体里所有非汉字字符（拉丁、标点、符号、数学、箭头……）
+    ≈ 2200 字 → 约 244 KB
 
-这样做的两个考虑：
-  1. **文件不会因为发新文章而变化** —— 常用字已预置，增量文章不会让字体哈希变化，
-     所有访客的缓存继续命中；
-  2. **站点用字一定覆盖** —— 站点里出现的字必然进子集（源字体有的前提下）。
+  --with-common（稳）：
+    上面这套再 ∪ GB2312 一级汉字（3755 个常用字）
+    ≈ 4700 字 → 约 607 KB
+
+为什么默认选「快」：
+  1. **首屏更快** —— 单文件要自己把整个字体下完，体积就是下载时间；
+     244 KB 比 607 KB 少 2.5 倍，慢网下这一差距直接体现在「字体什么时候到位」。
+  2. **站点用字 100% 覆盖** —— 站点里出现的字必然进子集（源字体有的前提下）。
+  3. **哈希只在出现新字时才变** —— 子集只取决于「用到哪些字」，与字频无关；
+     改写旧文章不会让字体变卦，只有文章里出现此前全站没用过的汉字才会变，
+     这时 scripts/check-font-coverage.ts 会在构建阶段拦下来并给出修复命令。
+  想换回「哈希永不变化」的稳妥模式，用 --with-common 重新裁一次即可。
 
 产物
 ----
@@ -32,9 +41,11 @@
 构建机上不需要 Python，裁好的字体已随仓库入库。
 
 用法：
-  python3 scripts/build-fonts.py
+  python3 scripts/build-fonts.py                # 默认：站点用字 + 全部非汉字（≈244 KB，最快）
+  python3 scripts/build-fonts.py --with-common  # 额外预置 GB2312 一级常用字（≈607 KB，哈希更稳定）
 """
 
+import argparse
 import fnmatch
 import hashlib
 import json
@@ -210,6 +221,14 @@ export const FONT_CHARS = {char_count};
 
 
 def main():
+    parser = argparse.ArgumentParser(description="裁剪抖音美好体为单文件 webfont")
+    parser.add_argument(
+        "--with-common",
+        action="store_true",
+        help="额外预置 GB2312 一级常用字（3755 字），文件约 607 KB，新增汉字不再改变字体哈希",
+    )
+    args = parser.parse_args()
+
     if not os.path.exists(SRC_FONT):
         print(f"缺少字体源文件：{SRC_FONT}", file=sys.stderr)
         return 1
@@ -223,7 +242,7 @@ def main():
     # 源字体里所有非汉字字符（拉丁 / 标点 / 符号 / 数学 / 箭头……）全收，
     # 它们数量有限（不足千个），但能让正文里的特殊符号不掉字。
     non_cjk = {cp for cp in source_cmap if not is_cjk(cp)}
-    common_hanzi = {ord(ch) for ch in gb2312_level1()}
+    common_hanzi = {ord(ch) for ch in gb2312_level1()} if args.with_common else set()
     site_cps = {ord(ch) for ch in site_chars}
 
     wanted = (site_cps | common_hanzi | non_cjk) & source_cmap
@@ -231,7 +250,9 @@ def main():
 
     print(f"源字体字符 {len(source_cmap)} 个，其中非汉字 {len(non_cjk)} 个")
     print(f"子集目标 {len(wanted)} 个字符"
-          f"（站点 {len(site_cps & source_cmap)} + 常用字 {len(common_hanzi & source_cmap)} + 非汉字 {len(non_cjk)}）")
+          f"（站点 {len(site_cps & source_cmap)}"
+          + (f" + 常用字 {len(common_hanzi & source_cmap)}" if common_hanzi else "")
+          + f" + 非汉字 {len(non_cjk)}）")
     if missing_from_font:
         preview = " ".join(f"U+{cp:04X}({chr(cp)})" for cp in missing_from_font[:40])
         print(f"注意：源字体本身缺 {len(missing_from_font)} 个字（正文里若出现会回退到系统中文字体）：{preview}")

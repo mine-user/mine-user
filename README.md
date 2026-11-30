@@ -99,7 +99,7 @@ bun run build
 ```
 fonts/DouyinSansBold.otf                       源文件（CFF 轮廓，单字重 700）
    │  python3 scripts/build-fonts.py           （作者工具，构建机不需要 Python）
-   ├─▶ public/fonts/douyin-sans/DouyinSansBold-<hash>.woff2   单文件 webfont，约 607 KB
+   ├─▶ public/fonts/douyin-sans/DouyinSansBold-<hash>.woff2   单文件 webfont，约 244 KB
    │      ├─▶ src/styles/fonts.css             自动生成的单条 @font-face
    │      ├─▶ src/lib/font-assets.ts           字体 URL / 哈希 / 字节数（preload 用）
    │      └─▶ scripts/font-charset.json        覆盖码位（供 check:font 校验）
@@ -114,8 +114,11 @@ fonts/DouyinSansBold.otf                       源文件（CFF 轮廓，单字�
   文字立刻可见（`font-display: swap`），字体到位后整体替换。
 - **长期缓存**：文件名带内容哈希，`vercel.json` 给 `/fonts/(.*)` 加了 `immutable`，
   访客第二次进来直接命中本地缓存，零字体请求。
-- **字符集**：站点实际用字（29 篇文章 + 全部组件文案，1400 个不同字符）∪ GB2312 一级常用字（3755 字）
-  ∪ 源字体里的全部非汉字字符，共 4726 字 —— 常用字已预置，**发新文章不会让字体哈希变化**。
+- **字符集**：站点实际用字（29 篇文章 + 全部组件文案，1400 个不同字符）∪ 源字体里的全部非汉字字符
+  （拉丁、标点、符号……），共 2237 字 —— **单文件要自己把整个字体下完，体积就是下载时间**，
+  244 KB 比预置常用字的 607 KB 快 2.5 倍。子集只取决于「用到哪些字」，改写旧文章不会改变字体哈希；
+  只有文章里出现此前全站没用过的汉字才会变，此时 `check:font` 会在构建阶段拦下来。
+  想要「哈希永不变化」的稳妥模式：`python3 scripts/build-fonts.py --with-common`（约 607 KB）。
 - **缺字不会静默上线**：`bun run check:font` 在构建前比对站点用字与已发布子集，
   发现子集缺字（且源字体有该字）直接**中断构建**并给出修复命令；
   源字体自己就没有的字只告警（会回退到系统中文字体）。
