@@ -1,17 +1,41 @@
-import { useEffect, useState, Suspense, type ComponentType } from "react";
-import { Menu, X } from "lucide-react";
+import { useCallback, useEffect, useState, type ComponentType } from "react";
+import { Menu, Search as SearchIcon, X } from "lucide-react";
 import { site } from "@/lib/site";
 import { usePathname } from "@/lib/router";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { Link } from "@/components/ui/Link";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
-export function Header({ SearchComponent }: { SearchComponent: ComponentType }) {
+type SearchPanelComponent = ComponentType<{ onClose: () => void }>;
+
+export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [SearchPanel, setSearchPanel] = useState<SearchPanelComponent | null>(null);
   const pathname = usePathname();
+
+  const openSearch = useCallback(() => {
+    setSearchOpen(true);
+    if (SearchPanel) return;
+
+    void import("@/components/ui/Search").then((module) => {
+      setSearchPanel(() => module.SearchPanel);
+    });
+  }, [SearchPanel]);
 
   // 路由变化时收起移动端菜单（多页站点下仅首次挂载生效，保留以兼容后续可能的客户端跳转）
   useEffect(() => setMenuOpen(false), [pathname]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openSearch();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [openSearch]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -82,13 +106,23 @@ export function Header({ SearchComponent }: { SearchComponent: ComponentType }) 
               >
                 <Menu aria-hidden="true" strokeWidth={1.75} />
               </button>
-              <Suspense fallback={null}>
-                <SearchComponent />
-              </Suspense>
+              <button
+                type="button"
+                onClick={openSearch}
+                aria-label="搜索"
+                className="nav__icon icon__search"
+                aria-expanded={searchOpen}
+                aria-controls="site-search-panel"
+              >
+                <SearchIcon aria-hidden="true" strokeWidth={1.75} />
+              </button>
             </div>
           </div>
         </div>
       </div>
+      {searchOpen && SearchPanel ? (
+        <SearchPanel onClose={() => setSearchOpen(false)} />
+      ) : null}
     </header>
   );
 }
