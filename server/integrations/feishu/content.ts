@@ -21,7 +21,7 @@ function text(value: unknown): string {
   if (Array.isArray(value)) return value.map(text).filter(Boolean).join(", ");
   if (value && typeof value === "object") {
     const item = value as Record<string, unknown>;
-    for (const key of ["text", "name", "value", "url"]) if (typeof item[key] === "string") return (item[key] as string).trim();
+    for (const key of ["text", "name", "value", "label", "option_name", "display_name", "url"]) {\n      const nested = text(item[key]);\n      if (nested) return nested;\n    }
   }
   return "";
 }
