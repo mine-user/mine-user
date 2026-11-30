@@ -69,7 +69,7 @@ function readOne(file: string): Post {
 export function readAllPosts(): Post[] {
   if (process.env.FEISHU_CONTENT_SOURCE !== "markdown") {
     const snapshot = readContentSnapshot();
-    if (snapshot?.length) return snapshot.sort((a, b) => b.date.getTime() - a.date.getTime());
+    if (snapshot) return snapshot.sort((a, b) => b.date.getTime() - a.date.getTime());
   }
   if (!fs.existsSync(POSTS_DIR)) return [];
   return fs.readdirSync(POSTS_DIR)
