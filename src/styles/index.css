@@ -1,46 +1,21 @@
 @theme {
   --color-brand: oklch(0.63 0.15 252.19);
 
-  /* 全站统一的圆润活泼字体：拉丁用 Nunito Variable，中文用站酷快乐体。
-     两套字体各自声明 unicode-range，互不抢字；末尾系统字体与内置子集只作兜底。 */
-  --font-playful: 'Nunito Variable', 'ZCOOL KuaiLe', 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', 'Noto Sans CJK SC', 'CJK Subset', sans-serif;
+  /* 全站统一使用抖音美好体；仓库提供的是 Bold 静态字重文件。 */
+  --font-playful: 'Douyin Sans', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
 
   --font-sans: var(--font-playful);
   --font-mono: var(--font-playful);
 }
 
-/* 拉丁文字：Nunito 可变字体，圆润无衬线，字重 200-1000 连续可调 */
+/* 全站字体：抖音美好体（Bold）。不声明可变字重，避免把静态字体误标为 Variable。 */
 @font-face {
-  font-family: 'Nunito Variable';
-  font-style: normal;
-  font-weight: 200 1000;
-  font-display: swap;
-  src: url('/fonts/nunito-latin-variable.woff2') format('woff2-variations');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* 中文字形：站酷快乐体（SIL OFL），只接管 CJK 区段，拉丁仍由 Nunito 渲染 */
-@font-face {
-  font-family: 'ZCOOL KuaiLe';
+  font-family: 'Douyin Sans';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/zcool-kuaile-sc.woff2') format('woff2');
-  unicode-range: U+2E80-2FFF, U+3000-303F, U+3040-30FF, U+3400-4DBF, U+4E00-9FFF,
-    U+F900-FAFF, U+FF00-FFEF;
-}
-
-/* 最终兜底：仅含站点实际用到的汉字与标点。站酷快乐体已覆盖全量中文，
-   这里只在字体加载失败或特殊运行环境才可能命中，避免方框字。 */
-@font-face {
-  font-family: 'CJK Subset';
-  font-style: normal;
-  font-weight: 300 500;
-  font-display: swap;
-  src: url('/fonts/cjk-subset.woff2') format('woff2');
-  unicode-range: U+00A9, U+00B7, U+2018-201D, U+2026, U+2122, U+2E80-2FFF, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
+  src: url('/fonts/DouyinSansBold.woff2') format('woff2');
 }
 
 /* 视口高度基准：CSS 提供 dvh 回退值，
