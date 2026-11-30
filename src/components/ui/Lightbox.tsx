@@ -1,10 +1,8 @@
 import { useEffect } from "react";
 
 /**
- * 使用 Menca 原版 Lightense：图片平滑缩放、背景模糊、滚动/ESC 关闭。
- *
- * Lightense 只服务正文图片；无正文图片的首页/标签页不应下载它。
- * 通过动态 import 把库推迟到检测到可放大的正文图片之后加载。
+ * Lightense image zoom enhancement.
+ * The library is imported only when the current page contains eligible content images.
  */
 export function Lightbox() {
   useEffect(() => {
@@ -27,7 +25,7 @@ export function Lightbox() {
     let cancelled = false;
     const initialize = async () => {
       try {
-        // @ts-expect-error lightense-images 未提供 TypeScript 类型声明
+        // @ts-expect-error lightense-images has no TypeScript declarations
         const { default: Lightense } = await import("lightense-images");
         if (cancelled) return;
 
@@ -36,7 +34,7 @@ export function Lightbox() {
         });
         Lightense(targets, { padding: 60, offset: 30 });
       } catch {
-        // 灯箱是增强功能；加载失败时保留图片原始链接，不影响正文阅读。
+        // Keep native image links usable if the optional enhancement fails to load.
       }
     };
 
