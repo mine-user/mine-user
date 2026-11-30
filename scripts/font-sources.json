@@ -2,7 +2,7 @@
   "note": "站点用字扫描范围 —— scripts/build-fonts.py（裁子集）与 scripts/check-font-coverage.ts（构建期校验）共用这一份清单，改这里即可同时影响两边。",
   "include": [
     "content/**/*.md",
-    "content/**/*.mdx",
+    "content/**/*.mdx",\n    ".cache/feishu/**/*.json",
     "src/**/*.ts",
     "src/**/*.tsx",
     "uno.config.ts",
