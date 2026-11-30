@@ -1,12 +1,11 @@
 /**
- * 生产预览服务器（bun server/index.ts / node server/index.ts）。
+ * 纯静态站点预览服务器。
  *
- * 本项目是纯静态站点，这个服务仅用于本地验证构建产物与微信签名接口。
- * 静态文件映射与响应细节位于 server/static-files.ts。
+ * 只负责将请求映射到 dist/client 文件，不承载业务 API。
+ * 线上部署仍由 Vercel 静态托管；本服务仅用于本地预览构建产物。
  */
 import http from "node:http";
 import path from "node:path";
-import { handleWechatSign } from "./api/wechat-sign.ts";
 import { createStaticFileService } from "./static-files.ts";
 
 const ROOT = process.cwd();
@@ -25,31 +24,15 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (url.pathname === "/api/wechat-sign") {
-    const request = new Request(url, {
-      method: req.method ?? "GET",
-      headers: req.headers as Record<string, string>,
-    });
-    handleWechatSign(request)
-      .then(async (response) => {
-        const body = Buffer.from(await response.arrayBuffer());
-        const headers: Record<string, string> = {};
-        response.headers.forEach((value, key) => {
-          headers[key] = value;
-        });
-        res.writeHead(response.status, headers);
-        res.end(body);
-      })
-      .catch(() => {
-        res.writeHead(500, { "content-type": "application/json; charset=utf-8" });
-        res.end(JSON.stringify({ enabled: false, error: "sign_failed" }));
-      });
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405, { allow: "GET, HEAD", "content-type": "text/plain; charset=utf-8" });
+    res.end("Method Not Allowed");
     return;
   }
 
   const file = staticFiles.resolveFile(url.pathname);
   if (file) {
-    staticFiles.sendFile(res, file);
+    staticFiles.sendFile(res, file, 200, req.method === "HEAD");
     return;
   }
   staticFiles.sendNotFound(res);
