@@ -32,8 +32,6 @@ export interface SiteConfig {
   sealChar: string;
   /** 品牌色板，与 uno.css 令牌同步 */
   colors: SiteColors;
-  /** 首页信息流每批渲染的文章数（滚动到底部自动加载下一批） */
-  feedBatchSize: number;
   /** 阅读时长估算：每分钟字数 */
   readingCharsPerMinute: number;
   /** 摘要截断长度（字符） */
@@ -59,7 +57,6 @@ export const site = {
     background: "#ffffff",
     backgroundDark: "#111016",
   },
-  feedBatchSize: 9,
   readingCharsPerMinute: 400,
   excerptChars: 80,
   og: { width: 1200, height: 630 },
