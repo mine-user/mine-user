@@ -6,6 +6,7 @@ on:
   push:
     branches:
       - refactor/page-chunks
+      - feat/feishu-content-source
   workflow_dispatch:
 
 permissions:
