@@ -151,7 +151,7 @@ export function Search() {
             ) : null}
             {hits.map((hit) => (
               <SearchResultItem key={hit.url} hit={hit} onNavigate={() => setOpen(false)} />
-            ))}}
+            ))}
           </div>
         </div>
       </div>
