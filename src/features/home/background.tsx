@@ -61,7 +61,7 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
 
       if (leftImage.complete && leftImage.naturalWidth > 0) {
         leftContext.save();
-        leftContext.filter = 'blur(8px)';
+        leftContext.filter = 'none';
         const tint = leftContext.createLinearGradient(0, 0, 0, height);
         tint.addColorStop(0, 'rgba(249,250,251,0.20)');
         tint.addColorStop(1, 'rgba(229,231,235,0.20)');
@@ -73,7 +73,7 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
 
       if (rightImage.complete && rightImage.naturalWidth > 0) {
         rightContext.save();
-        rightContext.filter = 'blur(8px)';
+        rightContext.filter = 'none';
         const tint = rightContext.createLinearGradient(0, 0, 0, height);
         tint.addColorStop(0, 'rgba(249,250,251,0.20)');
         tint.addColorStop(1, 'rgba(229,231,235,0.20)');
