@@ -1,9 +1,40 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search as SearchIcon, SearchX, X } from "lucide-react";
 import type { SearchHit } from "@/lib/types";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { Link } from "./Link";
 import { MencaImage } from "./MencaImage";
+
+// 搜索索引在当前页面生命周期内只请求一次；失败时允许下次打开重试。
+let searchIndexPromise: Promise<SearchHit[]> | null = null;
+
+function loadSearchIndex(): Promise<SearchHit[]> {
+  if (!searchIndexPromise) {
+    searchIndexPromise = fetch("/search.json")
+      .then((response) => {
+        if (!response.ok) throw new Error(`搜索索引加载失败：HTTP ${response.status}`);
+        return response.json() as Promise<unknown>;
+      })
+      .then((data) => (Array.isArray(data) ? (data as SearchHit[]) : []))
+      .catch(() => {
+        searchIndexPromise = null;
+        return [];
+      });
+  }
+  return searchIndexPromise;
+}
+
+function normalizeSearchText(hit: SearchHit): string {
+  return [
+    hit.title,
+    hit.description ?? "",
+    hit.category ?? "",
+    hit.content ?? "",
+    ...(hit.tags ?? []),
+  ]
+    .join(" ")
+    .toLowerCase();
+}
 
 export function Search() {
   const [open, setOpen] = useState(false);
@@ -13,15 +44,18 @@ export function Search() {
 
   useEffect(() => {
     if (!open) return;
-    // 与移动端菜单共用同一把滚动锁（引用计数）
+
     lockScroll();
-    const timer = setTimeout(() => inputRef.current?.focus(), 250);
-    fetch("/search.json")
-      .then((response) => (response.ok ? response.json() : []))
-      .then((data) => setIndex(Array.isArray(data) ? data : []))
-      .catch(() => setIndex([]));
+    let active = true;
+    const frame = window.requestAnimationFrame(() => inputRef.current?.focus());
+
+    void loadSearchIndex().then((data) => {
+      if (active) setIndex(data);
+    });
+
     return () => {
-      clearTimeout(timer);
+      active = false;
+      window.cancelAnimationFrame(frame);
       unlockScroll();
     };
   }, [open]);
@@ -39,22 +73,18 @@ export function Search() {
   }, []);
 
   const term = query.trim().toLowerCase();
-  const hits = term
-    ? index
-        .filter((hit) => {
-          const haystack = [
-            hit.title,
-            hit.description ?? "",
-            hit.category ?? "",
-            hit.content ?? "",
-            ...(hit.tags ?? []),
-          ]
-            .join(" ")
-            .toLowerCase();
-          return term.split(/\s+/).every((word) => haystack.includes(word));
-        })
-        .slice(0, 10)
-    : [];
+  const searchableIndex = useMemo(
+    () => index.map((hit) => ({ hit, text: normalizeSearchText(hit) })),
+    [index]
+  );
+  const hits = useMemo(() => {
+    if (!term) return [];
+    const words = term.split(/\s+/);
+    return searchableIndex
+      .filter(({ text }) => words.every((word) => text.includes(word)))
+      .slice(0, 10)
+      .map(({ hit }) => hit);
+  }, [searchableIndex, term]);
 
   return (
     <>
@@ -64,10 +94,18 @@ export function Search() {
         aria-label="搜索"
         className="nav__icon icon__search"
         aria-expanded={open}
+        aria-controls="site-search-panel"
       >
         <SearchIcon aria-hidden="true" strokeWidth={1.75} />
       </button>
-      <div className={`search${open ? " is-visible" : ""}`} aria-hidden={!open}>
+      <div
+        className={`search${open ? " is-visible" : ""}`}
+        id="site-search-panel"
+        role="dialog"
+        aria-modal={open}
+        aria-label="站内搜索"
+        aria-hidden={!open}
+      >
         <div className="container">
           <div className="row">
             <div className="col col-12">
