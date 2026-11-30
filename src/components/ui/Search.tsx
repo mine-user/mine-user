@@ -21,7 +21,7 @@ function loadSearchIndex(): Promise<SearchHit[]> {
         return [];
       });
   }
-  return searchIndexPromise;
+  return searchIndexPromise!;
 }
 
 function normalizeSearchText(hit: SearchHit): string {
