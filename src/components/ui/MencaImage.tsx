@@ -5,18 +5,16 @@ type MencaImageProps = Omit<ImgHTMLAttributes<HTMLImageElement>, "onLoad" | "loa
 };
 
 /**
- * 保留 Menca 的懒加载淡入效果，同时使用浏览器原生懒加载。
- *
- * 说明：Next.js 的 <Image> 在 images.unoptimized 下等价于原生 <img>，
- * 迁移到 Rspack 后直接使用原生标签，不引入额外的图片处理链路。
+ * 原生图片懒加载 + 异步解码 + 加载淡入。
+ * 首屏关键图可通过 eager 提升请求优先级，其余图片交给浏览器处理。
  */
 export function MencaImage({ eager = false, className = "", ...props }: MencaImageProps) {
   const ref = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    // 图片可能已从缓存命中（complete 为 true），此时不会再触发 onLoad
-    if (ref.current?.complete) setLoaded(true);
+    const image = ref.current;
+    if (image?.complete && image.naturalWidth > 0) setLoaded(true);
   }, []);
 
   return (
@@ -24,6 +22,8 @@ export function MencaImage({ eager = false, className = "", ...props }: MencaIma
       {...props}
       ref={ref}
       loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      fetchPriority={eager ? "high" : "auto"}
       className={`lazy${loaded ? " loaded" : ""}${className ? ` ${className}` : ""}`}
       onLoad={() => setLoaded(true)}
     />

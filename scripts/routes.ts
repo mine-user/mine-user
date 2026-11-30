@@ -7,13 +7,8 @@
  * 两边共用同一份定义，避免「构建能出页面、开发却是 404」这种偏差。
  */
 
-import {
-  getAllPosts,
-  getAllTags,
-  getPostsByTag,
-  toDetail,
-  toSummary,
-} from "../src/lib/content";
+import { getAllPosts, toDetail, toSummary } from "../src/lib/content";
+import { groupPostsByTag } from "../src/lib/post-index";
 import {
   buildHomeMeta,
   buildNotFoundMeta,
@@ -32,19 +27,14 @@ export interface RouteDef {
   meta: PageMeta;
 }
 
-/** 版权年份与文章总数在构建期确定，避免 SSR / CSR 取值不同。 */
-function buildCommon() {
+/** 生成全部路由（首页 / 标签页 / 每篇文章 / 404）。 */
+export function buildRoutes(siteUrl: string | null): RouteDef[] {
+  // 所有路由复用同一份已排序文章数据，避免反复扫描 content/ 与重复分组。
   const posts = getAllPosts();
-  return {
+  const common = {
     year: new Date().getUTCFullYear(),
     postCount: posts.length,
   };
-}
-
-/** 生成全部路由（首页 / 标签页 / 每篇文章 / 404）。 */
-export function buildRoutes(siteUrl: string | null): RouteDef[] {
-  const posts = getAllPosts();
-  const common = buildCommon();
   const routes: RouteDef[] = [];
 
   // 首页
@@ -59,12 +49,8 @@ export function buildRoutes(siteUrl: string | null): RouteDef[] {
     },
   });
 
-  // 标签页
-  const tagInfos = getAllTags();
-  const postsByTag: Record<string, ReturnType<typeof toSummary>[]> = {};
-  for (const { tag } of tagInfos) {
-    postsByTag[tag] = getPostsByTag(tag).map(toSummary);
-  }
+  // 标签页：一次遍历完成标签计数与文章分组
+  const { tags, postsByTag } = groupPostsByTag(posts);
   routes.push({
     path: "/tags",
     meta: buildTagsMeta(siteUrl),
@@ -72,7 +58,7 @@ export function buildRoutes(siteUrl: string | null): RouteDef[] {
       kind: "tags",
       pathname: "/tags",
       ...common,
-      tags: tagInfos,
+      tags,
       postsByTag,
     },
   });

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "bun scripts/dev.ts",
     "prebuild": "bun scripts/sync-fonts.ts",
-    "build": "bun run check:font && bun run build:client && bun run build:static && bun run build:og && bun run build:ssg",
+    "build": "bun run check:font && bun run typecheck && bun run build:client && bun run build:static && bun run build:og && bun run build:ssg && bun run analyze:build",
     "build:client": "rsbuild build",
     "build:static": "bun scripts/gen-static.ts",
     "build:og": "bun scripts/gen-og.tsx",
@@ -20,7 +20,8 @@
     "sync:fonts": "bun scripts/sync-fonts.ts",
     "check:tokens": "bun scripts/check-tokens.ts",
     "check:font": "bun scripts/check-font-coverage.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "analyze:build": "bun scripts/report-build-size.ts"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
