@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import matter from "gray-matter";
+import { parseMarkdownDocument } from "./markdown";
 import type { Post } from "../types";
 
 export const POSTS_DIR = path.join(process.cwd(), "content");
 
 function normalizeImage(value?: string): string | undefined {
   if (!value) return undefined;
-  if (/^https?:\\/\\//i.test(value) || value.startsWith("data:")) return value;
-  return value.startsWith("/") ? value : `/${value}`;
+  if (/^https?:\/\//i.test(value) || value.startsWith("data:")) return value;
+  return value.startsWith("/") ? value : \`/\${value}\`;
 }
 
 function normalizeTags(raw: unknown): string[] {
@@ -18,7 +18,7 @@ function normalizeTags(raw: unknown): string[] {
 }
 
 function slugFromFilename(file: string): string {
-  return file.replace(/\\.md$/i, "").replace(/^\\d{4}-\\d{1,2}-\\d{1,2}-/, "");
+  return file.replace(/\.md$/i, "").replace(/^\d{4}-\d{1,2}-\d{1,2}-/, "");
 }
 
 function parseDate(raw: unknown, file: string): Date {
@@ -28,12 +28,12 @@ function parseDate(raw: unknown, file: string): Date {
     const parsed = new Date(value);
     if (!Number.isNaN(parsed.getTime())) return parsed;
   }
-  const match = /^(\\d{4})-(\\d{1,2})-(\\d{1,2})-/.exec(file);
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})-/.exec(file);
   if (match) {
     const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
     if (!Number.isNaN(date.getTime())) return date;
   }
-  throw new Error(`文章 ${file} 的日期无法解析，请补充合法 date 字段或使用 YYYY-M-D- 文件名前缀。`);
+  throw new Error(\`文章 \${file} 的日期无法解析，请补充合法 date 字段或使用 YYYY-M-D- 文件名前缀。\`);
 }
 
 interface CacheEntry { signature: string; post: Post }
@@ -42,23 +42,22 @@ const cache = new Map<string, CacheEntry>();
 function readOne(file: string): Post {
   const fullPath = path.join(POSTS_DIR, file);
   const stat = fs.statSync(fullPath);
-  const signature = `${stat.mtimeMs}:${stat.size}`;
+  const signature = \`\${stat.mtimeMs}:\${stat.size}\`;
   const cached = cache.get(file);
   if (cached?.signature === signature) return cached.post;
 
-  const raw = fs.readFileSync(fullPath, "utf8");
-  const { data, content } = matter(raw);
+  const { metadata, body } = parseMarkdownDocument(fs.readFileSync(fullPath, "utf8"));
   const slug = slugFromFilename(file);
   const post: Post = {
     slug,
-    title: String(data.title ?? slug),
-    date: parseDate(data.date, file),
-    description: data.description ? String(data.description) : undefined,
-    image: normalizeImage(data.image ? String(data.image) : undefined),
-    tags: normalizeTags(data.tags ?? data.category),
-    category: data.category ? String(data.category) : undefined,
-    videoEmbed: data.video_embed ? String(data.video_embed) : undefined,
-    content,
+    title: String(metadata.title ?? slug),
+    date: parseDate(metadata.date, file),
+    description: metadata.description ? String(metadata.description) : undefined,
+    image: normalizeImage(metadata.image ? String(metadata.image) : undefined),
+    tags: normalizeTags(metadata.tags ?? metadata.category),
+    category: metadata.category ? String(metadata.category) : undefined,
+    videoEmbed: metadata.video_embed ? String(metadata.video_embed) : undefined,
+    content: body,
   };
   cache.set(file, { signature, post });
   return post;
