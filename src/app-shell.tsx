@@ -16,8 +16,8 @@ type TagsPageComponent = ComponentType<{
 type NotFoundPageComponent = ComponentType<{ posts: PostSummary[] }>;
 
 /**
- * 应用共享外壳。页面组件和搜索面板由入口注入：
- * SSG 使用同步组件，浏览器入口按路由/交互按需加载。
+ * 应用共享外壳。页面组件由入口注入：
+ * SSG 使用同步组件，浏览器入口按路由按需加载；搜索面板由 Header 按交互加载。
  */
 export function AppShell({
   payload,
