@@ -8,7 +8,11 @@ import { cacheDriveMedia } from "../server/integrations/feishu/media-cache";
 import { readContentSnapshot,writeContentSnapshot } from "../server/integrations/feishu/snapshot";
 function configured():boolean { return Boolean(process.env.FEISHU_APP_ID&&process.env.FEISHU_APP_SECRET&&process.env.FEISHU_BITABLE_APP_TOKEN&&process.env.FEISHU_BITABLE_TABLE_ID); }
 async function main() {
-  if(!configured()){\n    if(process.env.FEISHU_SYNC_REQUIRED==="true") throw new Error("FEISHU_SYNC_REQUIRED is true but Feishu credentials are incomplete.");\n    console.log("Feishu sync skipped: credentials missing; Markdown or the last local snapshot remains available.");return;\n  }
+  if(!configured()){
+    if(process.env.FEISHU_SYNC_REQUIRED==="true") throw new Error("FEISHU_SYNC_REQUIRED is true but Feishu credentials are incomplete.");
+    console.log("Feishu sync skipped: credentials missing; Markdown or the last local snapshot remains available.");
+    return;
+  }
   try {
     const config=getFeishuConfig(); const base=getFeishuBitableConfig(config); const client=new FeishuClient(config);
     const records=await listBitableRecords(client,base.appToken,base.tableId); const mapped=mapPublishedRecords(records,config);
