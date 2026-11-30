@@ -12,10 +12,7 @@ const NotFoundPage = lazy(() =>
   import("@/pages/NotFoundPage").then((module) => ({ default: module.NotFoundPage }))
 );
 
-/**
- * 浏览器入口：文章、标签和 404 页面按路由独立异步加载；搜索面板由按钮按需触发。
- * 首页及全站交互外壳保持在初始入口，保证常用首屏尽快可交互。
- */
+/** Browser entry: page bundles load by route; the search panel loads only after interaction. */
 export function ClientApp({ payload }: { payload: RoutePayload }) {
   return (
     <AppShell
