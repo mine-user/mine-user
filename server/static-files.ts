@@ -53,7 +53,7 @@ export function createStaticFileService(distDir: string) {
 
   function resolveFile(pathname: string): string | null {
     const decoded = safeDecode(pathname);
-    if (decoded === null || decoded.includes("\\0")) return null;
+    if (decoded === null || decoded.includes("\0")) return null;
 
     const relative = decoded.replace(/^\\/+/, "");
     const candidate = path.resolve(root, relative);
