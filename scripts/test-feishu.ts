@@ -3,6 +3,8 @@ import { FeishuClient } from "../server/integrations/feishu/client";
 import { listBitableRecords } from "../server/integrations/feishu/bitable";
 import { clearTenantAccessTokenCache } from "../server/integrations/feishu/token";
 import type { FeishuConfig } from "../server/integrations/feishu/config";
+import { mapPublishedRecords } from "../server/integrations/feishu/content";
+import { documentBlocksToMarkdown } from "../server/integrations/feishu/docx-markdown";
 
 const config: FeishuConfig = {
   appId: "test-app",
@@ -49,4 +51,28 @@ assert.deepEqual(records.map((record) => record.record_id), ["rec_1", "rec_2"]);
 assert.equal(tokenRequests, 1, "tenant token should be cached for subsequent API calls");
 assert.equal(recordRequests, 2, "Bitable pagination should follow the next page token");
 
-console.log("Feishu integration tests passed: token cache and Bitable pagination.");
+const mapped = mapPublishedRecords([{
+  record_id: "rec_published",
+  fields: {
+    "标题": "飞书文章", "状态": { value: [{ text: "已发布" }] },
+    "doc_token": "doc_test", "Slug": "feishu-post",
+    "发布时间": 1_765_000_000_000, "标签": [{ text: "测试" }, { text: "飞书" }],
+  },
+}], config);
+assert.equal(mapped.length, 1);
+assert.equal(mapped[0].slug, "feishu-post");
+assert.deepEqual(mapped[0].tags, ["测试", "飞书"]);
+assert.equal(mapPublishedRecords([{
+  record_id: "rec_draft", fields: { "标题": "草稿", "状态": "草稿", "doc_token": "doc_draft" },
+}], config).length, 0, "draft records must be excluded");
+
+const markdown = documentBlocksToMarkdown([
+  { block_id: "p1", block_type: 3, heading1: { elements: [{ text_run: { content: "文章标题" } }] } },
+  { block_id: "p2", block_type: 2, text: { elements: [{ text_run: { content: "正文内容" } }] } },
+  { block_id: "p3", block_type: 23, image: { token: "img_token" } },
+]);
+assert.match(markdown, /^# 文章标题/);
+assert.match(markdown, /正文内容/);
+assert.match(markdown, /feishu-media:img_token/);
+
+console.log("Feishu integration tests passed: token cache, Bitable pagination/mapping, publish filtering, and Docx Markdown conversion.");
