@@ -20,7 +20,8 @@
     "sync:fonts": "bun scripts/sync-fonts.ts",
     "check:tokens": "bun scripts/check-tokens.ts",
     "check:font": "bun scripts/check-font-coverage.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "analyze:build": "bun scripts/report-build-size.ts"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
