@@ -44,33 +44,57 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 
+          server_ready=false
           for attempt in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:3000/ >/dev/null; then
+              server_ready=true
               break
             fi
             sleep 1
           done
+          if [ "$server_ready" != true ]; then
+            cat /tmp/site-preview.log
+            exit 1
+          fi
 
           for route in / /balcony-garden/ /tags/ /404.html; do
+            echo "Hydration smoke test: $route"
             output_file=$(mktemp)
             error_file=$(mktemp)
-            "$CHROME_PATH" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu \
+            if ! "$CHROME_PATH" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu \
               --enable-logging=stderr --log-level=0 --virtual-time-budget=5000 --dump-dom \
-              "http://127.0.0.1:3000$route" > "$output_file" 2> "$error_file"
+              "http://127.0.0.1:3000$route" > "$output_file" 2> "$error_file"; then
+              cat "$error_file"
+              cat /tmp/site-preview.log
+              exit 1
+            fi
 
             if grep -Eiq 'Hydration failed|hydration mismatch|did not match|Uncaught Error|Failed to load resource' "$error_file"; then
               cat "$error_file"
               exit 1
             fi
 
-            grep -q 'id="root"' "$output_file"
-            grep -q '__ROUTE_PAYLOAD__' "$output_file"
+            for expected in 'id="root"' '__ROUTE_PAYLOAD__'; do
+              if ! grep -q "$expected" "$output_file"; then
+                echo "Missing expected HTML marker: $expected"
+                cat "$output_file"
+                cat "$error_file"
+                exit 1
+              fi
+            done
+
             case "$route" in
-              /) grep -q '最新文章' "$output_file" ;;
-              /balcony-garden/) grep -q '阳台种菜半年记' "$output_file" ;;
-              /tags/) grep -q '标签' "$output_file" ;;
-              /404.html) grep -q '404' "$output_file" ;;
+              /) expected_text='最新文章' ;;
+              /balcony-garden/) expected_text='阳台种菜半年记' ;;
+              /tags/) expected_text='标签' ;;
+              /404.html) expected_text='404' ;;
             esac
+            if ! grep -q "$expected_text" "$output_file"; then
+              echo "Expected page text not found: $expected_text"
+              cat "$output_file"
+              cat "$error_file"
+              exit 1
+            fi
             rm -f "$output_file" "$error_file"
           done
 
