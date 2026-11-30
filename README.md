@@ -170,3 +170,29 @@ fonts/DouyinSansBold.otf                       源文件（CFF 轮廓，单字�
 | 预览服务 | `next start` | `server/index.ts`（node:http，纯静态文件服务） |
 
 同时修掉的问题：站点地址回退到 localhost 污染 sitemap/RSS、日期解析失败静默取 0、滚动锁互相覆盖、灯箱重复初始化、列表每批重建 observer、`toLocaleDateString` 造成 SSR/CSR 水合不一致、Footer 使用运行时年份、Markdown 转纯文本逻辑重复三处、内容缓存签名过弱、RSS `enclosure length="0"` 非法、manifest 指向不存在的图标、OG 逻辑依赖 node_modules 内部目录结构、主题令牌两处定义不一致。
+
+## 飞书内容源（接入准备）
+
+项目计划以飞书作为唯一文章内容来源：
+
+- **多维表格**：文章元数据、发布状态、分类、标签、排序及云文档关联。
+- **云文档**：文章正文。
+- **飞书云盘**：封面、图片与附件素材。
+- **GitHub 仓库**：只保存网站代码、模板、样式、同步器与构建逻辑，不再作为日常文章编辑入口。
+
+### 服务端配置
+
+复制 `.env.example` 中的飞书变量到部署平台的服务端环境变量。至少配置：
+
+- `FEISHU_APP_ID`、`FEISHU_APP_SECRET`：自建应用凭证。
+- `FEISHU_BITABLE_APP_TOKEN`、`FEISHU_BITABLE_TABLE_ID`：文章数据库定位信息。
+- `FEISHU_DOCUMENT_FIELD`：存放云文档 Token 的列名，默认 `doc_token`。
+- `FEISHU_PUBLISHED_STATUS`：已发布状态对应的单选字段值，默认 `已发布`。
+
+**安全要求：** App Secret 和访问令牌只能保存在服务端环境变量/服务端进程内存中；不得使用 `PUBLIC_` 前缀、写入浏览器 bundle、提交到 Git 或打印到日志。应用需要被添加为目标多维表格、云文档和云盘资源的协作者，并申请只读所需的最小权限。
+
+### 当前接入阶段
+
+服务端 OpenAPI 基础层已提供租户 Token 缓存、统一请求客户端、多维表格记录分页、云文档 Block 分页和云盘素材下载接口。运行 `bun run test:feishu` 可在不配置真实凭证的情况下验证分页与 Token 缓存逻辑。
+
+内容源切换、字段映射、Block → Markdown 转换、素材缓存和正式发布同步将在拿到真实表格字段结构与权限后逐步接入。现阶段原有 Markdown 内容仍是构建回退源，尚未切换为飞书唯一数据源。
