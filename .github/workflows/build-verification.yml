@@ -26,6 +26,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Verify Feishu integration adapters
+        run: bun run test:feishu
+
       - name: Verify static Markdown highlighting
         run: bun run test:markdown
 
