@@ -87,6 +87,7 @@ textarea {
   .animate,
   .circle.pulse {
     animation: none;
+    transition: none;
   }
 }
 
