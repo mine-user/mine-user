@@ -39,15 +39,15 @@ function readInitialAssets(): Set<string> {
 
   const html = fs.readFileSync(INDEX_HTML, "utf8");
   const urls = [
-    ...(html.match(/<script\\b[^>]*src="[^"]+"[^>]*>/g) ?? []),
-    ...(html.match(/<link\\b[^>]*rel="stylesheet"[^>]*>/g) ?? []),
+    ...(html.match(/<script\b[^>]*src="[^"]+"[^>]*>/g) ?? []),
+    ...(html.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) ?? []),
   ];
   const result = new Set<string>();
 
   for (const tag of urls) {
     const url = /(?:src|href)="([^"]+)"/.exec(tag)?.[1];
     if (!url) continue;
-    const pathname = url.split(/[?#]/, 1)[0].replace(/^\\/+/, "");
+    const pathname = url.split(/[?#]/, 1)[0].replace(/^\/+/, "");
     result.add(path.posix.normalize(pathname));
   }
   return result;
@@ -62,7 +62,7 @@ function main(): void {
   const assets: AssetSize[] = collectFiles(ROOT).map((file) => {
     const content = fs.readFileSync(file);
     return {
-      file: path.relative(ROOT, file).replace(/\\\\/g, "/"),
+      file: path.relative(ROOT, file).replace(/\\/g, "/"),
       bytes: content.byteLength,
       gzipBytes: gzipSync(content, { level: 9 }).byteLength,
     };
@@ -87,7 +87,7 @@ function main(): void {
   console.log(`全部资源：${format(totalSize.bytes)} / gzip ${format(totalSize.gzipBytes)}`);
   console.log(`首屏资源：${format(initialSize.bytes)} / gzip ${format(initialSize.gzipBytes)}（${initial.length} 个）`);
   console.log(`异步资源：${format(deferredSize.bytes)} / gzip ${format(deferredSize.gzipBytes)}（${deferred.length} 个）`);
-  console.log("\\n按原始体积排序：");
+  console.log("\n按原始体积排序：");
   for (const asset of assets.slice(0, 30)) {
     const group = initialAssets.has(asset.file) ? "initial" : "async  ";
     console.log(
