@@ -1,8 +1,6 @@
 /**
- * 静态文件服务。
- *
- * 负责 URL 安全映射、MIME / 缓存头、条件请求与流式响应。
- * 大文件通过 createReadStream 传输，避免 readFileSync 将整个文件复制进内存。
+ * 静态文件服务：安全路径映射、缓存验证与流式文件响应。
+ * 仅在 stat 阶段同步读取元数据；文件正文由 ReadStream 按需传输。
  */
 import fs from "node:fs";
 import http from "node:http";
@@ -34,7 +32,7 @@ const MIME: Record<string, string> = {
 };
 
 function cacheControl(file: string): string {
-  if (/[\\/]static[\\/]/.test(file) || /[\\/]fonts[\\/]/.test(file)) {
+  if (/(^|[\\/])static[\\/]/.test(file) || /(^|[\\/])fonts[\\/]/.test(file)) {
     return "public, max-age=31536000, immutable";
   }
   if (file.endsWith(".html")) return "no-cache";
@@ -49,8 +47,8 @@ function safeDecode(pathname: string): string | null {
   }
 }
 
-function etag(stat: fs.Stats): string {
-  return `W/"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
+function makeEtag(stat: fs.Stats): string {
+  return 'W/"' + stat.size.toString(16) + "-" + Math.trunc(stat.mtimeMs).toString(16) + '"';
 }
 
 export function createStaticFileService(distDir: string) {
@@ -58,9 +56,9 @@ export function createStaticFileService(distDir: string) {
 
   function resolveFile(pathname: string): string | null {
     const decoded = safeDecode(pathname);
-    if (decoded === null || decoded.includes("\\0") || decoded.includes("\\\\")) return null;
+    if (decoded === null || decoded.includes("\0") || decoded.includes("\\")) return null;
 
-    const relative = decoded.replace(/^\\/+/, "");
+    const relative = decoded.replace(/^\/+/, "");
     const candidate = path.resolve(root, relative);
     if (candidate !== root && !candidate.startsWith(root + path.sep)) return null;
 
@@ -88,11 +86,12 @@ export function createStaticFileService(distDir: string) {
       stat = fs.statSync(file);
       if (!stat.isFile()) throw new Error("Not a regular file");
     } catch {
-      sendNotFound(res);
+      res.writeHead(404, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+      res.end(headOnly ? undefined : "404 Not Found");
       return;
     }
 
-    const tag = etag(stat);
+    const tag = makeEtag(stat);
     const headers: http.OutgoingHttpHeaders = {
       "content-type": MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream",
       "cache-control": cacheControl(file),
@@ -104,7 +103,7 @@ export function createStaticFileService(distDir: string) {
     };
 
     if (res.req.headers["if-none-match"] === tag) {
-      res.writeHead(304, headers);
+      res.writeHead(304, { etag: tag, "cache-control": headers["cache-control"] });
       res.end();
       return;
     }
@@ -115,8 +114,7 @@ export function createStaticFileService(distDir: string) {
       return;
     }
 
-    const stream = fs.createReadStream(file);
-    pipeline(stream, res, (error) => {
+    pipeline(fs.createReadStream(file), res, (error) => {
       if (error && !res.destroyed) res.destroy(error);
     });
   }
@@ -127,7 +125,10 @@ export function createStaticFileService(distDir: string) {
       sendFile(res, page, 404, res.req.method === "HEAD");
       return;
     }
-    res.writeHead(404, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+    res.writeHead(404, {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "no-store",
+    });
     res.end(res.req.method === "HEAD" ? undefined : "404 Not Found");
   }
 
