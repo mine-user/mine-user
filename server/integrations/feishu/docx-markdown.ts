@@ -2,9 +2,12 @@ import type { FeishuDocumentBlock } from "./docx";
 type Obj = Record<string, unknown>;
 const BLOCK_TYPES: Record<number, string> = {
   1: "page", 2: "text", 3: "heading1", 4: "heading2", 5: "heading3",
-  6: "heading4", 7: "heading5", 8: "heading6", 9: "bullet", 10: "ordered",
-  11: "code", 12: "quote", 13: "todo", 15: "callout", 18: "divider",
-  19: "file", 23: "image", 27: "table", 28: "table_cell",
+  6: "heading4", 7: "heading5", 8: "heading6", 9: "heading7", 10: "heading8",
+  11: "heading9", 12: "bullet", 13: "ordered", 14: "code", 15: "quote",
+  17: "todo", 18: "bitable", 19: "callout", 20: "chat_card", 21: "diagram",
+  22: "divider", 23: "file", 24: "grid", 25: "grid_column", 26: "iframe",
+  27: "image", 28: "isv", 29: "mindnote", 30: "sheet", 31: "table",
+  32: "table_cell", 33: "view", 34: "quote_container",
 };
 const blockType = (b: FeishuDocumentBlock): string => {
   const raw = b.block_type ?? b.type ?? "";
@@ -31,7 +34,7 @@ function render(b: FeishuDocumentBlock, byId: Map<string,FeishuDocumentBlock>, d
   const value = richText(data.elements ?? data.runs); const content = value || nested;
   switch(type) {
     case "heading1": return `# ${content}`; case "heading2": return `## ${content}`; case "heading3": return `### ${content}`;
-    case "heading4": return `#### ${content}`; case "heading5": return `##### ${content}`; case "heading6": return `###### ${content}`;
+    case "heading4": return `#### ${content}`; case "heading5": return `##### ${content}`; case "heading6": case "heading7": case "heading8": case "heading9": return `###### ${content}`;
     case "bullet": return `${"  ".repeat(Math.max(0,depth-1))}- ${content}`;
     case "ordered": return `${"  ".repeat(Math.max(0,depth-1))}1. ${content}`;
     case "todo": return `- [${obj(data.style).done ? "x" : " "}] ${content}`;
@@ -41,7 +44,7 @@ function render(b: FeishuDocumentBlock, byId: Map<string,FeishuDocumentBlock>, d
     case "image": { const t=String(data.token ?? data.file_token ?? ""); return t ? `![image](feishu-media:${t})` : ""; }
     case "file": { const t=String(data.token ?? data.file_token ?? ""); return t ? `[${String(data.name ?? "附件")}](feishu-media:${t})` : String(data.name ?? ""); }
     case "callout": return `> **提示**：${content}`;
-    case "table": case "table_row": case "table_cell": return nested || content;
+    case "table": {\n      const property = obj(data.property);\n      const columns = Number(property.column_size ?? 0);\n      const rows = Number(property.row_size ?? 0);\n      const cells = childIds(b).map(id => { const cell=byId.get(id); return cell ? render(cell,byId,depth+1).replace(/\\|/g,"\\\\|").replace(/\\n/g,"<br>") : ""; });\n      if (columns > 0 && rows > 0 && cells.length >= columns * rows) {\n        const lines: string[] = [];\n        for (let row=0; row<rows; row++) lines.push("| " + cells.slice(row*columns,(row+1)*columns).join(" | ") + " |");\n        if (lines.length) lines.splice(1,0,"| " + Array(columns).fill("---").join(" | ") + " |");\n        return lines.join("\\n");\n      }\n      return nested || content;\n    }\n    case "table_cell": return nested || content;
     case "text": return content;
     default: return content;
   }
