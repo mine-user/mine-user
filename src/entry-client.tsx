@@ -5,6 +5,9 @@ import { readEmbeddedPayload, resolvePayload } from "./lib/payload";
 // 样式入口：构建期由 Rsbuild 抽取为 static/css/*.css，
 // SSG 阶段再由 build-ssg.ts 解析产物 HTML，把 <link> 写进每个静态页面。
 import "@/styles/uno.css";
+import "@/styles/base.css";
+import "@/styles/modules.css";
+import "@/styles/pages.css";
 import "@/styles/fonts.css";
 
 /**
