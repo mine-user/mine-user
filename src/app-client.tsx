@@ -11,12 +11,9 @@ const TagsPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import("@/pages/NotFoundPage").then((module) => ({ default: module.NotFoundPage }))
 );
-const Search = lazy(() =>
-  import("@/components/ui/Search").then((module) => ({ default: module.Search }))
-);
 
 /**
- * 浏览器入口：文章、标签、404 页面和搜索面板独立异步加载。
+ * 浏览器入口：文章、标签和 404 页面按路由独立异步加载；搜索面板由按钮按需触发。
  * 首页及全站交互外壳保持在初始入口，保证常用首屏尽快可交互。
  */
 export function ClientApp({ payload }: { payload: RoutePayload }) {
@@ -26,7 +23,6 @@ export function ClientApp({ payload }: { payload: RoutePayload }) {
       PostPageComponent={PostPage}
       TagsPageComponent={TagsPage}
       NotFoundPageComponent={NotFoundPage}
-      SearchComponent={Search}
     />
   );
 }
