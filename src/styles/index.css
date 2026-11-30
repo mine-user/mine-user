@@ -170,9 +170,8 @@ main {
     touch-action: manipulation;
     /* iOS Safari 的玻璃工具栏以页面底色为底：底色需铺在 html 画布上，
        取壁纸顶部实测色调，顶部工具栏才能与页面背景自然衔接 */
-    background-color: #1d1e20;
-    background-image: radial-gradient(23rem 23rem at 70% 30%, hsla(0, 0%, 100%, .2), hsla(0, 0%, 100%, 0)), linear-gradient(#22252b 20rem, #15161a 62rem);
-    background-blend-mode: overlay, normal;
+    background-color: #080c14;
+    background-image: radial-gradient(ellipse 42rem 34rem at 18% 12%, rgba(31, 110, 137, 0.14), transparent 72%), radial-gradient(ellipse 38rem 32rem at 84% 78%, rgba(91, 58, 145, 0.13), transparent 72%), linear-gradient(180deg, #0a111c 0%, #080c14 54%, #070a11 100%);
     background-repeat: no-repeat;
     /* 背景相对视口固定，避免 iOS 上 dvh 更新瞬间露出未绘制的画布 */
     background-attachment: fixed;
@@ -510,4 +509,70 @@ body [contenteditable=''] {
 
 .scrollbar-slim::-webkit-scrollbar-corner {
   background: transparent;
+}
+
+
+/* 无图片的氛围背景：CSS 光晕负责空间感，Canvas 负责细微动态。 */
+.ambient-background {
+  isolation: isolate;
+  background: #080c14;
+  contain: paint;
+}
+
+.ambient-background-base {
+  background:
+    radial-gradient(ellipse 52% 48% at 16% 22%, rgba(30, 126, 151, 0.13), transparent 72%),
+    radial-gradient(ellipse 46% 52% at 84% 76%, rgba(104, 73, 164, 0.12), transparent 72%),
+    linear-gradient(145deg, #0b1420 0%, #090e18 48%, #080b13 100%);
+}
+
+.ambient-background-glow {
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ambient-background-glow-cyan {
+  background:
+    radial-gradient(ellipse 34% 28% at 26% 34%, rgba(38, 188, 204, 0.105), transparent 76%),
+    radial-gradient(ellipse 22% 36% at 72% 18%, rgba(47, 131, 164, 0.075), transparent 78%);
+  filter: blur(34px);
+}
+
+.ambient-background-glow-violet {
+  background:
+    radial-gradient(ellipse 30% 38% at 78% 76%, rgba(119, 82, 190, 0.105), transparent 76%),
+    radial-gradient(ellipse 20% 28% at 42% 88%, rgba(31, 118, 150, 0.07), transparent 78%);
+  filter: blur(42px);
+}
+
+.ambient-background-grid {
+  opacity: 0.24;
+  background-image:
+    linear-gradient(rgba(152, 202, 218, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(152, 202, 218, 0.035) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse at 50% 48%, #000 8%, transparent 76%);
+}
+
+.ambient-background-canvas {
+  opacity: 0.82;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 26%, rgba(0, 0, 0, 0.78) 64%, transparent 100%);
+}
+
+@media (width < 40rem) {
+  .ambient-background-grid {
+    opacity: 0.12;
+    background-size: 56px 56px;
+  }
+
+  .ambient-background-canvas {
+    opacity: 0.52;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-background-glow {
+    will-change: auto;
+  }
 }
