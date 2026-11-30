@@ -84,7 +84,7 @@ jobs:
             done
 
             case "$route" in
-              /) expected_text='最新文章' ;;
+              /) expected_text='老街的清晨' ;;
               /balcony-garden/) expected_text='阳台种菜半年记' ;;
               /tags/) expected_text='标签' ;;
               /404.html) expected_text='404' ;;
