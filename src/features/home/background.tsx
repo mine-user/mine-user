@@ -203,6 +203,59 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
       aria-hidden="true"
       className="ambient-background fixed top-[calc(-1*var(--safe-top))] right-0 bottom-[calc(-1*var(--safe-bottom))] left-0 z-[-1] overflow-hidden"
     >
+      <style>{`
+        html {
+          background-color: #1d1e20 !important;
+          background-image:
+            radial-gradient(23rem 23rem at 70% 30%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0)),
+            linear-gradient(180deg, #30343b 0%, #22252b 20rem, #1b1d22 42rem, #15161a 62rem) !important;
+          background-blend-mode: overlay, normal;
+          background-repeat: no-repeat;
+          background-attachment: fixed;
+        }
+        .ambient-background {
+          background: #1d1e20;
+          background-image:
+            radial-gradient(ellipse 34rem 29rem at 70% 27%, rgba(255, 255, 255, 0.19), transparent 78%),
+            radial-gradient(ellipse 42rem 38rem at 12% 42%, rgba(190, 205, 220, 0.11), transparent 76%),
+            radial-gradient(ellipse 48rem 38rem at 92% 72%, rgba(125, 145, 172, 0.12), transparent 78%),
+            linear-gradient(180deg, #30343b 0%, #22252b 20rem, #1b1d22 42rem, #15161a 62rem);
+        }
+        .ambient-background-base {
+          background:
+            radial-gradient(ellipse 44% 46% at 20% 36%, rgba(220, 230, 240, 0.14), transparent 74%),
+            radial-gradient(ellipse 48% 54% at 78% 34%, rgba(255, 255, 255, 0.13), transparent 76%),
+            radial-gradient(ellipse 38% 40% at 56% 84%, rgba(105, 126, 153, 0.12), transparent 76%),
+            linear-gradient(150deg, #30343b 0%, #22252b 48%, #17191e 100%);
+        }
+        .ambient-background-glow-cyan {
+          background:
+            radial-gradient(ellipse 42% 38% at 24% 34%, rgba(190, 218, 229, 0.13), transparent 76%),
+            radial-gradient(ellipse 34% 42% at 72% 22%, rgba(175, 198, 218, 0.11), transparent 78%);
+          filter: blur(46px);
+        }
+        .ambient-background-glow-violet {
+          background:
+            radial-gradient(ellipse 40% 46% at 78% 72%, rgba(148, 158, 184, 0.13), transparent 78%),
+            radial-gradient(ellipse 28% 34% at 42% 86%, rgba(118, 147, 169, 0.1), transparent 78%);
+          filter: blur(54px);
+        }
+        .ambient-background-grid {
+          opacity: 0.12;
+          background-image:
+            linear-gradient(rgba(220, 230, 240, 0.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(220, 230, 240, 0.045) 1px, transparent 1px);
+          mask-image: radial-gradient(ellipse at 50% 48%, #000 8%, transparent 76%);
+        }
+        .ambient-background-canvas {
+          opacity: 0.92;
+          mask-image: radial-gradient(ellipse at 50% 50%, #000 18%, rgba(0, 0, 0, 0.82) 68%, transparent 100%);
+        }
+        @media (width < 40rem) {
+          .ambient-background-grid { opacity: 0.08; }
+          .ambient-background-canvas { opacity: 0.72; }
+        }
+      `}</style>
       <div className="ambient-background-base absolute inset-[-5%]" data-depth="0.08" />
       <div className="ambient-background-glow ambient-background-glow-cyan absolute inset-[-8%]" data-depth="0.18" />
       <div className="ambient-background-glow ambient-background-glow-violet absolute inset-[-8%]" data-depth="0.28" />
