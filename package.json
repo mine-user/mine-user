@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "bun scripts/dev.ts",
     "prebuild": "bun scripts/sync-fonts.ts",
-    "build": "bun run check:font && bun run build:client && bun run build:static && bun run build:og && bun run build:ssg",
+    "build": "bun run check:font && bun run build:client && bun run build:static && bun run build:og && bun run build:ssg && bun run analyze:build",
     "build:client": "rsbuild build",
     "build:static": "bun scripts/gen-static.ts",
     "build:og": "bun scripts/gen-og.tsx",
