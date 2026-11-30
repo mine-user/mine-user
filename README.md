@@ -23,7 +23,7 @@
 │   ├── entry-server.tsx      # 构建期入口：renderToString
 │   ├── pages/                # HomePage / TagsPage / PostPage / NotFoundPage
 │   ├── components/
-│   │   ├── layout/           # 页头页脚、主题初始化、锚点、滚动、微信分享
+│   │   ├── layout/           # 页头页脚、主题初始化、锚点、滚动
 │   │   ├── post/             # 文章卡片、列表
 │   │   └── ui/               # 搜索、Markdown、灯箱、主题切换等通用组件
 │   ├── lib/                  # 内容读取、SEO、HTML 模板、路由载荷、主题、工具
@@ -45,8 +45,7 @@
 ├── fonts/                    # 字体源文件（DouyinSansBold.otf：裁子集与 OG 渲染的源头）
 ├── server/
 │   ├── index.ts              # 本地预览服务器（node:http，bun/node 均可运行）
-│   └── api/wechat-sign.ts    # 微信 JS-SDK 签名接口（可选启用）
-├── public/                   # 静态资源：配图、字体（单文件 webfont）、favicon、icon
+│ ├── public/                   # 静态资源：配图、字体（单文件 webfont）、favicon、icon
 ├── uno.config.ts             # UnoCSS 主题与预设
 ├── rsbuild.config.ts         # Rsbuild 构建配置
 └── vercel.json               # Vercel 部署配置（outputDirectory: dist/client）
@@ -134,7 +133,6 @@ fonts/DouyinSansBold.otf                       源文件（CFF 轮廓，单字�
 见 `.env.example`，全部可选：
 
 - `PUBLIC_SITE_URL` —— 站点地址。**未配置时不再回退到 localhost**，此时不生成 `sitemap.xml`、canonical 留空。
-- `WECHAT_APPID` / `WECHAT_APPSECRET` —— 微信 JS-SDK 分享签名（不配置则走微信默认抓取）。
 
 ## 部署
 
@@ -169,6 +167,6 @@ fonts/DouyinSansBold.otf                       源文件（CFF 轮廓，单字�
 | 数据 | 服务端组件直取 | 构建期注入内联 JSON 载荷 |
 | 分享卡 | `next/og` 运行时 `ImageResponse` | satori + resvg 构建期生成 PNG |
 | 样式 | `app/uno.css` | `src/styles/uno.css` + `src/styles/fonts.css` |
-| 预览服务 | `next start` | `server/index.ts`（node:http） |
+| 预览服务 | `next start` | `server/index.ts`（node:http，纯静态文件服务） |
 
 同时修掉的问题：站点地址回退到 localhost 污染 sitemap/RSS、日期解析失败静默取 0、滚动锁互相覆盖、灯箱重复初始化、列表每批重建 observer、`toLocaleDateString` 造成 SSR/CSR 水合不一致、Footer 使用运行时年份、Markdown 转纯文本逻辑重复三处、内容缓存签名过弱、RSS `enclosure length="0"` 非法、manifest 指向不存在的图标、OG 逻辑依赖 node_modules 内部目录结构、主题令牌两处定义不一致。
