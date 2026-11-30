@@ -25,25 +25,27 @@
 | 表单 | react-hook-form · @hookform/resolvers · zod |
 | 通知 | 通用 HTTP Webhook · 飞书/钉钉/企微机器人协议适配 |
 | 打赏 | qrcode · 微信 APIv3 / 支付宝 RSA2 / PayPal Orders API v2 |
-| 部署 | Vercel 单源站（GitHub 自动构建）· 火山引擎 DCDN 境内加速 |
+| 部署 | Vercel 单源站（Bun 安装依赖与构建；Node.js 26 运行时）· 火山引擎 DCDN 境内加速 |
 
-**运行环境要求 Node.js 26.x**（`package.json` 的 `engines` 已锁 `26.x`，升级 major 请手动改）
+**工具链要求：Bun 1.4.5**（包安装与脚本统一使用 Bun）；Next.js 在 Vercel 上仍使用 Node.js 26.x 运行时。
 
 ## 快速开始
 
 ```bash
-npm install
+bun install
 cp .env.local.example .env.local   # 填入真实凭证
-npm run dev                        # http://localhost:3000
+bun run dev                        # http://localhost:3000
 ```
+
+项目使用 `bun.lock` 锁定依赖。首次迁移时，`bun install` 会读取现有 `package-lock.json` 并生成 Bun 锁文件；确认 `bun.lock` 已生成并提交后，可删除旧的 `package-lock.json`。
 
 类型检查、代码检查与生产构建：
 
 ```bash
-npm run type:check        # tsc --noEmit
-npm run lint              # eslint .
-npm run build             # next build
-npm run start             # next start
+bun run type:check        # tsc --noEmit
+bun run lint              # eslint .
+bun run build             # next build
+bun run start             # next start
 ```
 
 ## 项目结构
