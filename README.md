@@ -193,8 +193,12 @@ fonts/DouyinSansBold.otf                       源文件（CFF 轮廓，单字�
 
 ### 当前接入阶段
 
-服务端 OpenAPI 基础层已提供租户 Token 缓存、统一请求客户端、多维表格记录分页、云文档 Block 分页和云盘素材下载接口。运行 `bun run test:feishu` 可在不配置真实凭证的情况下验证分页与 Token 缓存逻辑。\n\n配置凭证后，`bun run sync:feishu` 会读取多维表格、过滤已发布记录、读取云文档 Block、将常见内容块转换为 Markdown，并把引用的图片/附件下载到 `public/feishu-media/`。同步结果写入 `.cache/feishu/content.json` 快照；构建时优先使用快照，若同步失败则保留上次成功快照，没有快照时回退到 `content/*.md`。`.cache/` 与下载素材目录不提交到 Git。\n\n增量同步会读取每篇云文档的 `revision_id`：版本未变化且多维表格记录未修改时，复用快照中的 Markdown 正文并跳过 Block 拉取；素材文件名按 Token 哈希确定，已有文件会直接复用。每次构建仍会分页检查多维表格记录并读取文档版本号。\n\n**快照持久化边界：** 默认快照位于工作区 `.cache/feishu/content.json`，适合本地开发或有持久磁盘的构建环境。Vercel 等临时构建环境不会自动跨部署保留该目录；若要实现跨部署的最后成功快照回退，必须将 `FEISHU_SNAPSHOT_PATH` 指向真实持久卷，或后续接入对象存储适配器。当前未配置持久存储时，干净构建遇到飞书不可用会回退到仓库中的旧 Markdown。\n\n字段名可通过 `FEISHU_STATUS_FIELD`、`FEISHU_FIELD_TITLE`、`FEISHU_FIELD_SLUG`、`FEISHU_FIELD_DATE`、`FEISHU_FIELD_DESCRIPTION`、`FEISHU_FIELD_CATEGORY`、`FEISHU_FIELD_TAGS`、`FEISHU_FIELD_COVER`、`FEISHU_FIELD_VIDEO` 覆盖。默认字段名是常见中文列名，最终应以 `bun run feishu:inspect` 输出的真实字段结构为准。可设置 `FEISHU_SYNC_REQUIRED=true` 让同步失败中断构建；默认策略是保留快照或使用 Markdown 回退。
+服务端 OpenAPI 基础层已提供租户 Token 缓存、统一请求客户端、多维表格记录分页、云文档 Block 分页和云盘素材下载接口。运行 `bun run test:feishu` 可在不配置真实凭证的情况下验证分页与 Token 缓存逻辑。\n\n配置凭证后，`bun run sync:feishu` 会读取多维表格、过滤已发布记录、读取云文档 Block、将常见内容块转换为 Markdown，并把引用的图片/附件下载到 `public/feishu-media/`。同步结果写入 `.cache/feishu/content.json` 快照；构建时优先使用快照，若同步失败则保留上次成功快照，没有快照时回退到 `content/*.md`。`.cache/` 与下载素材目录不提交到 Git。
 
-内容源切换、字段映射、Block → Markdown 转换、素材缓存和正式发布同步将在拿到真实表格字段结构与权限后逐步接入。现阶段原有 Markdown 内容仍是构建回退源，尚未切换为飞书唯一数据源。
+增量同步会读取每篇云文档的 `revision_id`：版本未变化且多维表格记录未修改时，复用快照中的 Markdown 正文并跳过 Block 拉取；素材文件名按 Token 哈希确定，已有文件会直接复用。每次构建仍会分页检查多维表格记录并读取文档版本号。
+
+**快照持久化边界：** 默认快照位于工作区 `.cache/feishu/content.json`，适合本地开发或有持久磁盘的构建环境。Vercel 等临时构建环境不会自动跨部署保留该目录；若要实现跨部署的最后成功快照回退，必须将 `FEISHU_SNAPSHOT_PATH` 指向真实持久卷，或后续接入对象存储适配器。当前未配置持久存储时，干净构建遇到飞书不可用会回退到仓库中的旧 Markdown。\n\n字段名可通过 `FEISHU_STATUS_FIELD`、`FEISHU_FIELD_TITLE`、`FEISHU_FIELD_SLUG`、`FEISHU_FIELD_DATE`、`FEISHU_FIELD_DESCRIPTION`、`FEISHU_FIELD_CATEGORY`、`FEISHU_FIELD_TAGS`、`FEISHU_FIELD_COVER`、`FEISHU_FIELD_VIDEO` 覆盖。默认字段名是常见中文列名，最终应以 `bun run feishu:inspect` 输出的真实字段结构为准。可设置 `FEISHU_SYNC_REQUIRED=true` 让同步失败中断构建；默认策略是保留快照或使用 Markdown 回退。
+
+通用字段映射、发布状态过滤、常见 Docx Block 转换、素材缓存、快照和按文档版本增量同步已接入。现阶段尚未用真实飞书账号验证字段映射与资源权限，网站也尚未正式切换为飞书唯一内容源；原有 Markdown 仍作为无快照时的回退源。
 
 配置完服务端变量后，可运行 `bun run feishu:inspect` 验证应用能否读取目标多维表格。该命令只输出记录数量、字段名和字段值类型，不打印文章正文、访问令牌或应用密钥。
