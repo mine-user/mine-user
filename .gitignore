@@ -1,5 +1,5 @@
 node_modules/
-dist/
+.cache/\ndist/
 assets/fonts/
 *.log
 *.tsbuildinfo
@@ -15,7 +15,7 @@ public/search.json
 public/feed.xml
 public/robots.txt
 public/sitemap.xml
-public/manifest.webmanifest
+public/manifest.webmanifest\npublic/feishu-media/
 
 # 本项目以 bun 为准，npm 的锁文件不入库
 package-lock.json
