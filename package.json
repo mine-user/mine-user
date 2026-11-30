@@ -34,7 +34,8 @@
     "rehype-highlight": "^7.0.2",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
-    "satori": "^0.63.2"
+    "satori": "^0.63.2",
+    "lowlight": "^3.3.0"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
