@@ -69,7 +69,7 @@ assert.equal(mapPublishedRecords([{
 const markdown = documentBlocksToMarkdown([
   { block_id: "p1", block_type: 3, heading1: { elements: [{ text_run: { content: "文章标题" } }] } },
   { block_id: "p2", block_type: 2, text: { elements: [{ text_run: { content: "正文内容" } }] } },
-  { block_id: "p3", block_type: 23, image: { token: "img_token" } },
+  { block_id: "p3", block_type: 27, image: { token: "img_token" } },
 ]);
 assert.match(markdown, /^# 文章标题/);
 assert.match(markdown, /正文内容/);
