@@ -3,7 +3,7 @@ import { Search as SearchIcon, SearchX, X } from "lucide-react";
 import type { SearchHit } from "@/lib/types";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { Link } from "./Link";
-import { MencaImage } from "./MencaImage";
+import { SearchResultItem } from "./SearchResultItem";
 
 // 搜索索引在当前页面生命周期内只请求一次；失败时允许下次打开重试。
 let searchIndexPromise: Promise<SearchHit[]> | null = null;
@@ -150,29 +150,8 @@ export function Search() {
               </div>
             ) : null}
             {hits.map((hit) => (
-              <article className="article col col-4 col-d-6 col-t-6 col-m-6" key={hit.url}>
-                <div className="article__inner">
-                  <div className="article__head">
-                    <time className="article__date" dateTime={hit.date}>
-                      {hit.dateLabel}
-                    </time>
-                    {hit.image ? (
-                      <Link className="article__image" href={hit.url} onClick={() => setOpen(false)}>
-                        <MencaImage src={hit.image} alt={hit.title} />
-                      </Link>
-                    ) : null}
-                  </div>
-                  <div className="article__content">
-                    <h2 className="article__title">
-                      <Link href={hit.url} onClick={() => setOpen(false)}>
-                        {hit.title}
-                      </Link>
-                    </h2>
-                    {hit.description ? <p className="article__excerpt">{hit.description}</p> : null}
-                  </div>
-                </div>
-              </article>
-            ))}
+              <SearchResultItem key={hit.url} hit={hit} onNavigate={() => setOpen(false)} />
+            ))}}
           </div>
         </div>
       </div>
