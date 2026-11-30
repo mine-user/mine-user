@@ -374,7 +374,7 @@ DCDN 不跑代码，只做境内节点的缓存与动态加速。在 DCDN 控制
 curl -sI https://www.example.com/live2d/live2dcubismcore.min.js | grep -i "cache-control"
 # 期望：Cache-Control 含 s-maxage=604800, stale-while-revalidate=86400
 
-curl -sI https://www.example.com/fonts/nunito-latin-variable.woff2 | grep -i "cache-control"
+curl -sI https://www.example.com/fonts/DouyinSansBold.woff2 | grep -i "cache-control"
 # 期望：含 immutable
 
 curl -sI https://www.example.com/serwist/sw.js | grep -i "cache-control"
@@ -384,7 +384,7 @@ curl -sI https://www.example.com/api/donate/config | grep -i "cache-control"
 # 期望：no-store
 
 # 2. 境内链路是否经过 DCDN（在境内机器上执行）
-curl -sI https://www.example.com/fonts/nunito-latin-variable.woff2 | grep -i "^server\|^via\|^age"
+curl -sI https://www.example.com/fonts/DouyinSansBold.woff2 | grep -i "^server\|^via\|^age"
 # 期望：出现火山节点标识（server / via 头），重复请求后 age 递增
 
 # 3. 裸域补 www
