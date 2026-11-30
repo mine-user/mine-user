@@ -333,15 +333,15 @@ DNS 已按线路决定访客走 DCDN 还是直连，两条路径最后都落在�
 ## 部署
 
 ```bash
-npx vercel login
-npx vercel deploy --prod --yes
+bunx vercel login
+bunx vercel deploy --prod --yes
 ```
 
 项目已接入 GitHub 的 Git 集成，`main` 分支每次 push 自动构建并发布。境内无需单独部署——DCDN 回源的就是这个 Vercel 生产部署。
 
 ### Vercel 配置要点
 
-- `vercel.json` 声明 `framework: nextjs`、`buildCommand: npm run build`、`installCommand: npm ci --registry=https://registry.npmjs.org`；
+- `vercel.json` 声明 `framework: nextjs`、`buildCommand: bun run build`、`installCommand: bun install`；
 - Node.js 版本 **26.x**（`package.json` 的 `engines` 已锁定，防止自动升到新 major）；
 - 环境变量在 Settings → Environment Variables 配置，Production / Preview / Development 都要覆盖；新增 `DCDN_ORIGIN_SECRET`（见下）；
 - Domains 里绑定 `www.zhang-wentao.tech` 与裸域，回调地址按 `SITE_URL` 拼接。
