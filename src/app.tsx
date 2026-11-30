@@ -4,7 +4,6 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { HashScrollFix } from "@/components/layout/HashScrollFix";
 import { AnchorBounce } from "@/components/layout/AnchorBounce";
-import { WeChatShare } from "@/components/layout/WeChatShare";
 import { Lightbox } from "@/components/ui/Lightbox";
 import { HomePage } from "@/pages/HomePage";
 import { TagsPage } from "@/pages/TagsPage";
@@ -25,7 +24,6 @@ export function App({ payload }: { payload: RoutePayload }) {
     <PathnameProvider pathname={payload.pathname}>
       <HashScrollFix />
       <AnchorBounce />
-      <WeChatShare />
       <Header />
       <main className="content" aria-label="正文">
         {renderPage(payload)}
