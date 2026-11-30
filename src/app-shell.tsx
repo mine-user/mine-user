@@ -14,7 +14,6 @@ type TagsPageComponent = ComponentType<{
   postsByTag: Record<string, PostSummary[]>;
 }>;
 type NotFoundPageComponent = ComponentType<{ posts: PostSummary[] }>;
-type SearchComponent = ComponentType;
 
 /**
  * 应用共享外壳。页面组件和搜索面板由入口注入：
@@ -25,19 +24,17 @@ export function AppShell({
   PostPageComponent,
   TagsPageComponent,
   NotFoundPageComponent,
-  SearchComponent,
 }: {
   payload: RoutePayload;
   PostPageComponent: PostPageComponent;
   TagsPageComponent: TagsPageComponent;
   NotFoundPageComponent: NotFoundPageComponent;
-  SearchComponent: SearchComponent;
 }) {
   return (
     <PathnameProvider pathname={payload.pathname}>
       <HashScrollFix />
       <AnchorBounce />
-      <Header SearchComponent={SearchComponent} />
+      <Header />
       <main className="content" aria-label="正文">
         {renderPage(payload, PostPageComponent, TagsPageComponent, NotFoundPageComponent)}
       </main>
