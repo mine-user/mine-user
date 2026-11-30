@@ -53,7 +53,7 @@ async function main() {
       } else {
         const blocks = await listDocumentBlocks(client, item.documentToken);
         content = documentBlocksToMarkdown(blocks);
-        for (const match of content.matchAll(/feishu-media:([^\\s)]+)/g)) mediaTokens.add(match[1]);
+        for (const match of content.matchAll(/feishu-media:([^\s)]+)/g)) mediaTokens.add(match[1]);
         fetchedDocuments += 1;
       }
 
