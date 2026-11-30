@@ -2,7 +2,6 @@ import type { RoutePayload } from "@/lib/types";
 import { PostPage } from "@/pages/PostPage";
 import { TagsPage } from "@/pages/TagsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
-import { Search } from "@/components/ui/Search";
 import { AppShell } from "./app-shell";
 
 /**
@@ -16,7 +15,6 @@ export function App({ payload }: { payload: RoutePayload }) {
       PostPageComponent={PostPage}
       TagsPageComponent={TagsPage}
       NotFoundPageComponent={NotFoundPage}
-      SearchComponent={Search}
     />
   );
 }
