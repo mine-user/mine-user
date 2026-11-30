@@ -18,9 +18,13 @@ export function Header() {
     setSearchOpen(true);
     if (SearchPanel) return;
 
-    void import("@/components/ui/Search").then((module) => {
-      setSearchPanel(() => module.SearchPanel);
-    });
+    void import("@/components/ui/Search")
+      .then((module) => {
+        setSearchPanel(() => module.SearchPanel);
+      })
+      .catch(() => {
+        setSearchOpen(false);
+      });
   }, [SearchPanel]);
 
   // 路由变化时收起移动端菜单（多页站点下仅首次挂载生效，保留以兼容后续可能的客户端跳转）
@@ -116,13 +120,13 @@ export function Header() {
               >
                 <SearchIcon aria-hidden="true" strokeWidth={1.75} />
               </button>
+              {searchOpen && SearchPanel ? (
+                <SearchPanel onClose={() => setSearchOpen(false)} />
+              ) : null}
             </div>
           </div>
         </div>
       </div>
-      {searchOpen && SearchPanel ? (
-        <SearchPanel onClose={() => setSearchOpen(false)} />
-      ) : null}
     </header>
   );
 }
