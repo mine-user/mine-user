@@ -11,6 +11,7 @@
 import { site } from "./site";
 import { SITE_PATH, type PageMeta } from "./seo";
 import { themeInitScript } from "./theme-script";
+import { FONT_URL } from "./font-assets";
 import type { RoutePayload } from "./types";
 
 export interface AssetRef {
@@ -55,6 +56,14 @@ export function renderDocument({ meta, payload, bodyHtml, assets }: DocumentOpti
 
   head.push(`<meta charset="utf-8">`);
   head.push(`<meta name="viewport" content="width=device-width, initial-scale=1">`);
+
+  // 字体预加载：字体是站点唯一的视觉依赖，这里提前开一条连接把它拉下来，
+  // 不必等 CSS 解析完才发现 @font-face。配合 font-display: swap，
+  // 文字立刻可见、字体到位后整体替换（crossorigin 必填：字体始终以 CORS 模式请求）。
+  head.push(
+    `<link rel="preload" href="${escapeAttr(FONT_URL)}" as="font" type="font/woff2" crossorigin>`
+  );
+
   head.push(`<title>${escapeAttr(meta.title)}</title>`);
   head.push(metaTag({ name: "description", content: meta.description }));
 

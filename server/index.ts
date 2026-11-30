@@ -50,7 +50,10 @@ const MIME: Record<string, string> = {
 
 /** 带内容哈希的资源可以长期缓存，HTML 与数据文件不缓存。 */
 function cacheControl(file: string): string {
-  if (/\/static\//.test(file)) return "public, max-age=31536000, immutable";
+  // /static/ 与 /fonts/ 的文件名都带内容哈希，内容一变文件名就变 → 可以长期缓存
+  if (/\/static\//.test(file) || /\/fonts\//.test(file)) {
+    return "public, max-age=31536000, immutable";
+  }
   if (file.endsWith(".html")) return "no-cache";
   return "public, max-age=3600";
 }
