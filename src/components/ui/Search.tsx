@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Search as SearchIcon, SearchX, X } from "lucide-react";
 import type { SearchHit } from "@/lib/types";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
-import { Link } from "./Link";
 import { SearchResultItem } from "./SearchResultItem";
 
 // 搜索索引在当前页面生命周期内只请求一次；失败时允许下次打开重试。
