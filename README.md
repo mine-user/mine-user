@@ -71,7 +71,8 @@
 ```
 bun run build
   ├─ prebuild → sync-fonts      同步 OG 字体到 assets/fonts/
-  ├─ sync:feishu               同步飞书内容、文档与素材（未配置时保留 Markdown/快照）\n  ├─ check:font                校验站点用字都在字体子集内（不通过直接失败）
+  ├─ sync:feishu               同步飞书内容、文档与素材（未配置时保留 Markdown/快照）
+  ├─ check:font                校验站点用字都在字体子集内（不通过直接失败）
   ├─ build:client → rsbuild     打包 JS/CSS + 复制 public/
   ├─ build:static → gen-static  search.json / feed.xml / robots / sitemap / manifest
   ├─ build:og → gen-og          /og/default.png + 每篇文章一张 PNG
