@@ -8,7 +8,7 @@
  */
 
 import { getAllPosts, toDetail, toSummary } from "../src/lib/content";
-import type { Post } from "../src/lib/types";
+import { groupPostsByTag } from "../src/lib/post-index";
 import {
   buildHomeMeta,
   buildNotFoundMeta,
@@ -16,7 +16,7 @@ import {
   buildTagsMeta,
   type PageMeta,
 } from "../src/lib/seo";
-import type { RoutePayload, TagInfo } from "../src/lib/types";
+import type { RoutePayload } from "../src/lib/types";
 
 export interface RouteDef {
   /** 站内路径（"/"、"/tags"、"/<slug>"） */
@@ -25,33 +25,6 @@ export interface RouteDef {
   payload: RoutePayload;
   /** 该页面的 SEO 元数据 */
   meta: PageMeta;
-}
-
-/** 为每篇文章的标签建立索引；整个构建过程只遍历文章与标签一次。 */
-function groupPostsByTag(posts: Post[]): {
-  tags: TagInfo[];
-  postsByTag: Record<string, ReturnType<typeof toSummary>[]>;
-} {
-  const grouped = new Map<string, Post[]>();
-
-  for (const post of posts) {
-    for (const tag of post.tags) {
-      const taggedPosts = grouped.get(tag);
-      if (taggedPosts) taggedPosts.push(post);
-      else grouped.set(tag, [post]);
-    }
-  }
-
-  const tags = [...grouped.entries()]
-    .map(([tag, taggedPosts]) => ({ tag, count: taggedPosts.length }))
-    .sort((a, b) => a.tag.localeCompare(b.tag, "zh-Hans-CN"));
-
-  const postsByTag: Record<string, ReturnType<typeof toSummary>[]> = {};
-  for (const [tag, taggedPosts] of grouped) {
-    postsByTag[tag] = taggedPosts.map(toSummary);
-  }
-
-  return { tags, postsByTag };
 }
 
 /** 生成全部路由（首页 / 标签页 / 每篇文章 / 404）。 */
