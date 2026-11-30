@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { FeishuClient } from "../server/integrations/feishu/client";
 import { listBitableRecords } from "../server/integrations/feishu/bitable";
+import { getDocumentInfo } from "../server/integrations/feishu/docx";
 import { clearTenantAccessTokenCache } from "../server/integrations/feishu/token";
 import type { FeishuConfig } from "../server/integrations/feishu/config";
 import { mapPublishedRecords } from "../server/integrations/feishu/content";
@@ -49,7 +50,7 @@ const client = new FeishuClient(config, fetcher);
 const records = await listBitableRecords(client, "app-token", "table-id");
 assert.deepEqual(records.map((record) => record.record_id), ["rec_1", "rec_2"]);
 assert.equal(tokenRequests, 1, "tenant token should be cached for subsequent API calls");
-assert.equal(recordRequests, 2, "Bitable pagination should follow the next page token");
+assert.equal(recordRequests, 2, "Bitable pagination should follow the next page token");\nconst documentInfo = await getDocumentInfo(client, "doc_test");\nassert.equal(documentInfo.revision_id, 7, "Docx revision metadata should be available for incremental sync");
 
 const mapped = mapPublishedRecords([{
   record_id: "rec_published",
