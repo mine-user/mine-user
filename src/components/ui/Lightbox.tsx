@@ -1,14 +1,8 @@
 import { useEffect } from "react";
-// @ts-expect-error lightense-images 未提供 TypeScript 类型声明
-import Lightense from "lightense-images";
 
 /**
- * 使用 Menca 原版 Lightense：图片平滑缩放、背景模糊、滚动/ESC 关闭。
- *
- * 修复记录：
- * 旧实现按路由变化重复调用 Lightense(...)。lightense 会给每个命中的图片绑定 click 监听，
- * 重复初始化会让同一张图被绑定多次（叠加监听、行为异常），且没有任何销毁接口。
- * 现在只初始化一次，并用 data-lightense 标记已处理过的图片，避免重复绑定。
+ * Lightense image zoom enhancement.
+ * The library is imported only when the current page contains eligible content images.
  */
 export function Lightbox() {
   useEffect(() => {
@@ -27,11 +21,27 @@ export function Lightbox() {
     ).filter((image) => !image.dataset.lightense);
 
     if (targets.length === 0) return;
-    targets.forEach((image) => {
-      image.dataset.lightense = "1";
-    });
 
-    Lightense(targets, { padding: 60, offset: 30 });
+    let cancelled = false;
+    const initialize = async () => {
+      try {
+        // @ts-expect-error lightense-images has no TypeScript declarations
+        const { default: Lightense } = await import("lightense-images");
+        if (cancelled) return;
+
+        targets.forEach((image) => {
+          image.dataset.lightense = "1";
+        });
+        Lightense(targets, { padding: 60, offset: 30 });
+      } catch {
+        // Keep native image links usable if the optional enhancement fails to load.
+      }
+    };
+
+    void initialize();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return null;

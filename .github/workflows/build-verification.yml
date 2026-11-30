@@ -1,0 +1,107 @@
+name: Build verification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - refactor/page-chunks
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify static Markdown highlighting
+        run: bun run test:markdown
+
+      - name: Run production build and checks
+        run: bun run build
+
+      - name: Setup Chrome
+        uses: browser-actions/setup-chrome@v1
+        id: setup-chrome
+
+      - name: Smoke-test static page hydration
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: |
+          bun run preview > /tmp/site-preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          server_ready=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/ >/dev/null; then
+              server_ready=true
+              break
+            fi
+            sleep 1
+          done
+          if [ "$server_ready" != true ]; then
+            cat /tmp/site-preview.log
+            exit 1
+          fi
+
+          for route in / /balcony-garden/ /tags/ /404.html; do
+            echo "Hydration smoke test: $route"
+            output_file=$(mktemp)
+            error_file=$(mktemp)
+            if ! "$CHROME_PATH" --headless --no-sandbox --disable-dev-shm-usage --disable-gpu \
+              --enable-logging=stderr --log-level=0 --virtual-time-budget=5000 --dump-dom \
+              "http://127.0.0.1:3000$route" > "$output_file" 2> "$error_file"; then
+              cat "$error_file"
+              cat /tmp/site-preview.log
+              exit 1
+            fi
+
+            if grep -Eiq 'Hydration failed|hydration mismatch|did not match|Uncaught Error|Failed to load resource' "$error_file"; then
+              cat "$error_file"
+              exit 1
+            fi
+
+            for expected in 'id="root"' '__ROUTE_PAYLOAD__'; do
+              if ! grep -q "$expected" "$output_file"; then
+                echo "Missing expected HTML marker: $expected"
+                cat "$output_file"
+                cat "$error_file"
+                exit 1
+              fi
+            done
+
+            case "$route" in
+              /) expected_text='老街的清晨' ;;
+              /balcony-garden/) expected_text='阳台种菜半年记' ;;
+              /tags/) expected_text='标签' ;;
+              /404.html) expected_text='404' ;;
+            esac
+            if ! grep -q "$expected_text" "$output_file"; then
+              echo "Expected page text not found: $expected_text"
+              cat "$output_file"
+              cat "$error_file"
+              exit 1
+            fi
+            rm -f "$output_file" "$error_file"
+          done
+
+      - name: Upload generated static site for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-site-build
+          path: dist/client
+          if-no-files-found: error
+          retention-days: 7

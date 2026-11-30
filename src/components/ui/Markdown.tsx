@@ -1,8 +1,8 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
-import rehypeHighlight from "rehype-highlight";
 import type { ComponentPropsWithoutRef } from "react";
+import { getMarkdownHighlightPlugin } from "@/lib/markdown/highlight-registry";
 import { MencaImage } from "./MencaImage";
 
 function normalizeImgSrc(src: unknown): string {
@@ -19,11 +19,14 @@ export function Markdown({
   children: string;
   className?: string;
 }) {
+  const highlightPlugin = getMarkdownHighlightPlugin();
+  const rehypePlugins = highlightPlugin ? [rehypeRaw, highlightPlugin] : [rehypeRaw];
+
   return (
     <div className={className}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw, rehypeHighlight]}
+        rehypePlugins={rehypePlugins}
         components={{
           img: ({ src, alt, ...props }: ComponentPropsWithoutRef<"img">) => (
             <MencaImage src={normalizeImgSrc(src)} alt={alt ?? ""} {...props} />

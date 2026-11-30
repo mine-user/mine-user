@@ -21,7 +21,8 @@
     "check:tokens": "bun scripts/check-tokens.ts",
     "check:font": "bun scripts/check-font-coverage.ts",
     "typecheck": "tsc --noEmit",
-    "analyze:build": "bun scripts/report-build-size.ts"
+    "analyze:build": "bun scripts/report-build-size.ts",
+    "test:markdown": "bun scripts/test-markdown-highlighting.tsx"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
@@ -34,7 +35,8 @@
     "rehype-highlight": "^7.0.2",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
-    "satori": "^0.63.2"
+    "satori": "^0.63.2",
+    "lowlight": "^3.3.0"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
