@@ -25,22 +25,11 @@ const UNSUPPORTED_HTML = `<!doctype html>
     <title>浏览器版本过低 · 张文涛</title>
     <style>
       @font-face {
-        font-family: 'Nunito Variable';
-        font-style: normal;
-        font-weight: 200 1000;
-        font-display: swap;
-        src: url('/fonts/nunito-latin-variable.woff2') format('woff2-variations');
-        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-          U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+FEFF, U+FFFD;
-      }
-      @font-face {
-        font-family: 'ZCOOL KuaiLe';
+        font-family: 'Douyin Sans';
         font-style: normal;
         font-weight: 400;
         font-display: swap;
-        src: url('/fonts/zcool-kuaile-sc.woff2') format('woff2');
-        unicode-range: U+2E80-2FFF, U+3000-303F, U+3040-30FF, U+3400-4DBF, U+4E00-9FFF,
-          U+F900-FAFF, U+FF00-FFEF;
+        src: url('/fonts/DouyinSansBold.woff2') format('woff2');
       }
 
       * {
@@ -56,8 +45,7 @@ const UNSUPPORTED_HTML = `<!doctype html>
         margin: 0;
         padding: 32px 18px;
         color: #f4f7fb;
-        font-family: 'Nunito Variable', 'ZCOOL KuaiLe', 'PingFang SC', 'Hiragino Sans GB',
-          'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+        font-family: 'Douyin Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
         background:
           radial-gradient(circle at 15% 18%, rgba(2, 149, 229, 0.2), transparent 34%),
           radial-gradient(circle at 86% 82%, rgba(111, 66, 222, 0.18), transparent 32%),
