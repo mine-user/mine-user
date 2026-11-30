@@ -56,7 +56,7 @@ function main(): void {
 
   console.log(`构建产物体积（${assets.length} 个 JS/CSS 文件）`);
   console.log(`总计：${format(totals.bytes)} / gzip ${format(totals.gzipBytes)}`);
-  console.log("\\n按原始体积排序：");
+  console.log("\n按原始体积排序：");
   for (const asset of assets.slice(0, 20)) {
     console.log(
       `  ${format(asset.bytes).padStart(10)}  gzip ${format(asset.gzipBytes).padStart(10)}  ${asset.file}`
