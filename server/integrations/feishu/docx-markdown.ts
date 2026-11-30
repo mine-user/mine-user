@@ -1,5 +1,15 @@
 import type { FeishuDocumentBlock } from "./docx";
 type Obj = Record<string, unknown>;
+const BLOCK_TYPES: Record<number, string> = {
+  1: "page", 2: "text", 3: "heading1", 4: "heading2", 5: "heading3",
+  6: "heading4", 7: "heading5", 8: "heading6", 9: "bullet", 10: "ordered",
+  11: "code", 12: "quote", 13: "todo", 15: "callout", 18: "divider",
+  19: "file", 23: "image", 27: "table", 28: "table_cell",
+};
+const blockType = (b: FeishuDocumentBlock): string => {
+  const raw = b.block_type ?? b.type ?? "";
+  return typeof raw === "number" ? (BLOCK_TYPES[raw] ?? String(raw)) : String(raw);
+};
 const obj = (v: unknown): Obj => v && typeof v === "object" ? v as Obj : {};
 function richText(v: unknown): string {
   if (!Array.isArray(v)) return "";
@@ -12,11 +22,11 @@ function richText(v: unknown): string {
 }
 const childIds = (b: FeishuDocumentBlock): string[] => Array.isArray(b.children) ? b.children : [];
 function body(b: FeishuDocumentBlock): Obj {
-  const type = String(b.block_type ?? b.type ?? "");
+  const type = blockType(b);
   return obj(b[type] ?? b[type.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase())]);
 }
 function render(b: FeishuDocumentBlock, byId: Map<string,FeishuDocumentBlock>, depth=0): string {
-  const type = String(b.block_type ?? b.type ?? ""); const data = body(b);
+  const type = blockType(b); const data = body(b);
   const nested = childIds(b).map(id => { const child=byId.get(id); return child ? render(child,byId,depth+1) : ""; }).filter(Boolean).join("\n");
   const value = richText(data.elements ?? data.runs); const content = value || nested;
   switch(type) {
@@ -32,6 +42,7 @@ function render(b: FeishuDocumentBlock, byId: Map<string,FeishuDocumentBlock>, d
     case "file": { const t=String(data.token ?? data.file_token ?? ""); return t ? `[${String(data.name ?? "附件")}](feishu-media:${t})` : String(data.name ?? ""); }
     case "callout": return `> **提示**：${content}`;
     case "table": case "table_row": case "table_cell": return nested || content;
+    case "text": return content;
     default: return content;
   }
 }
