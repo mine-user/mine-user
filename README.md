@@ -193,7 +193,7 @@ fonts/DouyinSansBold.otf                       源文件（CFF 轮廓，单字�
 
 ### 当前接入阶段
 
-服务端 OpenAPI 基础层已提供租户 Token 缓存、统一请求客户端、多维表格记录分页、云文档 Block 分页和云盘素材下载接口。运行 `bun run test:feishu` 可在不配置真实凭证的情况下验证分页与 Token 缓存逻辑。
+服务端 OpenAPI 基础层已提供租户 Token 缓存、统一请求客户端、多维表格记录分页、云文档 Block 分页和云盘素材下载接口。运行 `bun run test:feishu` 可在不配置真实凭证的情况下验证分页与 Token 缓存逻辑。\n\n配置凭证后，`bun run sync:feishu` 会读取多维表格、过滤已发布记录、读取云文档 Block、将常见内容块转换为 Markdown，并把引用的图片/附件下载到 `public/feishu-media/`。同步结果写入 `.cache/feishu/content.json` 快照；构建时优先使用快照，若同步失败则保留上次成功快照，没有快照时回退到 `content/*.md`。`.cache/` 与下载素材目录不提交到 Git。\n\n字段名可通过 `FEISHU_STATUS_FIELD`、`FEISHU_FIELD_TITLE`、`FEISHU_FIELD_SLUG`、`FEISHU_FIELD_DATE`、`FEISHU_FIELD_DESCRIPTION`、`FEISHU_FIELD_CATEGORY`、`FEISHU_FIELD_TAGS`、`FEISHU_FIELD_COVER`、`FEISHU_FIELD_VIDEO` 覆盖。默认字段名是常见中文列名，最终应以 `bun run feishu:inspect` 输出的真实字段结构为准。可设置 `FEISHU_SYNC_REQUIRED=true` 让同步失败中断构建；默认策略是保留快照或使用 Markdown 回退。
 
 内容源切换、字段映射、Block → Markdown 转换、素材缓存和正式发布同步将在拿到真实表格字段结构与权限后逐步接入。现阶段原有 Markdown 内容仍是构建回退源，尚未切换为飞书唯一数据源。
 
