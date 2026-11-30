@@ -21,7 +21,8 @@
     "check:tokens": "bun scripts/check-tokens.ts",
     "check:font": "bun scripts/check-font-coverage.ts",
     "typecheck": "tsc --noEmit",
-    "analyze:build": "bun scripts/report-build-size.ts"
+    "analyze:build": "bun scripts/report-build-size.ts",
+    "test:markdown": "bun scripts/test-markdown-highlighting.tsx"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
