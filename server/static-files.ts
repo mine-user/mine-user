@@ -1,12 +1,13 @@
 /**
  * 静态文件服务。
  *
- * 只负责 URL 路径到构建产物的安全映射、MIME 与缓存头、文件响应；
- * API 路由和 HTTP 服务生命周期由 server/index.ts 负责。
+ * 负责 URL 安全映射、MIME / 缓存头、条件请求与流式响应。
+ * 大文件通过 createReadStream 传输，避免 readFileSync 将整个文件复制进内存。
  */
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { pipeline } from "node:stream";
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -33,7 +34,7 @@ const MIME: Record<string, string> = {
 };
 
 function cacheControl(file: string): string {
-  if (/[/\\]static[/\\]/.test(file) || /[/\\]fonts[/\\]/.test(file)) {
+  if (/[\\/]static[\\/]/.test(file) || /[\\/]fonts[\\/]/.test(file)) {
     return "public, max-age=31536000, immutable";
   }
   if (file.endsWith(".html")) return "no-cache";
@@ -48,14 +49,18 @@ function safeDecode(pathname: string): string | null {
   }
 }
 
+function etag(stat: fs.Stats): string {
+  return `W/"${stat.size.toString(16)}-${Math.trunc(stat.mtimeMs).toString(16)}"`;
+}
+
 export function createStaticFileService(distDir: string) {
   const root = path.resolve(distDir);
 
   function resolveFile(pathname: string): string | null {
     const decoded = safeDecode(pathname);
-    if (decoded === null || decoded.includes("\0")) return null;
+    if (decoded === null || decoded.includes("\\0") || decoded.includes("\\\\")) return null;
 
-    const relative = decoded.replace(/^\/+/, "");
+    const relative = decoded.replace(/^\\/+/, "");
     const candidate = path.resolve(root, relative);
     if (candidate !== root && !candidate.startsWith(root + path.sep)) return null;
 
@@ -64,7 +69,7 @@ export function createStaticFileService(distDir: string) {
       if (stat.isFile()) return candidate;
       if (stat.isDirectory()) {
         const index = path.join(candidate, "index.html");
-        if (fs.existsSync(index)) return index;
+        if (fs.existsSync(index) && fs.statSync(index).isFile()) return index;
       }
     } catch {
       // 未命中静态文件，交给 404 响应
@@ -72,26 +77,58 @@ export function createStaticFileService(distDir: string) {
     return null;
   }
 
-  function sendFile(res: http.ServerResponse, file: string, status = 200): void {
-    const ext = path.extname(file).toLowerCase();
-    const body = fs.readFileSync(file);
-    res.writeHead(status, {
-      "content-type": MIME[ext] ?? "application/octet-stream",
+  function sendFile(
+    res: http.ServerResponse,
+    file: string,
+    status = 200,
+    headOnly = false
+  ): void {
+    let stat: fs.Stats;
+    try {
+      stat = fs.statSync(file);
+      if (!stat.isFile()) throw new Error("Not a regular file");
+    } catch {
+      sendNotFound(res);
+      return;
+    }
+
+    const tag = etag(stat);
+    const headers: http.OutgoingHttpHeaders = {
+      "content-type": MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream",
       "cache-control": cacheControl(file),
       "x-content-type-options": "nosniff",
-      "content-length": String(body.byteLength),
+      "content-length": stat.size,
+      etag: tag,
+      "last-modified": stat.mtime.toUTCString(),
+      "accept-ranges": "bytes",
+    };
+
+    if (res.req.headers["if-none-match"] === tag) {
+      res.writeHead(304, headers);
+      res.end();
+      return;
+    }
+
+    res.writeHead(status, headers);
+    if (headOnly) {
+      res.end();
+      return;
+    }
+
+    const stream = fs.createReadStream(file);
+    pipeline(stream, res, (error) => {
+      if (error && !res.destroyed) res.destroy(error);
     });
-    res.end(body);
   }
 
   function sendNotFound(res: http.ServerResponse): void {
     const page = path.join(root, "404.html");
     if (fs.existsSync(page)) {
-      sendFile(res, page, 404);
+      sendFile(res, page, 404, res.req.method === "HEAD");
       return;
     }
-    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-    res.end("404 Not Found");
+    res.writeHead(404, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+    res.end(res.req.method === "HEAD" ? undefined : "404 Not Found");
   }
 
   return { resolveFile, sendFile, sendNotFound };
