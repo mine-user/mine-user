@@ -52,7 +52,7 @@ function slugify(value: string): string {
 function tags(value: unknown): string[] {
   return (Array.isArray(value) ? value.map(text).join(",") : text(value)).split(/[,，;；]/).map(x => x.trim()).filter(Boolean);
 }
-export interface MappedFeishuPost extends Post { sourceRecordId: string; documentToken: string; coverToken?: string; }
+export interface MappedFeishuPost extends Post { sourceRecordId: string; documentToken: string; sourceModifiedTime?: number; coverToken?: string; }
 export function mapPublishedRecords(records: BitableRecord[], config: FeishuConfig, map = getFeishuFieldMap(config)): MappedFeishuPost[] {
   const posts: MappedFeishuPost[] = [];
   for (const record of records) {
@@ -70,7 +70,7 @@ export function mapPublishedRecords(records: BitableRecord[], config: FeishuConf
       image: coverToken ? `feishu-media:${coverToken}` : undefined,
       tags: tags(values[map.tags] ?? category), category,
       videoEmbed: text(values[map.videoEmbed]) || undefined, content: "",
-      sourceRecordId: record.record_id, documentToken, coverToken,
+      sourceRecordId: record.record_id, documentToken, sourceModifiedTime: record.last_modified_time, coverToken,
     });
   }
   const seen = new Set<string>();
