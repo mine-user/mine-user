@@ -37,3 +37,21 @@ export async function listDocumentBlocks(
 
   return blocks;
 }
+
+
+export interface FeishuDocumentInfo {
+  document_id: string;
+  revision_id: number;
+  title?: string;
+}
+
+/** Read the current document revision so unchanged documents can skip block downloads. */
+export async function getDocumentInfo(client: FeishuClient, documentId: string): Promise<FeishuDocumentInfo> {
+  const response = await client.request<{ document?: FeishuDocumentInfo }>(
+    `/docx/v1/documents/${encodeURIComponent(documentId)}`
+  );
+  if (!response.document || typeof response.document.revision_id !== "number") {
+    throw new Error("Feishu Docx metadata response did not contain document.revision_id.");
+  }
+  return response.document;
+}
