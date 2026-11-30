@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseMarkdownDocument } from "./markdown";
 import type { Post } from "../types";
+import { readContentSnapshot } from "../../../server/integrations/feishu/snapshot";
 
 export const POSTS_DIR = path.join(process.cwd(), "content");
 
@@ -66,6 +67,10 @@ function readOne(file: string): Post {
 
 /** 文件系统边界：查找 Markdown 文件并读取已缓存的文章实体。 */
 export function readAllPosts(): Post[] {
+  if (process.env.FEISHU_CONTENT_SOURCE !== "markdown") {
+    const snapshot = readContentSnapshot();
+    if (snapshot?.length) return snapshot.sort((a, b) => b.date.getTime() - a.date.getTime());
+  }
   if (!fs.existsSync(POSTS_DIR)) return [];
   return fs.readdirSync(POSTS_DIR)
     .filter((file) => file.endsWith(".md"))
