@@ -4,7 +4,7 @@ import { MencaImage } from "@/components/ui/MencaImage";
 
 export function ArticleCard({ post }: { post: PostSummary }) {
   return (
-    <article className="article col col-4 col-d-6 col-t-6 col-m-12">
+    <article className="article col col-4 col-d-6 col-t-6 col-m-6">
       <div className="article__inner">
         <div className="article__head">
           <time className="article__date" dateTime={post.date}>

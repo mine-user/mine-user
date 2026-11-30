@@ -3036,6 +3036,41 @@ table td {
   transform: scale(1.04);
 }
 
+/* 移动端文章列表：单列 → 双列
+   栅格上卡片占位由 col-m-12 改成 col-m-6（每行两张），卡片宽度减半，
+   所以下面把内边距、字号、间距一起收紧，避免标题挤成一行、摘要变成竖条。 */
+@media only screen and (max-width: 576px) {
+  .article {
+    padding-left: 10px;
+    padding-right: 10px;
+    margin-bottom: 20px;
+  }
+  .article__image {
+    margin-bottom: 12px;
+    border-radius: 6px;
+  }
+  .article__date {
+    top: 8px;
+    left: 8px;
+    padding: 4px 6px;
+    font-size: 10px;
+    border-radius: 4px;
+  }
+  .article__title {
+    margin-bottom: 6px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .article__excerpt {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .video-icon .circle {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 /* >>>>>>>>>>>>>> :: 3.9-Sections <<<<<<<<<<<<<<< */
 /* Sections（404 页最新文章等区块共用） */
 .section__head {

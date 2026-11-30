@@ -112,7 +112,7 @@ export function Search() {
               </div>
             ) : null}
             {hits.map((hit) => (
-              <article className="article col col-4 col-d-6 col-t-6 col-m-12" key={hit.url}>
+              <article className="article col col-4 col-d-6 col-t-6 col-m-6" key={hit.url}>
                 <div className="article__inner">
                   <div className="article__head">
                     <time className="article__date" dateTime={hit.date}>
