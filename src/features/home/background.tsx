@@ -1,25 +1,103 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-
 import type { BasicsProps } from '@/components/ui/types';
+import backgroundLeftImage from '@/assets/background-left.webp';
+import backgroundRightImage from '@/assets/background-right.webp';
 
 type IDetroitBackgroundProps = BasicsProps;
 
 type Particle = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  phase: number;
-  alpha: number;
+  x: number; y: number; vx: number; vy: number;
+  radius: number; phase: number; alpha: number;
 };
 
 export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
   const node = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const leftCanvas = useRef<HTMLCanvasElement>(null);
+  const rightCanvas = useRef<HTMLCanvasElement>(null);
+  const particlesCanvas = useRef<HTMLCanvasElement>(null);
 
+  // Keep the original two artwork files, but rasterize them into Canvas layers.
+  // Their positions, scale and blur match the previous Next/Image composition.
+  useEffect(() => {
+    const leftElement = leftCanvas.current;
+    const rightElement = rightCanvas.current;
+    const leftContext = leftElement?.getContext('2d');
+    const rightContext = rightElement?.getContext('2d');
+    if (!leftElement || !rightElement || !leftContext || !rightContext) return;
+
+    const leftImage = new window.Image();
+    const rightImage = new window.Image();
+    leftImage.src = backgroundLeftImage.src;
+    rightImage.src = backgroundRightImage.src;
+
+    const render = () => {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      for (const canvas of [leftElement, rightElement]) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+      }
+
+      leftContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+      rightContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+      leftContext.clearRect(0, 0, width, height);
+      rightContext.clearRect(0, 0, width, height);
+
+      const mobile = window.matchMedia('(max-width: 640px)').matches;
+      const leftX = mobile ? -40 : -80;
+      const leftY = -32;
+      const leftW = width * 0.35;
+      const leftH = height + 64;
+      const rightX = width * (mobile ? 0.2 : 0.26);
+      const rightY = -32;
+      const rightW = width * 0.8;
+      const rightH = height + 80;
+
+      if (leftImage.complete && leftImage.naturalWidth > 0) {
+        leftContext.save();
+        leftContext.filter = 'blur(8px)';
+        const tint = leftContext.createLinearGradient(0, 0, 0, height);
+        tint.addColorStop(0, 'rgba(249,250,251,0.20)');
+        tint.addColorStop(1, 'rgba(229,231,235,0.20)');
+        leftContext.fillStyle = tint;
+        leftContext.fillRect(leftX, leftY, leftW, leftH);
+        leftContext.drawImage(leftImage, leftX, leftY, leftW, leftH);
+        leftContext.restore();
+      }
+
+      if (rightImage.complete && rightImage.naturalWidth > 0) {
+        rightContext.save();
+        rightContext.filter = 'blur(8px)';
+        const tint = rightContext.createLinearGradient(0, 0, 0, height);
+        tint.addColorStop(0, 'rgba(249,250,251,0.20)');
+        tint.addColorStop(1, 'rgba(229,231,235,0.20)');
+        rightContext.fillStyle = tint;
+        rightContext.fillRect(rightX, rightY, rightW, rightH);
+        rightContext.drawImage(rightImage, rightX, rightY, rightW, rightH);
+        rightContext.restore();
+      }
+    };
+
+    leftImage.onload = render;
+    rightImage.onload = render;
+    const observer = new ResizeObserver(render);
+    observer.observe(document.documentElement);
+    render();
+
+    return () => {
+      observer.disconnect();
+      leftImage.onload = null;
+      rightImage.onload = null;
+    };
+  }, []);
+
+  // Retain the same layered mouse parallax interaction as the original page.
   useEffect(() => {
     let cancelled = false;
     let parallax: { destroy: () => void } | undefined;
@@ -35,8 +113,9 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
     };
   }, []);
 
+  // Fine particles and connecting lines remain an additional, subtle Canvas layer.
   useEffect(() => {
-    const element = canvas.current;
+    const element = particlesCanvas.current;
     const context = element?.getContext('2d', { alpha: true });
     if (!element || !context) return;
 
@@ -55,9 +134,9 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * 0.12,
         vy: (Math.random() - 0.5) * 0.12,
-        radius: Math.random() * 1.25 + 0.35,
+        radius: Math.random() * 1.1 + 0.3,
         phase: Math.random() * Math.PI * 2,
-        alpha: Math.random() * 0.32 + 0.12,
+        alpha: Math.random() * 0.18 + 0.06,
       }));
     };
 
@@ -75,51 +154,21 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
 
     const draw = (time: number) => {
       context.clearRect(0, 0, width, height);
-
-      const drift = time * 0.00012;
-      const pointerStrength = pointer.down ? 1 : 0.45;
-
-      // 细而克制的流光弧线，为深色背景增加空间层次。
-      for (let index = 0; index < 3; index += 1) {
-        const y = height * (0.28 + index * 0.23);
-        const offset = Math.sin(drift + index * 1.8) * height * 0.055;
-        const gradient = context.createLinearGradient(0, y - 100, width, y + 100);
-        gradient.addColorStop(0, 'rgba(190, 210, 224, 0)');
-        gradient.addColorStop(0.48, 'rgba(190, 210, 224, 0.13)');
-        gradient.addColorStop(1, 'rgba(160, 174, 196, 0)');
-        context.beginPath();
-        context.moveTo(-40, y + offset);
-        context.bezierCurveTo(
-          width * 0.28,
-          y - height * 0.16 + offset,
-          width * 0.64,
-          y + height * 0.16 - offset,
-          width + 40,
-          y - offset,
-        );
-        context.strokeStyle = gradient;
-        context.lineWidth = index === 1 ? 1.15 : 0.7;
-        context.stroke();
-      }
-
       for (let i = 0; i < particles.length; i += 1) {
         const particle = particles[i];
         const dx = particle.x - pointer.x;
         const dy = particle.y - pointer.y;
         const distance = Math.hypot(dx, dy);
-
         if (distance < 190) {
-          const force = ((190 - distance) / 190) * 0.018 * pointerStrength;
+          const force = ((190 - distance) / 190) * 0.012 * (pointer.down ? 1 : 0.4);
           particle.x += (dx / (distance || 1)) * force * 18;
           particle.y += (dy / (distance || 1)) * force * 18;
         }
-
         if (!reducedMotion.matches) {
           particle.x += particle.vx;
           particle.y += particle.vy;
           particle.phase += 0.008;
         }
-
         if (particle.x < -12) particle.x = width + 12;
         if (particle.x > width + 12) particle.x = -12;
         if (particle.y < -12) particle.y = height + 12;
@@ -128,19 +177,18 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
         const pulse = 0.78 + Math.sin(particle.phase) * 0.22;
         context.beginPath();
         context.arc(particle.x, particle.y, particle.radius * pulse, 0, Math.PI * 2);
-        context.fillStyle = `rgba(205, 220, 234, ${particle.alpha * pulse})`;
+        context.fillStyle = `rgba(210, 222, 235, ${particle.alpha * pulse})`;
         context.fill();
 
         for (let j = i + 1; j < particles.length; j += 1) {
           const other = particles[j];
           const lineDistance = Math.hypot(particle.x - other.x, particle.y - other.y);
           if (lineDistance > 118) continue;
-          const opacity = (1 - lineDistance / 118) * 0.105;
           context.beginPath();
           context.moveTo(particle.x, particle.y);
           context.lineTo(other.x, other.y);
-          context.strokeStyle = `rgba(185, 205, 224, ${opacity * 1.35})`;
-          context.lineWidth = 0.65;
+          context.strokeStyle = `rgba(195, 211, 228, ${(1 - lineDistance / 118) * 0.045})`;
+          context.lineWidth = 0.6;
           context.stroke();
         }
       }
@@ -151,11 +199,8 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
         draw(time);
         lastTime = time;
       }
-      if (!reducedMotion.matches && !document.hidden) {
-        frame = window.requestAnimationFrame(animate);
-      }
+      if (!reducedMotion.matches && !document.hidden) frame = window.requestAnimationFrame(animate);
     };
-
     const onPointerMove = (event: PointerEvent) => {
       const rect = element.getBoundingClientRect();
       pointer.x = event.clientX - rect.left;
@@ -165,35 +210,25 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
     const onPointerUp = () => { pointer.down = false; };
     const onVisibilityChange = () => {
       window.cancelAnimationFrame(frame);
-      if (document.hidden) return;
-      if (reducedMotion.matches) draw(0);
-      else frame = window.requestAnimationFrame(animate);
-    };
-    const onMotionChange = () => {
-      window.cancelAnimationFrame(frame);
-      if (reducedMotion.matches) draw(0);
-      else frame = window.requestAnimationFrame(animate);
+      if (!document.hidden && !reducedMotion.matches) frame = window.requestAnimationFrame(animate);
     };
 
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(element);
+    const observer = new ResizeObserver(resize);
+    observer.observe(element);
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
     document.addEventListener('visibilitychange', onVisibilityChange);
-    reducedMotion.addEventListener('change', onMotionChange);
-
     resize();
     if (!reducedMotion.matches) frame = window.requestAnimationFrame(animate);
 
     return () => {
       window.cancelAnimationFrame(frame);
-      resizeObserver.disconnect();
+      observer.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      reducedMotion.removeEventListener('change', onMotionChange);
     };
   }, []);
 
@@ -203,64 +238,21 @@ export const DetroitBackground: React.FC<IDetroitBackgroundProps> = () => {
       aria-hidden="true"
       className="ambient-background fixed top-[calc(-1*var(--safe-top))] right-0 bottom-[calc(-1*var(--safe-bottom))] left-0 z-[-1] overflow-hidden"
     >
-      <style>{`
-        html {
-          background-color: #1d1e20 !important;
-          background-image:
-            radial-gradient(23rem 23rem at 70% 30%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0)),
-            linear-gradient(180deg, #30343b 0%, #22252b 20rem, #1b1d22 42rem, #15161a 62rem) !important;
-          background-blend-mode: overlay, normal;
-          background-repeat: no-repeat;
-          background-attachment: fixed;
-        }
-        .ambient-background {
-          background: #1d1e20;
-          background-image:
-            radial-gradient(ellipse 34rem 29rem at 70% 27%, rgba(255, 255, 255, 0.19), transparent 78%),
-            radial-gradient(ellipse 42rem 38rem at 12% 42%, rgba(190, 205, 220, 0.11), transparent 76%),
-            radial-gradient(ellipse 48rem 38rem at 92% 72%, rgba(125, 145, 172, 0.12), transparent 78%),
-            linear-gradient(180deg, #30343b 0%, #22252b 20rem, #1b1d22 42rem, #15161a 62rem);
-        }
-        .ambient-background-base {
-          background:
-            radial-gradient(ellipse 44% 46% at 20% 36%, rgba(220, 230, 240, 0.14), transparent 74%),
-            radial-gradient(ellipse 48% 54% at 78% 34%, rgba(255, 255, 255, 0.13), transparent 76%),
-            radial-gradient(ellipse 38% 40% at 56% 84%, rgba(105, 126, 153, 0.12), transparent 76%),
-            linear-gradient(150deg, #30343b 0%, #22252b 48%, #17191e 100%);
-        }
-        .ambient-background-glow-cyan {
-          background:
-            radial-gradient(ellipse 42% 38% at 24% 34%, rgba(190, 218, 229, 0.13), transparent 76%),
-            radial-gradient(ellipse 34% 42% at 72% 22%, rgba(175, 198, 218, 0.11), transparent 78%);
-          filter: blur(46px);
-        }
-        .ambient-background-glow-violet {
-          background:
-            radial-gradient(ellipse 40% 46% at 78% 72%, rgba(148, 158, 184, 0.13), transparent 78%),
-            radial-gradient(ellipse 28% 34% at 42% 86%, rgba(118, 147, 169, 0.1), transparent 78%);
-          filter: blur(54px);
-        }
-        .ambient-background-grid {
-          opacity: 0.12;
-          background-image:
-            linear-gradient(rgba(220, 230, 240, 0.045) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(220, 230, 240, 0.045) 1px, transparent 1px);
-          mask-image: radial-gradient(ellipse at 50% 48%, #000 8%, transparent 76%);
-        }
-        .ambient-background-canvas {
-          opacity: 0.92;
-          mask-image: radial-gradient(ellipse at 50% 50%, #000 18%, rgba(0, 0, 0, 0.82) 68%, transparent 100%);
-        }
-        @media (width < 40rem) {
-          .ambient-background-grid { opacity: 0.08; }
-          .ambient-background-canvas { opacity: 0.72; }
-        }
-      `}</style>
-      <div className="ambient-background-base absolute inset-[-5%]" data-depth="0.08" />
-      <div className="ambient-background-glow ambient-background-glow-cyan absolute inset-[-8%]" data-depth="0.18" />
-      <div className="ambient-background-glow ambient-background-glow-violet absolute inset-[-8%]" data-depth="0.28" />
-      <div className="ambient-background-grid absolute inset-[-4%]" data-depth="0.12" />
-      <canvas ref={canvas} className="ambient-background-canvas absolute inset-0 h-full w-full" data-depth="0.2" />
+      <canvas
+        ref={leftCanvas}
+        data-depth="0.2"
+        className="absolute inset-0 h-full w-full blur-[8px]"
+      />
+      <canvas
+        ref={rightCanvas}
+        data-depth="0.3"
+        className="absolute inset-0 h-full w-full blur-[8px]"
+      />
+      <canvas
+        ref={particlesCanvas}
+        data-depth="0.22"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+      />
     </div>
   );
 };
