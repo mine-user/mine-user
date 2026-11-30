@@ -1,13 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense, type ComponentType } from "react";
 import { Menu, X } from "lucide-react";
 import { site } from "@/lib/site";
 import { usePathname } from "@/lib/router";
 import { lockScroll, unlockScroll } from "@/lib/scroll-lock";
 import { Link } from "@/components/ui/Link";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { Search } from "@/components/ui/Search";
 
-export function Header() {
+export function Header({ SearchComponent }: { SearchComponent: ComponentType }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
@@ -83,7 +82,9 @@ export function Header() {
               >
                 <Menu aria-hidden="true" strokeWidth={1.75} />
               </button>
-              <Search />
+              <Suspense fallback={null}>
+                <SearchComponent />
+              </Suspense>
             </div>
           </div>
         </div>
