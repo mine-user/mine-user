@@ -61,7 +61,7 @@ export function renderDocument({ meta, payload, bodyHtml, assets }: DocumentOpti
   // 不必等 CSS 解析完才发现 @font-face。配合 font-display: swap，
   // 文字立刻可见、字体到位后整体替换（crossorigin 必填：字体始终以 CORS 模式请求）。
   head.push(
-    `<link rel="preload" href="${escapeAttr(FONT_URL)}" as="font" type="font/woff2" crossorigin>`
+    `<link rel="preload" href="${escapeAttr(FONT_URL)}" as="font" type="font/otf" crossorigin>`
   );
 
   head.push(`<title>${escapeAttr(meta.title)}</title>`);

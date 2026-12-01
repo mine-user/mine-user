@@ -26,15 +26,18 @@ const MIME: Record<string, string> = {
   ".ico": "image/x-icon",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
+  ".otf": "font/otf",
   ".ttf": "font/ttf",
   ".mp4": "video/mp4",
   ".webm": "video/webm",
 };
 
 function cacheControl(file: string): string {
-  if (/(^|[\\/])static[\\/]/.test(file) || /(^|[\\/])fonts[\\/]/.test(file)) {
+  if (/(^|[\\/])static[\\/]/.test(file)) {
     return "public, max-age=31536000, immutable";
   }
+  // 字体文件名不带内容哈希，用较短缓存，替换字体后能及时生效。
+  if (/(^|[\\/])fonts[\\/]/.test(file)) return "public, max-age=604800";
   if (file.endsWith(".html")) return "no-cache";
   return "public, max-age=3600";
 }

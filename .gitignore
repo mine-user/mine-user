@@ -1,6 +1,5 @@
 node_modules/
 dist/
-assets/fonts/
 *.log
 *.tsbuildinfo
 .DS_Store

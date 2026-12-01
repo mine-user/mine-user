@@ -23,11 +23,11 @@ import { formatDate } from "../src/lib/format";
 import { readingMinutes } from "../src/lib/format";
 
 const ROOT = process.cwd();
-const FONT_DIR = path.join(ROOT, "assets", "fonts");
+const FONT_DIR = path.join(ROOT, "public", "fonts");
 const OUT_DIR = path.join(ROOT, "dist", "client", "og");
 
 /**
- * 与 scripts/sync-fonts.ts 保持一致。
+ * 全站只有一个字体文件 public/fonts/DouyinSansBold.otf，网页与 OG 共用。
  * 抖音美好体只有一个字重（Bold），这里把同一份字体注册到 400/700/900，
  * 让 satori 的每一次 fontWeight 请求都能精确命中，避免回退到默认字体。
  */
@@ -45,7 +45,7 @@ async function loadFonts() {
     const full = path.join(FONT_DIR, file);
     if (!fs.existsSync(full)) {
       throw new Error(
-        `缺少 OG 字体 ${file}，请先执行「bun run sync:fonts」（该脚本会在 build 前自动运行）。`
+        `缺少 OG 字体 ${file}，请确认 public/fonts/ 下的字体文件完整。`
       );
     }
     let data = fontCache.get(file);

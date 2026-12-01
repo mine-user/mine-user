@@ -36,16 +36,10 @@
 │   ├── build-ssg.ts          # 按路由预渲染 HTML
 │   ├── gen-static.ts         # 生成 search.json / feed.xml / robots / sitemap / manifest
 │   ├── gen-og.tsx            # 生成 OG 分享卡 PNG
-│   ├── sync-fonts.ts         # 同步 OG 所需字体（fonts/ → assets/fonts/）
-│   ├── check-tokens.ts       # 校验 UnoCSS 令牌与 site 配置一致
-│   ├── check-font-coverage.ts# 校验站点用字都在字体子集内（构建前必跑）
-│   ├── build-fonts.py        # 【作者工具】把 OTF 裁成单文件 webfont 并生成 fonts.css
-│   ├── font-sources.json     # 站点用字扫描范围（裁子集与校验共用）
-│   └── font-charset.json     # 已发布字体子集的覆盖码位（由 build-fonts.py 生成）
-├── fonts/                    # 字体源文件（DouyinSansBold.otf：裁子集与 OG 渲染的源头）
+│   └── check-tokens.ts       # 校验 UnoCSS 令牌与 site 配置一致
 ├── server/
-│   ├── index.ts              # 本地预览服务器（node:http，bun/node 均可运行）
-│ ├── public/                   # 静态资源：配图、字体（单文件 webfont）、favicon、icon
+│   └── index.ts              # 本地预览服务器（node:http，bun/node 均可运行）
+├── public/                   # 静态资源：配图、字体（单个 DouyinSansBold.otf）、favicon、icon
 ├── uno.config.ts             # UnoCSS 主题与预设
 ├── rsbuild.config.ts         # Rsbuild 构建配置
 └── vercel.json               # Vercel 部署配置（outputDirectory: dist/client）
@@ -62,7 +56,6 @@
 | `bun run start` / `preview` | 启动预览服务器（默认 3000 端口） |
 | `bun run typecheck` | TypeScript 全量类型检查 |
 | `bun run check:tokens` | 校验设计令牌与配置一致性 |
-| `bun run check:font` | 校验站点用字都在字体子集内（`bun run build` 会自动先跑） |
 
 构建产物全部落在 `dist/client/`，是纯静态文件，可直接部署到任意静态托管。
 
@@ -70,8 +63,7 @@
 
 ```
 bun run build
-  ├─ prebuild → sync-fonts      同步 OG 字体到 assets/fonts/
-  ├─ check:font                校验站点用字都在字体子集内（不通过直接失败）
+  ├─ typecheck                  TypeScript 全量检查
   ├─ build:client → rsbuild     打包 JS/CSS + 复制 public/
   ├─ build:static → gen-static  search.json / feed.xml / robots / sitemap / manifest
   ├─ build:og → gen-og          /og/default.png + 每篇文章一张 PNG
@@ -95,38 +87,27 @@ bun run build
 全站（正文、标题、导航、代码块以外的所有文本、OG 分享卡）统一使用 **抖音美好体 Bold（Douyin Sans Bold）**，
 字体文件随仓库入库，**零外部字体请求**。
 
+全站只有一个字体文件：`public/fonts/DouyinSansBold.otf`（CFF 轮廓，单字重 700）。
+网页 `@font-face` 与构建期 OG 分享卡都直接读这一份，不再维护 woff2 子集、哈希副本或 `assets/fonts/` 复制步骤。
+
 ```
-fonts/DouyinSansBold.otf                       源文件（CFF 轮廓，单字重 700）
-   │  python3 scripts/build-fonts.py           （作者工具，构建机不需要 Python）
-   ├─▶ public/fonts/douyin-sans/DouyinSansBold-<hash>.woff2   单文件 webfont，约 244 KB
-   │      ├─▶ src/styles/fonts.css             自动生成的单条 @font-face
-   │      ├─▶ src/lib/font-assets.ts           字体 URL / 哈希 / 字节数（preload 用）
-   │      └─▶ scripts/font-charset.json        覆盖码位（供 check:font 校验）
-   └─▶ assets/fonts/DouyinSansBold.otf         （sync-fonts 复制，供 satori 渲染 OG）
+public/fonts/DouyinSansBold.otf    全站唯一字体文件（随 public/ 原样复制到 dist/client）
+   ├─▶ src/styles/fonts.css         @font-face（format('opentype')）
+   ├─▶ src/lib/font-assets.ts       preload 用的站点路径
+   └─▶ scripts/gen-og.tsx           satori 直接读入渲染分享卡
 ```
 
 要点：
 
-- **不分片 · 一次请求**：早先按 unicode-range 切成 98 片，一篇长文要发 21 个字体请求共 600 KB，
-  还得等 CSS 解析完才知道该下哪几片 —— 「进页面后字体迟迟不出来」的根因是**发现延迟 + 多请求往返**。
-  现在是**单个 woff2 文件**，`<head>` 里用 `<link rel="preload" as="font" crossorigin>` 提前发起，
-  文字立刻可见（`font-display: swap`），字体到位后整体替换。
-- **长期缓存**：文件名带内容哈希，`vercel.json` 给 `/fonts/(.*)` 加了 `immutable`，
-  访客第二次进来直接命中本地缓存，零字体请求。
-- **字符集**：站点实际用字（29 篇文章 + 全部组件文案，1400 个不同字符）∪ 源字体里的全部非汉字字符
-  （拉丁、标点、符号……），共 2237 字 —— **单文件要自己把整个字体下完，体积就是下载时间**，
-  244 KB 比预置常用字的 607 KB 快 2.5 倍。子集只取决于「用到哪些字」，改写旧文章不会改变字体哈希；
-  只有文章里出现此前全站没用过的汉字才会变，此时 `check:font` 会在构建阶段拦下来。
-  想要「哈希永不变化」的稳妥模式：`python3 scripts/build-fonts.py --with-common`（约 607 KB）。
-- **缺字不会静默上线**：`bun run check:font` 在构建前比对站点用字与已发布子集，
-  发现子集缺字（且源字体有该字）直接**中断构建**并给出修复命令；
-  源字体自己就没有的字只告警（会回退到系统中文字体）。
+- **单文件 · 一次请求**：`<head>` 里用 `<link rel="preload" as="font" type="font/otf" crossorigin>` 提前发起，
+  配合 `font-display: swap`，文字先可见、字体到位后整体替换。
+- **缓存策略**：文件名不带内容哈希，`vercel.json` 对 `/fonts/(.*)` 使用 7 天缓存；替换字体后访客最迟一周内更新。
+- **体积取舍**：OTF 约 2 MB，比此前 249 KB 的 woff2 子集大 —— 这是「全站只保留一个字体文件」的代价，首屏字体到位会更慢。
 - **单字重映射到全区间**：`@font-face` 声明 `font-weight: 100 900`，让 400/700/900 的请求全部命中同一份字形，
   避免浏览器伪加粗，保证全站字形一致。
 - **代码块保留等宽字体**：`pre/code/kbd/samp` 仍用 `monospace`，这是可读性刚需，不在「全站换字体」范围内。
-- **重新裁剪**：换字体或文章里出现了子集外的字时，把新 OTF 放到 `fonts/`，
-  执行一次 `python3 scripts/build-fonts.py`，再提交 `public/fonts/`、`src/styles/fonts.css`、
-  `src/lib/font-assets.ts`、`scripts/font-charset.json`。
+- **更换字体**：直接替换 `public/fonts/DouyinSansBold.otf` 即可；若文件名变化，同步修改
+  `src/styles/fonts.css`、`src/lib/font-assets.ts`、`scripts/gen-og.tsx`。
 
 ## 环境变量
 
@@ -140,7 +121,7 @@ fonts/DouyinSansBold.otf                       源文件（CFF 轮廓，单字�
 
 - **Vercel**：仓库已带 `vercel.json`（`outputDirectory: dist/client`，`cleanUrls: true`），直接部署即可。
 - **Netlify / Cloudflare Pages / 对象存储**：上传 `dist/client/` 目录，索引文档设为 `index.html`。
-- **Nginx**：把 `/` 指向 `dist/client`，并对 `/static/` 与 `/fonts/` 加 `immutable` 缓存头。
+- **Nginx**：把 `/` 指向 `dist/client`，对带内容哈希的 `/static/` 加 `immutable` 缓存头；`/fonts/` 因文件名不带哈希，建议只给较短缓存（如 7 天）。
 
 构建环境需要 bun（或用 node 跑 `scripts/*.ts` 需配 tsx）；构建命令为 `bun run build`，发布目录 `dist/client`。
 

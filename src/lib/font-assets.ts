@@ -1,19 +1,11 @@
 /**
- * 字体资源清单 —— 由 scripts/build-fonts.py 自动生成，**不要手改**。
+ * 字体资源清单。
  *
- * 重新生成：python3 scripts/build-fonts.py
+ * 全站只维护一个字体文件：public/fonts/DouyinSansBold.otf，
+ * 网页 @font-face 与构建期 OG 渲染都读取它，不再有 woff2 子集或 assets 副本。
  */
 
 export const FONT_FAMILY = "Douyin Sans";
 
-/** 字体文件的站点绝对路径（文件名带内容哈希，可长期 immutable 缓存） */
-export const FONT_URL = "/fonts/douyin-sans/DouyinSansBold-115591f5.woff2";
-
-/** 文件内容哈希前 8 位 */
-export const FONT_HASH = "115591f5";
-
-/** 文件字节数 */
-export const FONT_BYTES = 249532;
-
-/** 子集覆盖的字符数 */
-export const FONT_CHARS = 2237;
+/** 字体文件的站点绝对路径（由 public/ 原样复制到 dist/client） */
+export const FONT_URL = "/fonts/DouyinSansBold.otf";
