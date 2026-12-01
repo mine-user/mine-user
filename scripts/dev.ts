@@ -1,8 +1,10 @@
 /**
  * 开发模式：
  *   1. 生成开发期的静态数据（public/search.json、public/feed.xml、public/__route-data.json）；
- *   2. 监听 content/ 目录，内容变化时重新生成；
- *   3. 启动 Rsbuild 开发服务器（HMR）。
+ *   2. 启动 Rsbuild 开发服务器（HMR）。
+ *
+ * 文章内容来自飞书知识库快照，由 `bun run sync:feishu` 在启动前生成，
+ * 因此这里不再监听本地文章目录（内容更新时请重新执行同步命令）。
  *
  * 与生产环境的差别：生产是构建期把 HTML 与数据一起烘进每个页面；
  * 开发没有预渲染步骤，客户端改为读取 /__route-data.json 取到当前路由的数据。
@@ -18,7 +20,6 @@ import type { RoutePayload } from "../src/lib/types";
 
 const ROOT = process.cwd();
 const PUBLIC = path.join(ROOT, "public");
-const CONTENT = path.join(ROOT, "content");
 
 function writeRouteData(): void {
   const routes = buildRoutes(detectSiteUrl());
@@ -39,15 +40,6 @@ function regenerate(): void {
 
 function main() {
   regenerate();
-
-  // 内容变化 → 重新生成数据（防抖，避免连续保存时反复写盘）
-  let timer: NodeJS.Timeout | undefined;
-  if (fs.existsSync(CONTENT)) {
-    fs.watch(CONTENT, { recursive: true }, () => {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(regenerate, 200);
-    });
-  }
 
   const bin = path.join(
     ROOT,

@@ -1,7 +1,7 @@
 /**
  * 内容数据层公共门面。
  *
- * 文件读取、Markdown/front matter 解析、页面载荷转换各自独立；
+ * 文章来自飞书知识库快照（由 scripts/sync-feishu.ts 构建期生成），
  * 本模块只保留既有 API，避免一次重构引发全项目导入路径变更。
  */
 import { readAllPosts } from "./content/reader";
@@ -9,7 +9,6 @@ import { toPostDetail, toPostSummary } from "./content/transform";
 import type { Post, PostDetail, PostSummary, TagInfo } from "./types";
 
 export type { Post };
-export { POSTS_DIR } from "./content/reader";
 
 export function getAllPosts(): Post[] {
   return readAllPosts();

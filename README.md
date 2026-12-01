@@ -1,6 +1,6 @@
 # 张文涛 · 个人博客
 
-基于 **Rspack（Rsbuild）** + React 19 的个人博客，内容为随笔、生活与影像。全站统一使用抖音美好体（单文件预加载），支持深浅色主题、站内搜索、RSS 与构建期生成的 Open Graph 分享卡。
+基于 **Rspack（Rsbuild）** + React 19 的个人博客，内容为随笔、生活与影像。文章列表、正文与配图在 **构建期从飞书知识库同步**，项目内不再维护文章文件。全站统一使用抖音美好体（单文件预加载），支持深浅色主题、站内搜索、RSS 与构建期生成的 Open Graph 分享卡。
 
 > 2026 年从 Next.js 16（App Router / RSC）迁移到 Rspack 静态站点方案，详见文末「迁移说明」。
 
@@ -26,20 +26,24 @@
 │   │   ├── layout/           # 页头页脚、主题初始化、锚点、滚动
 │   │   ├── post/             # 文章卡片、列表
 │   │   └── ui/               # 搜索、Markdown、灯箱、主题切换等通用组件
-│   ├── lib/                  # 内容读取、SEO、HTML 模板、路由载荷、主题、工具
+│   ├── lib/                  # 内容读取（飞书快照）、SEO、HTML 模板、路由载荷、主题、工具
 │   ├── styles/               # uno.css（令牌 + 全局样式）、fonts.css（字体表）
 │   └── types/                # 环境声明（CSS 模块、第三方库）
-├── content/                  # 文章（Markdown + front matter）
+├── server/
+│   ├── index.ts              # 本地预览服务器（node:http，bun/node 均可运行）
+│   └── integrations/feishu/  # 飞书客户端、Wiki 节点、Docx 块 → Markdown、素材下载
 ├── scripts/
-│   ├── dev.ts                # 开发服务器：生成路由数据 + 监听内容变更
+│   ├── sync-feishu.ts        # 构建期同步飞书知识库 → 快照 + 本地图片
+│   ├── dev.ts                # 开发服务器：生成路由数据 + 启动 Rsbuild
 │   ├── routes.ts             # 路由表与输出路径映射（构建期/开发期共用）
 │   ├── build-ssg.ts          # 按路由预渲染 HTML
 │   ├── gen-static.ts         # 生成 search.json / feed.xml / robots / sitemap / manifest
 │   ├── gen-og.tsx            # 生成 OG 分享卡 PNG
+│   ├── test-feishu.ts        # 飞书集成自测（假 fetch，无需真实凭据）
 │   └── check-tokens.ts       # 校验 UnoCSS 令牌与 site 配置一致
-├── server/
-│   └── index.ts              # 本地预览服务器（node:http，bun/node 均可运行）
-├── public/                   # 静态资源：配图、字体（单个 DouyinSansBold.otf）、favicon、icon
+├── public/                   # 静态资源：字体（单个 DouyinSansBold.otf）、favicon、icon
+│   └── media/feishu/         # 构建期从飞书下载的正文图片（生成物）
+├── .feishu-cache/posts.json  # 构建期生成的文章快照（生成物）
 ├── uno.config.ts             # UnoCSS 主题与预设
 ├── rsbuild.config.ts         # Rsbuild 构建配置
 └── vercel.json               # Vercel 部署配置（outputDirectory: dist/client）
@@ -49,8 +53,10 @@
 
 | 命令 | 说明 |
 | --- | --- |
-| `bun run dev` | 开发服务器（Rsbuild dev + 路由数据热更新） |
-| `bun run build` | 完整构建：客户端 → 静态数据 → 分享卡 → 预渲染 |
+| `bun run dev` | 同步飞书内容 → 开发服务器（Rsbuild dev + 路由数据） |
+| `bun run build` | 完整构建：同步飞书 → 类型检查 → 客户端 → 静态数据 → 分享卡 → 预渲染 |
+| `bun run sync:feishu` | 只同步飞书知识库（生成快照与本地图片） |
+| `bun run test:feishu` | 飞书集成自测（假 fetch，无需真实凭据） |
 | `bun run build:client` | 仅打客户端包（`dist/client/`） |
 | `bun run build:ssg` | 仅做预渲染（需先完成 build:client） |
 | `bun run start` / `preview` | 启动预览服务器（默认 3000 端口） |
@@ -63,6 +69,7 @@
 
 ```
 bun run build
+  ├─ sync:feishu → sync-feishu   拉取知识库 → .feishu-cache/posts.json + public/media/feishu/
   ├─ typecheck                  TypeScript 全量检查
   ├─ build:client → rsbuild     打包 JS/CSS + 复制 public/
   ├─ build:static → gen-static  search.json / feed.xml / robots / sitemap / manifest
@@ -111,9 +118,24 @@ public/fonts/DouyinSansBold.otf    全站唯一字体文件（随 public/ 原样
 
 ## 环境变量
 
-见 `.env.example`，全部可选：
+见 `.env.example`：
 
-- `PUBLIC_SITE_URL` —— 站点地址。**未配置时不再回退到 localhost**，此时不生成 `sitemap.xml`、canonical 留空。
+- `PUBLIC_SITE_URL` —— 站点地址（可选）。**未配置时不再回退到 localhost**，此时不生成 `sitemap.xml`、canonical 留空。
+- `FEISHU_APP_ID` / `FEISHU_APP_SECRET` —— 飞书自建应用凭证（**必填**）。
+- `FEISHU_WIKI_SPACE_ID` / `FEISHU_WIKI_PARENT_NODE_TOKEN` —— 文章所在知识空间与父节点 Token（**必填**）。
+- `FEISHU_API_BASE_URL` / `FEISHU_TOKEN_URL` —— 私有化部署或代理时可选覆盖。
+
+## 内容来源（飞书知识库）
+
+文章列表、正文与图片都在构建期从飞书知识库拉取；项目内的本地文章与配图已移除：
+
+- **文章范围**：`FEISHU_WIKI_PARENT_NODE_TOKEN` 下的**直接 docx 子节点**；sheet 等其它类型忽略，同一文档去重。
+- **元数据**：标题取节点标题；日期取文档创建时间；slug 取节点 Token；标签与分类留空。
+- **摘要 / 封面**：摘要截断自正文，封面取正文第一张图片。
+- **图片**：构建时下载到 `public/media/feishu/`（文件名取 token 的哈希），Markdown 图片链接改写为该静态路径，长期有效。
+- **失败策略**：环境变量缺失或任意接口请求失败时，同步脚本以非 0 退出，构建直接失败，避免发布空白站点。
+
+飞书应用需具备知识库节点读取、文档读取、素材下载权限，并被加入目标知识库。
 
 ## 部署
 
@@ -123,7 +145,7 @@ public/fonts/DouyinSansBold.otf    全站唯一字体文件（随 public/ 原样
 - **Netlify / Cloudflare Pages / 对象存储**：上传 `dist/client/` 目录，索引文档设为 `index.html`。
 - **Nginx**：把 `/` 指向 `dist/client`，对带内容哈希的 `/static/` 加 `immutable` 缓存头；`/fonts/` 因文件名不带哈希，建议只给较短缓存（如 7 天）。
 
-构建环境需要 bun（或用 node 跑 `scripts/*.ts` 需配 tsx）；构建命令为 `bun run build`，发布目录 `dist/client`。
+构建环境需要 bun（或用 node 跑 `scripts/*.ts` 需配 tsx）；构建命令为 `bun run build`，发布目录 `dist/client`。部署平台必须配置 `.env.example` 中的 `FEISHU_*` 变量，否则同步步骤会失败并中断构建。
 
 > ⚠️ **`bun.lock` 会写死每个包的 tarball 直链，有两个必须避开的坑：**
 >

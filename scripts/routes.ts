@@ -29,7 +29,7 @@ export interface RouteDef {
 
 /** 生成全部路由（首页 / 标签页 / 每篇文章 / 404）。 */
 export function buildRoutes(siteUrl: string | null): RouteDef[] {
-  // 所有路由复用同一份已排序文章数据，避免反复扫描 content/ 与重复分组。
+  // 所有路由复用同一份已排序文章数据，避免重复读取飞书快照与重复分组。
   const posts = getAllPosts();
   const common = {
     year: new Date().getUTCFullYear(),

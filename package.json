@@ -5,8 +5,10 @@
   "type": "module",
   "description": "张文涛的个人博客 —— 基于 Rspack（Rsbuild）的静态站点",
   "scripts": {
-    "dev": "bun scripts/dev.ts",
-    "build": "bun run typecheck && bun run build:client && bun run build:static && bun run build:og && bun run build:ssg && bun run analyze:build",
+    "dev": "bun run sync:feishu && bun scripts/dev.ts",
+    "build": "bun run sync:feishu && bun run typecheck && bun run build:client && bun run build:static && bun run build:og && bun run build:ssg && bun run analyze:build",
+    "sync:feishu": "bun scripts/sync-feishu.ts",
+    "test:feishu": "bun scripts/test-feishu.ts",
     "build:client": "rsbuild build",
     "build:static": "bun scripts/gen-static.ts",
     "build:og": "bun scripts/gen-og.tsx",
@@ -15,14 +17,12 @@
     "preview": "bun server/index.ts",
     "gen:static": "bun scripts/gen-static.ts",
     "gen:og": "bun scripts/gen-og.tsx",
-    "gen:covers": "bun scripts/gen-demo-covers.ts",
     "check:tokens": "bun scripts/check-tokens.ts",
     "typecheck": "tsc --noEmit",
     "analyze:build": "bun scripts/report-build-size.ts",
     "test:markdown": "bun scripts/test-markdown-highlighting.tsx"
   },
   "dependencies": {
-    "gray-matter": "^4.0.3",
     "highlight.js": "^11.12.0",
     "lightense-images": "^1.0.17",
     "lucide-react": "^1.83.0",

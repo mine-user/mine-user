@@ -5,7 +5,6 @@
     "": {
       "name": "meredith-cook-blog",
       "dependencies": {
-        "gray-matter": "^4.0.3",
         "highlight.js": "^11.12.0",
         "lightense-images": "^1.0.17",
         "lucide-react": "^1.83.0",
@@ -361,8 +360,6 @@
     "fflate": ["fflate@0.7.3", "https://registry.npmjs.org/fflate/-/fflate-0.7.3.tgz", {}, ""],
 
     "fzf": ["fzf@0.5.2", "https://registry.npmjs.org/fzf/-/fzf-0.5.2.tgz", {}, ""],
-
-    "gray-matter": ["gray-matter@4.0.3", "https://registry.npmjs.org/gray-matter/-/gray-matter-4.0.3.tgz", { "dependencies": { "js-yaml": "^3.13.1", "kind-of": "^6.0.2", "section-matter": "^1.0.0", "strip-bom-string": "^1.0.0" } }, ""],
 
     "h3": ["h3@2.0.8", "https://registry.npmjs.org/h3/-/h3-2.0.8.tgz", { "dependencies": { "rou3": "^1.0.0", "srvx": "^1.0.6" }, "peerDependencies": { "crossws": "^0.4.12", "ocache": ">=0.3.0" }, "optionalPeers": ["ocache"], "bin": "bin/h3.mjs" }, ""],
 

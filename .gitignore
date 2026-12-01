@@ -16,6 +16,10 @@ public/robots.txt
 public/sitemap.xml
 public/manifest.webmanifest
 
+# 飞书知识库同步产物（由 scripts/sync-feishu.ts 生成）
+.feishu-cache/
+public/media/feishu/
+
 # 本项目以 bun 为准，npm 的锁文件不入库
 package-lock.json
 
