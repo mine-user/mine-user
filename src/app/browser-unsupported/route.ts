@@ -2,9 +2,7 @@ import { NextResponse } from 'next/server';
 
 // 字体在构建期取 URL：Route Handler 直出的是纯 HTML，拿不到 CSS 里的哈希地址，
 // 只能用 ?url 让构建器在这里给出（本路由 force-static，构建期即求值）。
-import cjkSubsetUrl from '@/assets/fonts/cjk-subset.woff2?url';
-import nunitoUrl from '@/assets/fonts/nunito-latin-variable.woff2?url';
-import zcoolUrl from '@/assets/fonts/zcool-kuaile-sc.woff2?url';
+import douyinSansUrl from '@/assets/fonts/douyin-sans.ttf?url';
 
 /**
  * Turbopack 在服务端模块里把 `?url` 资源解析成 `/server/assets/<name>`（编译产物内部目录，
@@ -39,37 +37,13 @@ const UNSUPPORTED_HTML = `<!doctype html>
     <meta name="color-scheme" content="dark" />
     <title>浏览器版本过低 · 张文涛</title>
     <style>
-      /* 与主站 index.css 同一套 @font-face 分段规则，URL 由构建期的 ?url 注入。
-         旧内核不认识 woff2 时会整条忽略，自然落到 body 的系统字体栈；
-         font-display: swap 保证文字先可读、字体后到，不让兜底页等字体。 */
+      /* 与主站统一使用抖音美好体，URL 由构建期的 ?url 注入。 */
       @font-face {
-        font-family: 'Nunito Variable';
+        font-family: 'Douyin Sans';
         font-style: normal;
-        font-weight: 200 1000;
+        font-weight: 700;
         font-display: swap;
-        src: url(${publicUrl(nunitoUrl)}) format('woff2-variations');
-        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-          U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+FEFF, U+FFFD;
-      }
-
-      @font-face {
-        font-family: 'ZCOOL KuaiLe';
-        font-style: normal;
-        font-weight: 400;
-        font-display: swap;
-        src: url(${publicUrl(zcoolUrl)}) format('woff2');
-        unicode-range: U+2E80-2FFF, U+3000-303F, U+3040-30FF, U+3400-4DBF, U+4E00-9FFF,
-          U+F900-FAFF, U+FF00-FFEF;
-      }
-
-      @font-face {
-        font-family: 'CJK Subset';
-        font-style: normal;
-        font-weight: 300 500;
-        font-display: swap;
-        src: url(${publicUrl(cjkSubsetUrl)}) format('woff2');
-        unicode-range: U+00A9, U+00B7, U+2018-201D, U+2026, U+2122, U+2E80-2FFF, U+3000-30FF,
-          U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
+        src: url(${publicUrl(douyinSansUrl)}) format('truetype');
       }
 
       * {
@@ -85,8 +59,8 @@ const UNSUPPORTED_HTML = `<!doctype html>
         margin: 0;
         padding: 32px 18px;
         color: #f4f7fb;
-        font-family: 'Nunito Variable', 'ZCOOL KuaiLe', 'PingFang SC', 'Hiragino Sans GB',
-          'Microsoft YaHei', 'Noto Sans CJK SC', 'CJK Subset', sans-serif;
+        font-family: 'Douyin Sans', 'PingFang SC', 'Hiragino Sans GB',
+          'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
         background:
           radial-gradient(circle at 15% 18%, rgba(2, 149, 229, 0.2), transparent 34%),
           radial-gradient(circle at 86% 82%, rgba(111, 66, 222, 0.18), transparent 32%),
