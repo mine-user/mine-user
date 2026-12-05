@@ -22,7 +22,23 @@ interface LocalMusicEntry {
 const MUSIC_DIRECTORY = '/music';
 
 /** 按此数组的顺序播放；file 和 coverFile 都相对于 public/music。 */
-const LOCAL_MUSIC_ENTRIES: readonly LocalMusicEntry[] = [];
+const LOCAL_MUSIC_ENTRIES: readonly LocalMusicEntry[] = [
+  {
+    title: '晨间微光',
+    artist: '原创合成示例',
+    file: 'morning-glow.wav',
+  },
+  {
+    title: '星夜漫游',
+    artist: '原创合成示例',
+    file: 'starlit-drift.wav',
+  },
+  {
+    title: '雨后漫步',
+    artist: '原创合成示例',
+    file: 'after-rain.wav',
+  },
+];
 
 export const SITE_MUSIC_TRACKS: readonly MusicTrack[] = LOCAL_MUSIC_ENTRIES.map(
   ({ file, coverFile, ...track }) => ({

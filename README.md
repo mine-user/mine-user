@@ -142,14 +142,15 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 按下面的步骤添加本地曲目。曲目和资源路径都集中配置在
 [`src/config/site/music.ts`](./src/config/site/music.ts)，不需要改播放器组件。
 
-1. 在项目根目录创建 `public/music/`，把音频和可选封面放进去。推荐使用 MP3 音频；例如：
+1. 将音频和可选封面放入项目根目录的 `public/music/`。仓库已附带以下原创 WAV 示例；
+   自己添加较长曲目时可优先选体积更小的 MP3：
 
    ```text
    public/
    └── music/
-       ├── evening-walk.mp3
-       ├── evening-walk.webp
-       └── morning.mp3
+       ├── morning-glow.wav
+       ├── starlit-drift.wav
+       └── after-rain.wav
    ```
 
 2. 打开 `src/config/site/music.ts`，在 `LOCAL_MUSIC_ENTRIES` 数组中添加曲目。`file` 和
@@ -158,23 +159,27 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
    ```ts
    const LOCAL_MUSIC_ENTRIES: readonly LocalMusicEntry[] = [
      {
-       title: '晚风散步',
-       artist: '示例歌手',
-       file: 'evening-walk.mp3',
-       coverFile: 'evening-walk.webp',
-       lyrics: `[00:00.00]第一句歌词
-[00:05.20]第二句歌词`,
+       title: '晨间微光',
+       artist: '原创合成示例',
+       file: 'morning-glow.wav',
      },
      {
-       title: '清晨',
-       file: 'morning.mp3',
+       title: '星夜漫游',
+       artist: '原创合成示例',
+       file: 'starlit-drift.wav',
+     },
+     {
+       title: '雨后漫步',
+       artist: '原创合成示例',
+       file: 'after-rain.wav',
      },
    ];
    ```
 
-   配置会自动把 `file` 转成 `/music/evening-walk.mp3`，把 `coverFile` 转成
-   `/music/evening-walk.webp`。没有 `coverFile` 时使用播放器默认音符图标；`artist` 和 `lyrics`
-   也都是可选项。数组顺序就是歌单显示和顺序播放的顺序。
+   配置会自动把 `file` 转成 `/music/morning-glow.wav`，把 `coverFile` 转成
+   `/music/封面文件.webp`。没有 `coverFile` 时使用播放器默认音符图标；`artist` 和 `lyrics`
+   也都是可选项。数组顺序就是歌单显示和顺序播放的顺序。仓库附带三首原创合成 WAV 示例，可直接播放；
+   你也可以用自己的音频替换文件，并同步修改曲目配置。
 
 3. 保存后运行 `bun run dev`，在桌面宽度页面检查播放器、播放、封面和歌词。部署时正常构建即可；
    `public/` 中的文件会以同路径公开提供，例如 `public/music/morning.mp3` 对应 `/music/morning.mp3`。
