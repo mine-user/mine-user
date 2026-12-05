@@ -149,8 +149,11 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
    public/
    └── music/
        ├── morning-glow.wav
+       ├── morning-glow.svg
        ├── starlit-drift.wav
-       └── after-rain.wav
+       ├── starlit-drift.svg
+       ├── after-rain.wav
+       └── after-rain.svg
    ```
 
 2. 打开 `src/config/site/music.ts`，在 `LOCAL_MUSIC_ENTRIES` 数组中添加曲目。`file` 和
@@ -162,22 +165,25 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
        title: '晨间微光',
        artist: '原创合成示例',
        file: 'morning-glow.wav',
+       coverFile: 'morning-glow.svg',
      },
      {
        title: '星夜漫游',
        artist: '原创合成示例',
        file: 'starlit-drift.wav',
+       coverFile: 'starlit-drift.svg',
      },
      {
        title: '雨后漫步',
        artist: '原创合成示例',
        file: 'after-rain.wav',
+       coverFile: 'after-rain.svg',
      },
    ];
    ```
 
    配置会自动把 `file` 转成 `/music/morning-glow.wav`，把 `coverFile` 转成
-   `/music/封面文件.webp`。没有 `coverFile` 时使用播放器默认音符图标；`artist` 和 `lyrics`
+   `/music/morning-glow.svg`。没有 `coverFile` 时使用播放器默认音符图标；`artist` 和 `lyrics`
    也都是可选项。数组顺序就是歌单显示和顺序播放的顺序。仓库附带三首原创合成 WAV 示例，可直接播放；
    你也可以用自己的音频替换文件，并同步修改曲目配置。
 
