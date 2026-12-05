@@ -139,22 +139,55 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 
 #### 本地曲目
 
-```ts
-export const SITE_MUSIC_TRACKS: readonly MusicTrack[] = [
-  {
-    title: '曲目标题',
-    artist: '歌手',
-    src: '/music/example.mp3',
-    cover: '/music/example.jpg',
-    lyrics: '[00:00.00]第一行歌词',
-  },
-];
-```
+按下面的步骤添加本地曲目。曲目和资源路径都集中配置在
+[`src/config/site/music.ts`](./src/config/site/music.ts)，不需要改播放器组件。
 
-- `src` / `cover` 使用 `public/music/` 下的同源静态文件；
-- `cover` 留空时播放器显示默认音符图标；
-- `lyrics` 填 LRC 原文后无需联网取歌词；
-- 未配置本地曲目时，音乐胶囊不渲染。
+1. 在项目根目录创建 `public/music/`，把音频和可选封面放进去。推荐使用 MP3 音频；例如：
+
+   ```text
+   public/
+   └── music/
+       ├── evening-walk.mp3
+       ├── evening-walk.webp
+       └── morning.mp3
+   ```
+
+2. 打开 `src/config/site/music.ts`，在 `LOCAL_MUSIC_ENTRIES` 数组中添加曲目。`file` 和
+   `coverFile` 填相对于 `public/music/` 的文件名（可包含子目录），不要加 `public/` 或 `/music/`：
+
+   ```ts
+   const LOCAL_MUSIC_ENTRIES: readonly LocalMusicEntry[] = [
+     {
+       title: '晚风散步',
+       artist: '示例歌手',
+       file: 'evening-walk.mp3',
+       coverFile: 'evening-walk.webp',
+       lyrics: `[00:00.00]第一句歌词
+[00:05.20]第二句歌词`,
+     },
+     {
+       title: '清晨',
+       file: 'morning.mp3',
+     },
+   ];
+   ```
+
+   配置会自动把 `file` 转成 `/music/evening-walk.mp3`，把 `coverFile` 转成
+   `/music/evening-walk.webp`。没有 `coverFile` 时使用播放器默认音符图标；`artist` 和 `lyrics`
+   也都是可选项。数组顺序就是歌单显示和顺序播放的顺序。
+
+3. 保存后运行 `bun run dev`，在桌面宽度页面检查播放器、播放、封面和歌词。部署时正常构建即可；
+   `public/` 中的文件会以同路径公开提供，例如 `public/music/morning.mp3` 对应 `/music/morning.mp3`。
+
+歌词填写 LRC 时间戳和对应文字，每行一个时间点；例如 `[01:23.45]歌词内容`。歌词直接随曲目配置，
+播放器不会联网请求歌词。确认音频、封面文件名与磁盘上的大小写完全一致。
+
+**常见问题**
+
+- **播放器没有显示**：确认 `LOCAL_MUSIC_ENTRIES` 至少有一项，并在桌面宽度下查看；没有曲目时播放器会隐藏。
+- **歌曲或封面加载失败**：确认文件确实放在 `public/music/`，配置的 `file` / `coverFile` 不包含 `public/`、
+  `/music/` 前缀，且扩展名和大小写一致。
+- **歌词不显示**：确认 `lyrics` 使用 LRC 时间戳格式，并且当前歌曲已开始播放。
 
 #### 歌词
 
