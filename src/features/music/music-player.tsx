@@ -27,6 +27,31 @@ const MODE_LABEL: Record<PlayMode, string> = {
 
 const EMPTY_TRACK: MusicTrack = { title: '音乐', src: '' };
 
+function isMusicTrack(value: unknown): value is MusicTrack {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('title' in value) ||
+    !('src' in value)
+  ) {
+    return false;
+  }
+  return (
+    typeof value.title === 'string' &&
+    typeof value.src === 'string' &&
+    (!('artist' in value) || value.artist === undefined || typeof value.artist === 'string')
+  );
+}
+
+function hasMusicTracks(value: unknown): value is { tracks: unknown[] } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'tracks' in value &&
+    Array.isArray(value.tracks)
+  );
+}
+
 const readSavedMode = (): PlayMode => {
   if (typeof window === 'undefined') return 'list';
   const s = window.localStorage.getItem(MODE_KEY);
@@ -241,7 +266,9 @@ export const MusicPlayer: React.FC = () => {
   // 虚拟滞回限制封面并发请求，也避免原生懒加载触发 Edge 的 LazyLoad intervention。
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportH, setViewportH] = useState(0);
-  const tracks = SITE_MUSIC_TRACKS;
+  const [tracks, setTracks] = useState<readonly MusicTrack[]>(SITE_MUSIC_TRACKS);
+  const [cloudLoadFailed, setCloudLoadFailed] = useState(false);
+  const cloudLoadStartedRef = useRef(false);
   const [index, setIndex] = useState(() => readSavedIndex(SITE_MUSIC_TRACKS.length));
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -271,6 +298,40 @@ export const MusicPlayer: React.FC = () => {
       media.removeEventListener('change', update);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isDesktop || cloudLoadStartedRef.current) return;
+    cloudLoadStartedRef.current = true;
+    let active = true;
+
+    const loadCloudTracks = async () => {
+      try {
+        const response = await fetch('/api/music/cloud-drive/tracks', { cache: 'no-store' });
+        const result: unknown = await response.json();
+        if (!response.ok || !hasMusicTracks(result)) {
+          throw new Error('移动云盘歌单加载失败');
+        }
+
+        if (!result.tracks.every(isMusicTrack)) {
+          throw new Error('移动云盘歌单响应格式无效');
+        }
+        if (!active) return;
+
+        const combinedTracks = [...SITE_MUSIC_TRACKS, ...result.tracks];
+        setTracks(combinedTracks);
+        setIndex(readSavedIndex(combinedTracks.length));
+      } catch {
+        if (!active) return;
+        setCloudLoadFailed(true);
+        setNotice('移动云盘歌曲加载失败，仍可播放本地歌曲');
+      }
+    };
+
+    void loadCloudTracks();
+    return () => {
+      active = false;
+    };
+  }, [isDesktop]);
 
   useEffect(() => {
     if (!playing || !lyricKey) return;
@@ -521,7 +582,7 @@ export const MusicPlayer: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isDesktop, toggle]);
 
-  if (!isDesktop || tracks.length === 0) return null;
+  if (!isDesktop || (tracks.length === 0 && !cloudLoadFailed)) return null;
 
   const progress = Number.isFinite(duration) && duration > 0 ? (currentTime / duration) * 100 : 0;
   const toggleLabel = !hasTrack

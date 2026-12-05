@@ -144,6 +144,45 @@ export function getPaypalEnv(): PaypalEnv | null {
   };
 }
 
+/* ------------------------------ 移动云盘 ------------------------------ */
+
+export interface MobileCloudEnv {
+  appId: string;
+  secretKey: string;
+  accessToken: string;
+  deviceId: string;
+  channelId: string;
+  musicCatalogId: string;
+}
+
+const MOBILE_CLOUD_KEYS = [
+  'MOBILE_CLOUD_APP_ID',
+  'MOBILE_CLOUD_SECRET_KEY',
+  'MOBILE_CLOUD_ACCESS_TOKEN',
+  'MOBILE_CLOUD_MUSIC_CATALOG_ID',
+] as const;
+
+export function getMobileCloudEnv(): MobileCloudEnv | null {
+  const configured = MOBILE_CLOUD_KEYS.map(envStr);
+  if (configured.every((value) => !value)) return null;
+  const missing = MOBILE_CLOUD_KEYS.filter((_, index) => !configured[index]);
+  if (missing.length > 0) {
+    throw new Error(`移动云盘配置缺少必填环境变量：${missing.join(', ')}`);
+  }
+  if (configured[3].toLowerCase() === 'root') {
+    throw new Error('移动云盘音乐目录必须指定为专用子目录，不能使用根目录');
+  }
+
+  return {
+    appId: configured[0],
+    secretKey: configured[1],
+    accessToken: configured[2],
+    musicCatalogId: configured[3],
+    deviceId: envStr('MOBILE_CLOUD_DEVICE_ID') || 'music-capsule',
+    channelId: envStr('MOBILE_CLOUD_CHANNEL_ID') || '10002',
+  };
+}
+
 /* ------------------------------ 订单签名密钥 ------------------------------ */
 /** 派生信息串：未显式配置时据此从支付私钥派生，与私钥本身用途隔离 */
 const ORDER_SECRET_DERIVE_INFO = 'futi/donation-order-secret/v1';

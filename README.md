@@ -10,7 +10,7 @@
 - **联系表单**：react-hook-form + zod 校验，POST JSON Webhook 通知，带 IP 限流与蜜罐反滥用
 - **打赏**：微信支付、支付宝、PayPal，无状态订单令牌，扫码/跳转支付、回调验签通知站长
 - **PWA**：可安装、离线页与静态资源缓存，适配 iOS 主屏幕与桌面 WCO
-- **音乐胶囊**：右下角悬浮播放器，支持本地曲目与内嵌 LRC 歌词、列表循环 / 单曲循环 / 随机播放，不连接在线音乐平台
+- **音乐胶囊**：右下角悬浮播放器，支持本地曲目、移动云盘指定目录音频与内嵌 LRC 歌词
 - **统计**：Umami 自建统计（隐私友好），Vercel 部署时额外注入 Vercel Analytics
 - **SEO**：Metadata API、robots.ts、sitemap.ts、OG 分享图与结构化数据
 
@@ -135,7 +135,26 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 
 ### 音乐胶囊
 
-音乐胶囊只播放 `src/config/site/music.ts` 中配置的本地曲目，不调用音乐平台、会员识别或在线歌词服务。
+音乐胶囊播放 `src/config/site/music.ts` 中配置的本地曲目，并可选读取中国移动云盘中配置目录的音频。云盘 AppID、SecretKey、AccessToken 仅由服务端读取；浏览器只拿到该目录曲目对应的同源播放地址。
+
+#### 移动云盘
+
+接入需要先在[中国移动云盘开放平台](https://open.yun.139.com/#/help-document-new/index?type=API)签约开发者、创建并审核通过基础能力应用，申请文件管理和下载能力，并按平台要求配置服务器 IP 白名单。设置 `.env.local` / 部署环境变量：
+
+| 变量 | 说明 |
+|------|------|
+| `MOBILE_CLOUD_APP_ID` | 开放平台应用 AppID |
+| `MOBILE_CLOUD_SECRET_KEY` | 应用 SecretKey，仅服务端使用 |
+| `MOBILE_CLOUD_ACCESS_TOKEN` | 通过官方 OAuth 流程获取的用户令牌 |
+| `MOBILE_CLOUD_MUSIC_CATALOG_ID` | 专门存放可公开播放歌曲的目录 ID |
+| `MOBILE_CLOUD_CHANNEL_ID` | 渠道 ID，默认 `10002`（WEB），须与应用申请的终端类型一致 |
+| `MOBILE_CLOUD_DEVICE_ID` | 稳定的设备标识，默认 `music-capsule` |
+
+- 云盘目录只读取直接子级音频；支持常见音频后缀，API 返回的歌名来自云盘文件名；
+- **该目录中的歌曲会对网站访客开放播放**，请勿指向包含私人文件的目录；
+- AccessToken 有效期约 30 天。当前采用环境变量方式，不会自动持久化刷新结果；令牌更新后需在部署环境更新变量并重新部署；
+- 开放平台应用尚未注册/审核时，云盘歌单不会加载；Vercel 部署还需确认应用 IP 白名单与实际出口 IP 配置相符；
+- 云盘 API/播放地址均由服务端请求，访问令牌和 SecretKey 不会发送到浏览器。
 
 #### 本地曲目
 
@@ -154,7 +173,7 @@ export const SITE_MUSIC_TRACKS: readonly MusicTrack[] = [
 - `src` / `cover` 使用 `public/music/` 下的同源静态文件；
 - `cover` 留空时播放器显示默认音符图标；
 - `lyrics` 填 LRC 原文后无需联网取歌词；
-- 当前没有配置本地曲目时，音乐胶囊不渲染。
+- 未配置本地曲目且云盘未启用时，音乐胶囊不渲染。
 
 #### 歌词
 
