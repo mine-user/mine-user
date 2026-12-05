@@ -84,7 +84,3 @@ export const donateCreateRateLimiter = createRateLimiter({ windowMs: 10 * 60_000
  * 又不能让人把一个令牌当成打网关的放大器。
  */
 export const donateStatusRateLimiter = createRateLimiter({ windowMs: 60_000, max: 40 });
-
-/** 移动云盘歌单接口：限制对第三方开放 API 的请求频率 */
-export const mobileCloudListRateLimiter = createRateLimiter({ windowMs: 60_000, max: 12 });
-export const mobileCloudPlayRateLimiter = createRateLimiter({ windowMs: 60_000, max: 60 });
