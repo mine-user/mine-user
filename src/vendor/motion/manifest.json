@@ -1,0 +1,26 @@
+[
+  {
+    "name": "motion",
+    "version": "14.14.0",
+    "license": "MIT",
+    "directory": "."
+  },
+  {
+    "name": "framer-motion",
+    "version": "14.14.0",
+    "license": "MIT",
+    "directory": "deps/framer-motion"
+  },
+  {
+    "name": "motion-dom",
+    "version": "14.14.0",
+    "license": "MIT",
+    "directory": "deps/motion-dom"
+  },
+  {
+    "name": "motion-utils",
+    "version": "14.7.0",
+    "license": "MIT",
+    "directory": "deps/motion-utils"
+  }
+]

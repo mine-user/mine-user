@@ -1,0 +1,20 @@
+[
+  {
+    "name": "qrcode",
+    "version": "1.5.4",
+    "license": "MIT",
+    "directory": "."
+  },
+  {
+    "name": "dijkstrajs",
+    "version": "1.0.3",
+    "license": "MIT",
+    "directory": "deps/dijkstrajs"
+  },
+  {
+    "name": "@types/qrcode",
+    "version": "1.5.6",
+    "license": "MIT",
+    "directory": "deps/types-qrcode"
+  }
+]

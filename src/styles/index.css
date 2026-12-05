@@ -1,0 +1,803 @@
+@theme {
+  --color-brand: oklch(0.63 0.15 252.19);
+
+  /* 全站统一的圆润活泼字体：拉丁用 Nunito Variable，中文用站酷快乐体。
+     两套字体各自声明 unicode-range，互不抢字；末尾系统字体与内置子集只作兜底。 */
+  --font-playful: 'Nunito Variable', 'ZCOOL KuaiLe', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans CJK SC', 'CJK Subset', sans-serif;
+
+  --font-sans: var(--font-playful);
+  --font-mono: var(--font-playful);
+}
+
+/* 字体文件随源码放在 src/assets/fonts，用相对路径引用：
+   构建器会把它们输出到 /_next/static/media/ 并加上内容哈希，
+   天然获得 immutable 缓存，不再依赖 public 下的固定路径。 */
+
+/* 拉丁文字：Nunito 可变字体，圆润无衬线，字重 200-1000 连续可调 */
+@font-face {
+  font-family: 'Nunito Variable';
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('../assets/fonts/nunito-latin-variable.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* 中文字形：站酷快乐体（SIL OFL），只接管 CJK 区段，拉丁仍由 Nunito 渲染 */
+@font-face {
+  font-family: 'ZCOOL KuaiLe';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/zcool-kuaile-sc.woff2') format('woff2');
+  unicode-range: U+2E80-2FFF, U+3000-303F, U+3040-30FF, U+3400-4DBF, U+4E00-9FFF,
+    U+F900-FAFF, U+FF00-FFEF;
+}
+
+/* 最终兜底：仅含站点实际用到的汉字与标点。站酷快乐体已覆盖全量中文，
+   这里只在字体加载失败或特殊运行环境才可能命中，避免方框字。 */
+@font-face {
+  font-family: 'CJK Subset';
+  font-style: normal;
+  font-weight: 300 500;
+  font-display: swap;
+  src: url('../assets/fonts/cjk-subset.woff2') format('woff2');
+  unicode-range: U+00A9, U+00B7, U+2018-201D, U+2026, U+2122, U+2E80-2FFF, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF;
+}
+
+/* 视口高度基准：CSS 提供 dvh 回退值，
+   实际高度由 app-height.js 以 inline style 实测写入并持续校正
+   （iOS 主屏应用的 dvh 会偏小，纯 CSS 会在底部露出黑边）。 */
+:root {
+  --app-height: 100vh;
+  --viewport-height: 100vh;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --site-base: #15161a;
+  /* 桌面端页头时间与页脚共用同一个左外边距，避免两处视觉不对齐 */
+  --desktop-edge-inset: 2.5rem;
+  /* 主体头像尺寸与稳定视口高度同源，避免横竖屏切换时分多次跳变 */
+  --profile-size: clamp(9.5rem, min(48vw, calc(var(--viewport-height) * 0.3)), 15rem);
+  /* 文字色统一收敛为令牌，移动端只改令牌值，保证各终端观感一致 */
+  --text-time-color: rgba(255, 255, 255, 0.55);
+  --text-footer-color: rgba(255, 255, 255, 0.2);
+  --text-footer-link-color: rgba(255, 255, 255, 0.3);
+  /* 页脚水印与音乐胶囊共用的强调色与发丝线：静默时低饱和，交互时才提亮 */
+  --accent-ink: rgba(55, 239, 249, 0.34);
+  --accent-ink-strong: rgba(55, 239, 249, 0.72);
+  --hairline: rgba(255, 255, 255, 0.07);
+  color-scheme: dark;
+}
+
+/* 支持 dvh 的浏览器用原生动态视口高度覆盖回退值 */
+@supports (height: 100dvh) {
+  :root {
+    --app-height: 100dvh;
+    --viewport-height: 100dvh;
+  }
+}
+
+/* iOS 主屏系统色带（WebKit 301994）：系统已经在布局视口下方占走一条，
+   env(safe-area-inset-bottom) 又在视口内让位，再按它留白就是双重空白，
+   页脚下方会多出一条看起来像「底部黑区」的空档。
+   app-height.js 命中该场景时给 html 打上 ios-bottom-band，这里把底部
+   安全区归零，让页脚直接贴到画面底边。 */
+html.ios-bottom-band {
+  --safe-bottom: 0px;
+}
+
+/* 无层级的 reset 里 main 被固定为 display:block，会盖过 utilities 的 flex；
+   这里显式恢复纵向 flex，让 main 撑满剩余高度、内部 my-auto 生效。 */
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* PWA 独立窗口：滚动已在 base 层全局交给内部 ScrollArea，
+   这里无需重复设置；原生状态栏显隐切换视口高度由 100dvh 原生跟随。 */
+
+/* WCO 模式：覆盖 safe-top，使用窗口标题栏高度 */
+@media (display-mode: window-controls-overlay) {
+  :root {
+    --safe-top: 0px;
+    /* WCO 没有浏览器工具栏，让浏览器用 100% 自动跟随窗口和原生标题栏。
+       不用 dvh：切换标题栏时 dvh 可能不更新，页面会比可视区域高而产生滚动。 */
+    --app-height: 100%;
+    /* 各终端标题栏高度不同（Windows 较高、macOS 较矮），统一成变量供高度与字号共用 */
+    --wco-titlebar-height: max(env(titlebar-area-height, 0px), 2rem);
+    --wco-titlebar-x: env(titlebar-area-x, 0px);
+  }
+  [data-slot='scroll-area'] {
+    overscroll-behavior: contain;
+  }
+  /* 用 :root 提高特异性，避免后面「横屏矮窗口」规则把标题栏高度改成 2.75rem，
+     那会与系统标题栏实际高度不一致，字号也就跟着失配 */
+  :root .header-drag {
+    width: 100%;
+    height: var(--wco-titlebar-height);
+    margin-top: env(titlebar-area-y, 0px);
+    padding-top: 0;
+    background-color: #15161a;
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+  :root .header-drag::before {
+    position: absolute;
+    top: 0;
+    left: env(titlebar-area-x, 0px);
+    width: env(titlebar-area-width, 100%);
+    height: var(--wco-titlebar-height);
+    content: '';
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+  .header-drag > div:first-child {
+    top: auto;
+    bottom: 0;
+    height: 1px;
+    opacity: 0.28;
+  }
+  .header-no-drag {
+    position: relative;
+    z-index: 1;
+    color: rgba(255, 255, 255, 0.68);
+    font-family: var(--font-playful);
+    letter-spacing: 0.02em;
+    text-shadow: none;
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+  /* 桌面 PWA 的时钟是标题栏内容，字号按标题栏高度自适应：
+     矮标题栏不会被 12px 固定值撑满，高 DPI / 大字号终端也不会小到看不清。
+     11px ~ 15px 区间覆盖 Windows / macOS / Linux 的常见标题栏高度。
+     text-align 显式左对齐，避免窄窗口被移动端规则改成居中后与窗口按钮重叠。 */
+  .header-drag .header-no-drag {
+    min-width: 0;
+    padding-inline: calc(var(--wco-titlebar-x) + 0.75rem) 0.75rem;
+    font-size: clamp(0.6875rem, calc(var(--wco-titlebar-height) * 0.42), 0.9375rem);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    color: rgba(255, 255, 255, 0.55);
+    text-align: left;
+  }
+}
+
+@layer base {
+  html {
+    width: 100%;
+    height: 100%;
+    /* html 用 min-height 兜底：即使实测值偏小也能继续撑开，底部不露系统黑底 */
+    min-height: 100%;
+    min-height: var(--app-height);
+    margin: 0;
+    padding: 0;
+  }
+
+  body,
+  #app,
+  #root {
+    width: 100%;
+    /* body 需要确定高度，ScrollArea 的 h-full 才有参照，保证一屏布局。
+       高度只认 --app-height：JS 实测值是唯一基准。
+       再叠 100dvh / -webkit-fill-available 会让 body 取到「更大的那个」，
+       iOS 主屏里 dvh 与真实可用高度不一致时，页面就比视口多出一截，
+       底部内容被推到屏幕外，必须手动拉一下才铺满。 */
+    height: var(--app-height);
+    min-height: var(--app-height);
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 页面固定为一屏，滚动只发生在内部 ScrollArea。
+     桌面端锁定文档级滚动；触摸设备放开——iOS 的橡皮筋回弹是文档级的，
+     overflow:hidden 会把它整个禁掉，而一屏布局下内部容器没有滚动余量、
+     同样不产生回弹，导致移动端完全没有弹性手感。
+     高度由 --app-height(100dvh) 原生跟随视口，键盘收起后自动恢复；
+     app-height.js 只在 focusout / visualViewport 回调里复位残留滚动。 */
+  html,
+  body {
+    overflow: hidden;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    html,
+    body {
+      overflow: visible;
+    }
+  }
+
+  /* 关闭 iOS Safari 横屏文字自动放大，避免同一字号在不同终端大小不一 */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* 只保留滚动，禁用双击缩放等浏览器手势 */
+    touch-action: manipulation;
+    /* iOS Safari 的玻璃工具栏以页面底色为底：底色需铺在 html 画布上，
+       取壁纸顶部实测色调，顶部工具栏才能与页面背景自然衔接 */
+    background-color: var(--site-base);
+    background-image: radial-gradient(23rem 23rem at 70% 30%, hsla(0, 0%, 100%, .2), hsla(0, 0%, 100%, 0)), linear-gradient(#22252b 20rem, #15161a 62rem);
+    background-blend-mode: overlay, normal;
+    background-repeat: no-repeat;
+    /* 不用 background-attachment: fixed：iOS 上不支持这个值（会被当作 scroll），
+       保留它反而让部分 WebKit 版本把渐变限制在元素盒内。
+       根元素背景会传播到 canvas 铺满视口，背景色兜底与渐变末端一致，底部无断层。 */
+  }
+
+  .ui-transition * {
+    @apply transition-colors;
+  }
+
+  body {
+    /* 必须透明：DetroitBackground 是 z-[-1]，body 若有不透明背景会盖住它。
+       安全区黑带由背景容器自身延伸覆盖，不靠 body 底色兜底。 */
+    background: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    @apply font-sans text-foreground flex flex-col;
+  }
+}
+
+.detroit-background {
+  --pointer-x: 0;
+  --pointer-y: 0;
+  --parallax-left-x: clamp(1.75rem, 3vw, 2.75rem);
+  --parallax-left-y: clamp(1.125rem, 1.8vw, 1.75rem);
+  --parallax-right-x: clamp(-3.5rem, -4vw, -2rem);
+  --parallax-right-y: clamp(-2.25rem, -2.4vw, -1.25rem);
+  --parallax-line-x: clamp(0.75rem, 1.5vw, 1.25rem);
+  --parallax-line-y: clamp(0.5rem, 1vw, 0.875rem);
+  position: fixed;
+  z-index: -1;
+  /* 尺寸用大视口单位，不再用 inset:0 跟布局视口走：
+     iOS 主屏的布局视口在系统色带 / 工具栏下会比物理屏幕矮一截，
+     fixed 背景跟着 inset 就只画到那里，底部剩一条没绘制的深色空区，
+     要等页面滚动触发重绘才补上（表现为「下拉一下才全屏」）。
+     100vh / 100lvh 是工具栏隐藏后的大视口高度，是常量、不随视口抖动，
+     多出的部分被视口裁掉，不会产生滚动。 */
+  top: calc(-1 * var(--safe-top));
+  left: calc(-1 * var(--safe-left));
+  width: calc(100% + var(--safe-left) + var(--safe-right));
+  height: calc(100vh + var(--safe-top) + var(--safe-bottom));
+  height: calc(100lvh + var(--safe-top) + var(--safe-bottom));
+  overflow: hidden;
+  background: var(--site-base);
+  isolation: isolate;
+  contain: strict;
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+
+.detroit-background__haze,
+.detroit-background__scene,
+.detroit-background__vignette {
+  position: absolute;
+  inset: 0;
+}
+
+.detroit-background__haze {
+  inset: -12%;
+  background:
+    radial-gradient(ellipse at 8% 42%, rgba(239, 72, 38, 0.34), transparent 29%),
+    radial-gradient(ellipse at 23% 62%, rgba(255, 145, 72, 0.17), transparent 25%),
+    radial-gradient(ellipse at 72% 38%, rgba(29, 102, 178, 0.43), transparent 38%),
+    radial-gradient(ellipse at 88% 78%, rgba(16, 56, 105, 0.34), transparent 32%),
+    linear-gradient(118deg, #211b1c 0%, #17191e 38%, #111b29 72%, #0c121c 100%);
+}
+
+.detroit-background__scene {
+  filter: blur(6px);
+  opacity: 0.9;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.detroit-background__scene--left {
+  right: auto;
+  width: 68vw;
+  transform: translate3d(calc(var(--pointer-x) * var(--parallax-left-x)), calc(var(--pointer-y) * var(--parallax-left-y)), 0);
+}
+
+.detroit-background__scene--right {
+  left: auto;
+  width: 92vw;
+  transform: translate3d(calc(var(--pointer-x) * var(--parallax-right-x)), calc(var(--pointer-y) * var(--parallax-right-y)), 0);
+}
+
+.detroit-background__building,
+.detroit-background__lights,
+.detroit-background__screen {
+  position: absolute;
+}
+
+.detroit-background__building {
+  background: linear-gradient(100deg, rgba(9, 12, 17, 0.96), rgba(22, 23, 28, 0.78));
+  box-shadow: 0 0 5rem rgba(0, 0, 0, 0.48);
+}
+
+.detroit-background__building--left-back {
+  top: -8%;
+  left: 7%;
+  width: 30%;
+  height: 80%;
+  clip-path: polygon(0 8%, 72% 0, 100% 13%, 91% 100%, 0 100%);
+  opacity: 0.72;
+}
+
+.detroit-background__building--left-front {
+  top: 17%;
+  left: 27%;
+  width: 28%;
+  height: 94%;
+  background: linear-gradient(105deg, rgba(13, 14, 19, 0.98), rgba(37, 26, 27, 0.82));
+  clip-path: polygon(8% 0, 100% 7%, 88% 100%, 0 93%);
+}
+
+.detroit-background__building--right {
+  top: -14%;
+  right: -2%;
+  width: 66%;
+  height: 92%;
+  background: linear-gradient(115deg, rgba(9, 16, 27, 0.95), rgba(15, 31, 52, 0.66));
+  clip-path: polygon(17% 0, 100% 8%, 100% 100%, 0 91%, 7% 47%);
+}
+
+.detroit-background__lights {
+  mix-blend-mode: screen;
+  filter: blur(2px);
+}
+
+.detroit-background__lights--left {
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 100, 54, 0.88), rgba(255, 67, 35, 0.28)),
+    linear-gradient(rgba(255, 179, 112, 0.74), rgba(255, 112, 55, 0.2)),
+    linear-gradient(rgba(255, 76, 49, 0.7), rgba(255, 47, 33, 0.16));
+  background-position: 12% 22%, 38% 43%, 63% 66%;
+  background-size: 1.3rem 2.1rem, 2.6rem 3.8rem, 1rem 1.5rem;
+  clip-path: polygon(3% 10%, 52% 0, 61% 36%, 48% 100%, 17% 89%, 0 48%);
+  opacity: 0.72;
+}
+
+.detroit-background__lights--right {
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(80, 151, 224, 0.55), rgba(40, 97, 169, 0.1)),
+    linear-gradient(rgba(122, 188, 235, 0.38), rgba(58, 122, 189, 0.08));
+  background-position: 65% 24%, 83% 58%;
+  background-size: 2.2rem 3.2rem, 1.1rem 2.4rem;
+  clip-path: polygon(32% 5%, 94% 16%, 100% 83%, 61% 100%, 22% 80%);
+  opacity: 0.36;
+}
+
+.detroit-background__screen {
+  top: 15%;
+  right: 3%;
+  width: 38%;
+  height: 58%;
+  border: 1px solid rgba(108, 163, 214, 0.12);
+  border-radius: 0.8rem;
+  background:
+    radial-gradient(ellipse at 64% 36%, rgba(67, 126, 184, 0.18), transparent 48%),
+    linear-gradient(145deg, rgba(10, 21, 35, 0.86), rgba(13, 25, 41, 0.42));
+  box-shadow: inset 0 0 4rem rgba(2, 8, 17, 0.62), 0 0 3rem rgba(13, 53, 91, 0.15);
+  transform: perspective(80rem) rotateY(-8deg) rotateX(2deg);
+  opacity: 0.58;
+}
+
+.detroit-background__linework {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.3;
+  filter: blur(0.7px);
+  mix-blend-mode: screen;
+  transform: translate3d(calc(var(--pointer-x) * var(--parallax-line-x)), calc(var(--pointer-y) * var(--parallax-line-y)), 0);
+  will-change: transform;
+}
+
+.detroit-background__vignette {
+  background:
+    radial-gradient(ellipse at 52% 45%, transparent 28%, rgba(5, 8, 13, 0.2) 70%, rgba(5, 8, 13, 0.56) 100%),
+    linear-gradient(180deg, rgba(8, 10, 14, 0.12), transparent 30%, transparent 72%, rgba(8, 10, 14, 0.36));
+}
+
+@media (max-width: 640px) {
+  .detroit-background {
+    --parallax-left-x: 1.5rem;
+    --parallax-left-y: 1rem;
+    --parallax-right-x: -2rem;
+    --parallax-right-y: -1.375rem;
+    --parallax-line-x: 0.625rem;
+    --parallax-line-y: 0.5rem;
+  }
+
+  .detroit-background__haze {
+    background:
+      radial-gradient(ellipse at 2% 38%, rgba(239, 72, 38, 0.4), transparent 40%),
+      radial-gradient(ellipse at 88% 44%, rgba(29, 102, 178, 0.48), transparent 49%),
+      linear-gradient(145deg, #211b1c 0%, #17191e 42%, #101b29 100%);
+  }
+
+  .detroit-background__scene--left {
+    left: -46vw;
+    width: 112vw;
+  }
+
+  .detroit-background__scene--right {
+    right: -56vw;
+    width: 138vw;
+  }
+
+  .detroit-background__screen {
+    right: -4%;
+    width: 54%;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .detroit-background__haze,
+  .detroit-background__scene,
+  .detroit-background__linework {
+    will-change: auto;
+  }
+
+  .detroit-background__scene {
+    filter: blur(4px);
+  }
+
+  .detroit-background__building {
+    box-shadow: none;
+  }
+
+  .detroit-background__lights {
+    filter: none;
+  }
+
+  .detroit-background__linework {
+    opacity: 0.24;
+    filter: none;
+  }
+}
+
+html.preload-skip #site-preloader {
+  display: none;
+}
+
+html.preload-skip .profile-reveal {
+  animation: none;
+}
+
+html.preload-skip .home-stack *,
+html.preload-skip header *,
+html.preload-skip footer * {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+.footer-line {
+  background-image: linear-gradient(90deg, rgba(55, 239, 249, 0.22), rgba(0, 145, 228, 0.1), rgba(100, 198, 244, 0.22), rgba(60, 60, 60, 0.08));
+}
+
+/* 页脚交互高亮：鼠标设备用 hover，触屏用 active 即时反馈，
+   避免触屏点击后 :hover 粘滞导致高亮一直不消失。 */
+@media (hover: hover) {
+  .footer-credit:hover .footer-credit-label { color: var(--accent-ink); }
+  .footer-credit:hover .footer-credit-brand { color: var(--accent-ink-strong); }
+  .footer-text a:hover { color: var(--accent-ink-strong); }
+  .footer-text p:hover { color: var(--accent-ink); }
+}
+
+@media (hover: none) {
+  .footer-credit:active .footer-credit-label { color: var(--accent-ink); }
+  .footer-credit:active .footer-credit-brand { color: var(--accent-ink-strong); }
+  .footer-text a:active { color: var(--accent-ink-strong); }
+  .footer-text p:active { color: var(--accent-ink); }
+}
+
+.profile-line {
+  background-image: linear-gradient(to right, rgb(55, 239, 249), rgb(0, 145, 228), rgb(100, 198, 244), rgb(100, 192, 236));
+}
+
+.profile-title {
+  font-size: clamp(1.375rem, 1rem + 1.2vmin, 1.75rem) !important;
+  padding-inline: clamp(0.25rem, 4vw, 1rem);
+  white-space: nowrap;
+}
+
+.profile-reveal {
+  width: var(--profile-size);
+  height: var(--profile-size);
+  animation: profile-reveal 0.22s ease-out both;
+}
+
+@keyframes profile-reveal {
+  from {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    width: var(--profile-size);
+    height: var(--profile-size);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-reveal {
+    animation: none;
+  }
+}
+
+.profile-description {
+  max-width: calc(100vw - 1rem);
+  min-width: min(245.47px, calc(100vw - 1rem));
+  white-space: nowrap;
+}
+
+/* 自动化环境（部署截图）显示静态完整文案，隐藏打字机版本 */
+.profile-description-static {
+  display: none;
+}
+
+html.preload-skip .profile-description-static {
+  display: flex;
+}
+
+html.preload-skip .profile-description > h2 {
+  display: none;
+}
+
+/* -webkit-touch-callout 只有 WebKit 系实现，Chromium 不认这个属性，会整条丢弃并在
+   DevTools 里标成无效值。用 @supports 圈住后 Chromium 根本看不到这两条声明，
+   iOS / macOS Safari 侧的长按菜单抑制行为与原来完全一致。 */
+@supports (-webkit-touch-callout: none) {
+  body,
+  body * {
+    -webkit-touch-callout: none;
+  }
+
+  body input,
+  body textarea,
+  body select,
+  body [contenteditable='true'],
+  body [contenteditable=''] {
+    -webkit-touch-callout: default;
+  }
+}
+
+body,
+body * {
+  user-select: none !important;
+}
+
+body input,
+body textarea,
+body select,
+body [contenteditable='true'],
+body [contenteditable=''] {
+  user-select: text !important;
+}
+
+/* 已全局禁用 Tab 导航；从地址栏按 Tab 进入页面时浏览器不会把按键事件交给页面，
+   焦点框仍会出现，这里把默认 outline 与 Tailwind ring 一并关闭。 */
+:focus,
+:focus-visible {
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-inset-ring-shadow: 0 0 #0000 !important;
+}
+
+/* 站内弹窗：宽度按视口留边，高度随 dvh 收缩，内容区自适应滚动。 */
+.site-dialog-content {
+  --site-dialog-gutter: clamp(1rem, 5vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(28rem, calc(100dvw - var(--site-dialog-gutter) * 2));
+  max-width: min(28rem, calc(100dvw - var(--site-dialog-gutter) * 2));
+  max-height: calc(
+    var(--app-height) - max(var(--site-dialog-gutter), var(--safe-top)) -
+      max(var(--site-dialog-gutter), var(--safe-bottom))
+  );
+  overflow: hidden;
+}
+
+.site-dialog-content [data-slot='dialog-close'] {
+  top: clamp(0.5rem, 3vw, 1rem);
+  right: clamp(0.5rem, 3vw, 1rem);
+}
+
+.site-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(1rem, 5vw, 1.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 手机端改为从下方轻微上浮，避免弹窗在屏幕中央「啪」地出现 */
+@media (width < 40rem) and (prefers-reduced-motion: no-preference) {
+  .site-dialog-content[data-state='open'] {
+    animation: site-dialog-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes site-dialog-enter {
+    from {
+      opacity: 0;
+      /* 居中用的是 translate 属性，这里用 transform 叠加位移，避免覆盖居中 */
+      transform: translateY(1.75rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+.site-dialog-body [data-slot='dialog-title'] {
+  font-size: clamp(1.0625rem, 4.5vw, 1.25rem);
+}
+
+.site-dialog-body [data-slot='dialog-description'] {
+  font-size: clamp(0.8125rem, 3.5vw, 0.875rem);
+  line-height: 1.5;
+}
+
+.contact-dialog-form {
+  margin-top: clamp(0.75rem, 3vh, 1.25rem);
+}
+
+.contact-dialog-form > * + * {
+  margin-top: clamp(0.625rem, 2.5vh, 1rem);
+}
+
+.contact-dialog-form textarea {
+  min-height: clamp(5.5rem, 20dvh, 8rem);
+  max-height: 32dvh;
+}
+
+/* 横屏手机 / 很矮的窗口：进一步压缩留白与输入区高度 */
+@media (max-height: 30rem) {
+  .site-dialog-body {
+    padding: clamp(0.625rem, 3vw, 1rem);
+  }
+
+  .contact-dialog-form {
+    margin-top: 0.625rem;
+  }
+
+  .contact-dialog-form > * + * {
+    margin-top: 0.5rem;
+  }
+
+  .contact-dialog-form textarea {
+    min-height: 4.5rem;
+    max-height: 8rem;
+  }
+}
+
+/* 手机窄屏：只调整颜色令牌与个别排版，视觉层级与桌面端保持一致 */
+@media (width < 40rem) {
+  :root {
+    /* iOS 屏幕亮度高、字号偏大，统一下调透明度以贴近电脑端的观感 */
+    --text-time-color: rgba(255, 255, 255, 0.45);
+    --text-footer-color: rgba(255, 255, 255, 0.16);
+    --text-footer-link-color: rgba(255, 255, 255, 0.24);
+  }
+
+  .header-no-drag {
+    width: max-content;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+    padding-inline: clamp(0.25rem, 2vw, 0.5rem);
+    text-align: center;
+  }
+
+  .profile-description {
+    min-width: min(245.47px, calc(100vw - 1rem));
+  }
+
+  .profile-description > h2 {
+    flex-shrink: 0;
+    font-size: clamp(0.9375rem, 4.2vw, 1rem) !important;
+    white-space: nowrap;
+  }
+}
+
+/* 横屏手机 / 很矮的窗口：压缩页头、头像与页脚，让主内容一屏可见 */
+@media (orientation: landscape) and (max-height: 32rem) {
+  :root {
+    --profile-size: clamp(6rem, calc(var(--viewport-height) * 0.28), 8rem);
+  }
+
+  .header-drag {
+    height: 2.75rem;
+  }
+
+  .home-stack {
+    gap: 0.5rem;
+    padding-block: 0.25rem;
+  }
+
+  .footer {
+    height: 3.25rem;
+  }
+}
+
+/* 页头时间：移动端 20px、桌面端 15px */
+.header-time {
+  font-size: 20px;
+}
+
+@media (min-width: 640px) {
+  .header-time {
+    font-size: 15px;
+  }
+}
+
+.flex-center {
+  @apply flex items-center justify-center;
+}
+
+.text-shadow-soft {
+  text-shadow: rgba(6, 7, 25, 0.32) 0.05em 0.05em 0;
+}
+
+.typing-cursor::after {
+  animation: cursor-fade-out 0.3s ease infinite alternate-reverse;
+
+  @apply block h-full w-[1.67px] border-[#528bff] bg-[#528bff] content-[''];
+}
+
+@keyframes cursor-fade-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/*
+ * 细滑动条：适配悬浮面板类小尺寸滚动容器（当前使用方：音乐胶囊 · 歌单）。
+ * Firefox 走 scrollbar-width/scrollbar-color，Chromium/WebKit 走 ::-webkit-scrollbar 伪元素；
+ * 两者同时写，不依赖 -moz- 前缀。track 保持透明，thumb 靠黑背景上的白色低不透明度区分，
+ * hover/active 提升亮度；圆角拉满避免 “方框” 观感。
+ */
+.scrollbar-slim {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.scrollbar-slim::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-slim::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-slim::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.scrollbar-slim::-webkit-scrollbar-thumb:hover,
+.scrollbar-slim::-webkit-scrollbar-thumb:active {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.scrollbar-slim::-webkit-scrollbar-corner {
+  background: transparent;
+}

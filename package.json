@@ -1,0 +1,44 @@
+{
+  "name": "personal-site-nextjs",
+  "version": "1.0.0",
+  "private": true,
+  "license": "BSD-3-Clause",
+  "browserslist": [
+    "chrome >= 125",
+    "edge >= 125",
+    "firefox >= 126",
+    "safari >= 17.5",
+    "ios >= 17.5",
+    "and_chr >= 125"
+  ],
+  "overrides": {
+    "postcss": "$postcss"
+  },
+  "scripts": {
+    "dev": "bun run --bun next dev",
+    "build": "bun run --bun next build",
+    "start": "bun run --bun next start",
+    "type:check": "bun run --bun tsc --noEmit",
+    "lint": "bun run --bun eslint .",
+    "lint:fix": "bun run --bun eslint . --fix"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@serwist/turbopack": "^9.6.0",
+    "@tailwindcss/postcss": "^4.1.13",
+    "@types/bun": "^1.4.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "postcss": "^8.5.6",
+    "serwist": "^9.6.0",
+    "tailwindcss": "^4.1.13",
+    "typescript": "^5.9.2"
+  }
+}

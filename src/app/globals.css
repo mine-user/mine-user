@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import "../styles/normalize.css";
+@import "../styles/tw-animate.css";
+@import "../styles/tailwind-theme.css";
+@import "../styles/index.css";
+
+@source "../**/*.{ts,tsx}";
+/* 内置的第三方源码副本里全是类名字面量（tailwind-merge 的配置表就是上千条工具类），
+   自动内容扫描会把它们当成模板，凭空生成几十条没人用的 utility；比对基线时
+   CSS 从 70221 B 涨到 82199 B。这两行把它们排除在扫描之外。 */
+@source not "../vendor/**";
+@source not "../../tooling/**";

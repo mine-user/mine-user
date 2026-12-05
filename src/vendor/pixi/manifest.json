@@ -1,0 +1,254 @@
+[
+  {
+    "name": "@pixi/app",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "app",
+    "kind": "pixi"
+  },
+  {
+    "name": "@pixi/constants",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "constants",
+    "kind": "pixi"
+  },
+  {
+    "name": "@pixi/core",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "core",
+    "kind": "pixi"
+  },
+  {
+    "name": "@pixi/display",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "display",
+    "kind": "pixi"
+  },
+  {
+    "name": "@pixi/extensions",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "extensions",
+    "kind": "pixi"
+  },
+  {
+    "name": "@pixi/interaction",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "interaction",
+    "kind": "pixi"
+  },
+  {
+    "name": "@pixi/math",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "math",
+    "kind": "pixi"
+  },
+  {
+    "name": "@pixi/runner",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "runner",
+    "kind": "pixi"
+  },
+  {
+    "name": "@pixi/settings",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "settings",
+    "kind": "pixi"
+  },
+  {
+    "name": "@pixi/ticker",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "ticker",
+    "kind": "pixi"
+  },
+  {
+    "name": "@pixi/utils",
+    "version": "6.5.10",
+    "license": "MIT",
+    "flat": "utils",
+    "kind": "pixi"
+  },
+  {
+    "name": "@types/earcut",
+    "version": "2.1.4",
+    "license": "MIT",
+    "flat": "types-earcut",
+    "kind": "types"
+  },
+  {
+    "name": "@types/offscreencanvas",
+    "version": "2019.7.3",
+    "license": "MIT",
+    "flat": "types-offscreencanvas",
+    "kind": "types"
+  },
+  {
+    "name": "call-bind-apply-helpers",
+    "version": "1.0.2",
+    "license": "MIT",
+    "flat": "call-bind-apply-helpers",
+    "kind": "runtime"
+  },
+  {
+    "name": "call-bound",
+    "version": "1.0.4",
+    "license": "MIT",
+    "flat": "call-bound",
+    "kind": "runtime"
+  },
+  {
+    "name": "dunder-proto",
+    "version": "1.0.1",
+    "license": "MIT",
+    "flat": "dunder-proto",
+    "kind": "runtime"
+  },
+  {
+    "name": "earcut",
+    "version": "2.2.4",
+    "license": "ISC",
+    "flat": "earcut",
+    "kind": "runtime"
+  },
+  {
+    "name": "es-define-property",
+    "version": "1.0.1",
+    "license": "MIT",
+    "flat": "es-define-property",
+    "kind": "runtime"
+  },
+  {
+    "name": "es-errors",
+    "version": "1.3.0",
+    "license": "MIT",
+    "flat": "es-errors",
+    "kind": "runtime"
+  },
+  {
+    "name": "es-object-atoms",
+    "version": "1.1.2",
+    "license": "MIT",
+    "flat": "es-object-atoms",
+    "kind": "runtime"
+  },
+  {
+    "name": "eventemitter3",
+    "version": "3.1.2",
+    "license": "MIT",
+    "flat": "eventemitter3",
+    "kind": "runtime"
+  },
+  {
+    "name": "function-bind",
+    "version": "1.1.2",
+    "license": "MIT",
+    "flat": "function-bind",
+    "kind": "runtime"
+  },
+  {
+    "name": "get-intrinsic",
+    "version": "1.3.0",
+    "license": "MIT",
+    "flat": "get-intrinsic",
+    "kind": "runtime"
+  },
+  {
+    "name": "get-proto",
+    "version": "1.0.1",
+    "license": "MIT",
+    "flat": "get-proto",
+    "kind": "runtime"
+  },
+  {
+    "name": "gopd",
+    "version": "1.2.0",
+    "license": "MIT",
+    "flat": "gopd",
+    "kind": "runtime"
+  },
+  {
+    "name": "has-symbols",
+    "version": "1.1.0",
+    "license": "MIT",
+    "flat": "has-symbols",
+    "kind": "runtime"
+  },
+  {
+    "name": "hasown",
+    "version": "2.0.4",
+    "license": "MIT",
+    "flat": "hasown",
+    "kind": "runtime"
+  },
+  {
+    "name": "math-intrinsics",
+    "version": "1.1.0",
+    "license": "MIT",
+    "flat": "math-intrinsics",
+    "kind": "runtime"
+  },
+  {
+    "name": "object-inspect",
+    "version": "1.14.0",
+    "license": "MIT",
+    "flat": "object-inspect",
+    "kind": "runtime"
+  },
+  {
+    "name": "punycode",
+    "version": "1.4.1",
+    "license": "MIT",
+    "flat": "punycode",
+    "kind": "runtime"
+  },
+  {
+    "name": "qs",
+    "version": "6.17.1",
+    "license": "BSD-3-Clause",
+    "flat": "qs",
+    "kind": "runtime"
+  },
+  {
+    "name": "side-channel",
+    "version": "1.1.1",
+    "license": "MIT",
+    "flat": "side-channel",
+    "kind": "runtime"
+  },
+  {
+    "name": "side-channel-list",
+    "version": "1.0.1",
+    "license": "MIT",
+    "flat": "side-channel-list",
+    "kind": "runtime"
+  },
+  {
+    "name": "side-channel-map",
+    "version": "1.0.1",
+    "license": "MIT",
+    "flat": "side-channel-map",
+    "kind": "runtime"
+  },
+  {
+    "name": "side-channel-weakmap",
+    "version": "1.0.2",
+    "license": "MIT",
+    "flat": "side-channel-weakmap",
+    "kind": "runtime"
+  },
+  {
+    "name": "url",
+    "version": "0.11.4",
+    "license": "MIT",
+    "flat": "url",
+    "kind": "runtime"
+  }
+]
