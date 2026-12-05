@@ -10,7 +10,7 @@
 - **联系表单**：react-hook-form + zod 校验，POST JSON Webhook 通知，带 IP 限流与蜜罐反滥用
 - **打赏**：微信支付、支付宝、PayPal，无状态订单令牌，扫码/跳转支付、回调验签通知站长
 - **PWA**：可安装、离线页与静态资源缓存，适配 iOS 主屏幕与桌面 WCO
-- **音乐胶囊**：右下角悬浮播放器，支持本地曲目与在线歌单（网易云 / QQ / 酷狗 / 酷我 / 咪咕）、会员曲目按需解析与跨平台找源、同步 LRC 歌词、列表循环 / 单曲循环 / 随机播放
+- **音乐胶囊**：右下角悬浮播放器，支持本地曲目与内嵌 LRC 歌词、列表循环 / 单曲循环 / 随机播放，不连接在线音乐平台
 - **统计**：Umami 自建统计（隐私友好），Vercel 部署时额外注入 Vercel Analytics
 - **SEO**：Metadata API、robots.ts、sitemap.ts、OG 分享图与结构化数据
 
@@ -102,7 +102,7 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 | `cdn.ts` | `SITE_CDN_CACHE` | CDN 缓存策略 |
 | `pwa.ts` | `SITE_PWA` | SW 路径、主题色、注册行为、CSP 白名单 |
 | `browser.ts` | `SITE_BROWSER_MINIMUMS` | 浏览器最低版本 |
-| `music.ts` | `SITE_MUSIC_PLAYLIST` | 音乐胶囊公开配置 |
+| `music.ts` | `SITE_MUSIC_TRACKS` | 本地音乐胶囊曲目配置 |
 
 **公开信息进文件，密钥进环境变量**。`src/config/site` 会被客户端组件引用，切勿写入任何密钥。图片只允许在 `assets.ts` 里 import：该文件不进客户端 bundle，也不进 `sw.ts` 的依赖链（`pwa.ts` 必须保持零静态资源）。
 
@@ -135,15 +135,7 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 
 ### 音乐胶囊
 
-音乐胶囊的全部公开配置集中在 `src/config/site/music.ts`。浏览器不直连任何音乐平台，资源解析统一在服务端完成，前端只拿到 HTTPS 音链、封面与歌词。
-
-| 导出 | 类型 | 说明 |
-|------|------|------|
-| `SITE_MUSIC_TRACKS` | `readonly MusicTrack[]` | 本地曲目列表；配置在线歌单后会被在线歌单覆盖 |
-| `SITE_MUSIC_PLAYLIST` | `MusicPlaylistSource` | 在线歌单来源：平台 / 资源类型 / 资源 ID |
-| `SITE_MUSIC_API_BASE` | `string` | 外部 Meting API 地址，留空即用项目内置解析 |
-| `SITE_MUSIC_QUALITIES` | `readonly number[]` | 原平台音质降级顺序，默认 320 / 192 / 128 kbps |
-| `SITE_MUSIC_FALLBACK` | `MusicFallbackConfig` | 受限曲目的跨平台找源开关与平台顺序 |
+音乐胶囊只播放 `src/config/site/music.ts` 中配置的本地曲目，不调用音乐平台、会员识别或在线歌词服务。
 
 #### 本地曲目
 
@@ -152,89 +144,21 @@ export const SITE_MUSIC_TRACKS: readonly MusicTrack[] = [
   {
     title: '曲目标题',
     artist: '歌手',
-    src: 'https://cdn.example.com/music/example.mp3',
-    cover: 'https://cdn.example.com/music/example.jpg',
-    lyricId: undefined,
+    src: '/music/example.mp3',
+    cover: '/music/example.jpg',
     lyrics: '[00:00.00]第一行歌词',
   },
 ];
 ```
 
-- `src` / `cover` 需为可直接访问的 URL；同源文件请由自己提供静态托管路径并填完整地址；
+- `src` / `cover` 使用 `public/music/` 下的同源静态文件；
 - `cover` 留空时播放器显示默认音符图标；
-- `lyrics` 填 LRC 原文后无需联网取歌词；`lyricId` 用于在线取歌词（对应平台的歌词 ID）。
-
-#### 在线歌单
-
-```ts
-export const SITE_MUSIC_PLAYLIST: MusicPlaylistSource = {
-  server: 'netease', // netease | tencent | kugou | kuwo | migu
-  type: 'playlist', // song | playlist | album | artist | search
-  id: '8152976493',
-};
-```
-
-| 平台 | `server` | 实现方式 |
-|------|----------|----------|
-| 网易云音乐 | `netease` | 内置 `@meting/core` 自建解析 |
-| QQ 音乐 | `tencent` | 内置 `@meting/core` 自建解析 |
-| 酷狗音乐 | `kugou` | 内置 `@meting/core` 自建解析 |
-| 酷我音乐 | `kuwo` | 内置 `@meting/core` 自建解析 |
-| 咪咕音乐 | `migu` | 项目内服务端适配器 `src/features/music/server/migu.ts` |
-
-> 百度音乐已移除，不再支持。
-
-`id` 取自对应平台的分享链接：`playlist` 用歌单 ID、`song` 用歌曲 ID、`album` 用专辑 ID、`artist` 用歌手 ID、`search` 用搜索关键词。单次最多取 40 首。
-
-#### 会员歌曲与跨平台找源
-
-原平台没有返回音链的歌曲不会从列表中消失，而是保留并显示 `会员`。使用项目内置解析时，点击后播放器才请求 `/api/music/track`：先按配置的音质顺序重试原平台，再依次到 QQ、酷狗、咪咕搜索同名歌曲，优先使用同歌手的原唱，匹配到不同版本时才允许替代录音。跨平台音源会显示 `替代源`；所有平台都无可用音源时提示原因并暂停，不会卡在加载状态。
-
-可在 `src/config/site/music.ts` 调整策略：
-
-```ts
-export const SITE_MUSIC_QUALITIES: readonly number[] = [320, 192, 128];
-
-export const SITE_MUSIC_FALLBACK: MusicFallbackConfig = {
-  enabled: true,
-  servers: ['tencent', 'kugou', 'migu'], // 按顺序尝试
-};
-```
-
-跨平台匹配不能保证每首歌都有可用录音。需要播放原平台会员歌曲时，最可靠的方式仍是配置带有合法账号登录态的平台 Cookie；`METING_*_COOKIE` 只在服务端使用，不会下发给浏览器。
-
-#### 咪咕音乐
-
-咪咕对接基于非官方协议，代码在 `src/features/music/server/migu.ts`（协议参考 MIT 项目 Domdkw/miguMusic-api-enhanced 后独立实现）：**不安装第三方 SDK，也不依赖外部 API 服务**。支持歌单 / 单曲 / 专辑 / 歌手 / 搜索五类资源，匿名态解析音链与 LRC 歌词；请求带单请求 10 秒、总预算 25 秒的超时，限制响应体大小与并发数，音链只接受 HTTPS 且保留签名参数。
+- `lyrics` 填 LRC 原文后无需联网取歌词；
+- 当前没有配置本地曲目时，音乐胶囊不渲染。
 
 #### 歌词
 
-点击播放器的歌词按钮展开同步歌词面板：LRC 按时间戳逐行高亮并自动滚动。歌词在面板打开时才请求 `/api/music/lyrics?id=<lyricId>&server=<歌单平台>`（平台取 `SITE_MUSIC_PLAYLIST.server`），结果按「平台 + 歌词 ID」缓存，切回已加载的歌曲不重复拉取。
-
-#### 接口
-
-| 路由 | 参数 | 说明 |
-|------|------|------|
-| `GET /api/music/playlist` | `server`、`type`（默认 `playlist`）、`id` | 返回 `{ tracks }`；歌单为空或没有可解析曲目时返回 502 `EMPTY_PLAYLIST` |
-| `GET /api/music/track` | `server`、`id` | 按需解析单曲；受限曲目会尝试音质降级与跨平台找源 |
-| `GET /api/music/lyrics` | `id`、可选 `server`（默认取 `SITE_MUSIC_PLAYLIST.server`） | 返回 `{ lyric }`；无歌词返回 404 `LYRIC_NOT_FOUND` |
-
-两个接口都只在服务端解析平台资源并统一转换成播放器数据。`/api/music/playlist` 在配置了 `SITE_MUSIC_API_BASE` 时，非咪咕平台改走该外部接口；咪咕始终走项目内置适配器。
-
-#### 环境变量
-
-以下 Cookie 属于敏感信息，只走服务端环境变量，不会写进 `src/config/site`（读取入口：`src/config/env.ts` 的 `getMetingCookie`）：
-
-| 变量 | 必填 | 说明 |
-|------|------|------|
-| `METING_NETEASE_COOKIE` | 否 | 网易云 Cookie，可提高会员/受限歌曲解析成功率 |
-| `METING_TENCENT_COOKIE` | 否 | QQ 音乐 Cookie，可提高会员/受限歌曲解析成功率 |
-| `METING_KUGOU_COOKIE` | 否 | 酷狗 Cookie |
-| `METING_KUWO_COOKIE` | 否 | 酷我 Cookie |
-
-前端不会直接访问任何第三方 API，也不会接触这些 Cookie。
-
-咪咕对接基于非官方协议，仅供学习研究；音乐资源版权归原平台所有，请勿用于商业或大规模抓取。
+点击播放器的歌词按钮展开同步歌词面板；LRC 时间戳逐行高亮并自动滚动，无任何网络请求。
 
 ---
 

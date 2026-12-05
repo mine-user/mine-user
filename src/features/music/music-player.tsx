@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 import { cn } from '@/lib/utils';
 
-import { SITE_MUSIC_PLAYLIST, SITE_MUSIC_TRACKS, type MusicTrack } from '@/config/site';
+import { SITE_MUSIC_TRACKS, type MusicTrack } from '@/config/site';
 
 const STORAGE_KEY = 'site-music-index';
 const MODE_KEY = 'site-music-mode';
@@ -104,12 +104,6 @@ const IconButton: React.FC<IconButtonProps> = ({ label, className, children, ...
     </TooltipTrigger>
     <TooltipContent sideOffset={12}>{label}</TooltipContent>
   </Tooltip>
-);
-
-const LoaderIcon: React.FC = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" className="size-5 animate-spin">
-    <path d="M12 3a9 9 0 1 1-9 9" />
-  </svg>
 );
 
 const MusicIcon: React.FC<{ spinning?: boolean }> = ({ spinning }) => (
@@ -247,17 +241,13 @@ export const MusicPlayer: React.FC = () => {
   // 虚拟滞回限制封面并发请求，也避免原生懒加载触发 Edge 的 LazyLoad intervention。
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportH, setViewportH] = useState(0);
-  const [tracks, setTracks] = useState<readonly MusicTrack[]>(SITE_MUSIC_TRACKS);
-  const [playlistLoading, setPlaylistLoading] = useState(
-    SITE_MUSIC_TRACKS.length === 0 && Boolean(SITE_MUSIC_PLAYLIST),
-  );
+  const tracks = SITE_MUSIC_TRACKS;
   const [index, setIndex] = useState(() => readSavedIndex(SITE_MUSIC_TRACKS.length));
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [mode, setMode] = useState<PlayMode>(readSavedMode);
-  const [resolvingIndex, setResolvingIndex] = useState<number | undefined>(undefined);
   const [notice, setNotice] = useState<string | undefined>(undefined);
   const consecutiveFailuresRef = useRef(0);
 
@@ -267,15 +257,9 @@ export const MusicPlayer: React.FC = () => {
 
   const current = tracks[index] ?? tracks[0] ?? EMPTY_TRACK;
   const hasTrack = tracks.length > 0;
-  const currentPosition = current ? tracks.indexOf(current) : -1;
   const currentSrc = current?.src;
   const currentLyrics = current?.lyrics;
-  const currentLyricId = current?.lyricId;
-  const lyricKey = currentLyrics
-    ? `local:${current.src}`
-    : currentLyricId
-      ? `online:${SITE_MUSIC_PLAYLIST.server}:${currentLyricId}`
-      : current?.src;
+  const lyricKey = currentLyrics ? `local:${current.src}` : current?.src;
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 640px)');
@@ -287,45 +271,6 @@ export const MusicPlayer: React.FC = () => {
       media.removeEventListener('change', update);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isDesktop || !SITE_MUSIC_PLAYLIST) return;
-
-    const controller = new AbortController();
-    const params = new URLSearchParams({
-      server: SITE_MUSIC_PLAYLIST.server,
-      type: SITE_MUSIC_PLAYLIST.type,
-      id: SITE_MUSIC_PLAYLIST.id,
-    });
-
-    fetch(`/api/music/playlist?${params.toString()}`, { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error('playlist failed'))))
-      .then((data: unknown) => {
-        if (!data || typeof data !== 'object') return;
-        const loaded = (data as { tracks?: unknown }).tracks;
-        if (!Array.isArray(loaded)) return;
-
-        const nextTracks = loaded.filter(
-          (item): item is MusicTrack =>
-            Boolean(item) &&
-            typeof item === 'object' &&
-            typeof (item as MusicTrack).title === 'string' &&
-            typeof (item as MusicTrack).src === 'string',
-        );
-        if (nextTracks.length === 0) return;
-
-        setTracks(nextTracks);
-        setIndex(readSavedIndex(nextTracks.length));
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setNotice('音乐列表加载失败，请稍后刷新重试');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setPlaylistLoading(false);
-      });
-
-    return () => controller.abort();
-  }, [isDesktop]);
 
   useEffect(() => {
     if (!playing || !lyricKey) return;
@@ -347,45 +292,10 @@ export const MusicPlayer: React.FC = () => {
       return;
     }
 
-    if (!currentLyricId) {
-      setLyricLines([]);
-      setLyricsLoadedKey(lyricKey);
-      setLyricsStatus('ready');
-      return;
-    }
-
-    const controller = new AbortController();
     setLyricLines([]);
-    setLyricsStatus('loading');
-
-    const params = new URLSearchParams({
-      server: SITE_MUSIC_PLAYLIST.server,
-      id: currentLyricId,
-    });
-    fetch(`/api/music/lyrics?${params.toString()}`, {
-      signal: controller.signal,
-    })
-      .then((response) => {
-        if (response.status === 404) return { lyric: '' };
-        return response.ok
-          ? response.json()
-          : Promise.reject(new Error('lyrics failed'));
-      })
-      .then((data: unknown) => {
-        const lyric = (data as { lyric?: unknown })?.lyric;
-        const lines = typeof lyric === 'string' ? parseLrc(lyric) : [];
-        if (lines.length > 0) lyricsCacheRef.current.set(lyricKey, lines);
-        if (controller.signal.aborted) return;
-        setLyricLines(lines);
-        setLyricsLoadedKey(lyricKey);
-        setLyricsStatus('ready');
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setLyricsStatus('error');
-      });
-
-    return () => controller.abort();
-  }, [playing, currentLyrics, currentLyricId, lyricKey]);
+    setLyricsLoadedKey(lyricKey);
+    setLyricsStatus('ready');
+  }, [playing, currentLyrics, lyricKey]);
 
   const displayedLyrics = lyricsLoadedKey === lyricKey ? lyricLines : [];
   const activeLyricIndex = findActiveLyric(displayedLyrics, currentTime);
@@ -410,68 +320,13 @@ export const MusicPlayer: React.FC = () => {
     setCurrentTime(audio.currentTime);
   }, []);
 
-  /**
-   * 受限歌曲按需解析：先试原平台（配置了平台 Cookie 时可直接解锁），
-   * 仍取不到音源时服务端会跨平台找同名可播版本。解析成功就把音源写回列表。
-   */
-  const resolveTrackAt = useCallback(
-    async (targetIndex: number): Promise<boolean> => {
-      const track = tracks[targetIndex];
-      if (!track) return false;
-      if (track.src) return true;
-      if (!track.ref) return false;
-
-      setResolvingIndex(targetIndex);
-      try {
-        const params = new URLSearchParams({ server: track.ref.server, id: track.ref.id });
-        const response = await fetch(`/api/music/track?${params.toString()}`);
-        if (!response.ok) return false;
-
-        const data = (await response.json()) as { track?: MusicTrack };
-        const resolved = data.track;
-        if (!resolved?.src) return false;
-
-        setTracks((previous) =>
-          previous.map((item, position) =>
-            position === targetIndex
-              ? { ...item, ...resolved, restricted: undefined }
-              : item,
-          ),
-        );
-        return true;
-      } catch {
-        return false;
-      } finally {
-        setResolvingIndex(undefined);
-      }
-    },
-    [tracks],
-  );
-
   const switchTrack = useCallback(
     (nextIndex: number, autoplay: boolean) => {
       if (tracks.length === 0) return;
       const normalized = ((nextIndex % tracks.length) + tracks.length) % tracks.length;
 
-      // 同一首（点到当前行）：src 不会变，[current?.src] 效应不会重跑，
-      // 必须手动接同一下行逻辑，避免乐观 playing 与真实 audio 状态失同步。
       if (normalized === index) {
         const audio = audioRef.current;
-        const target = tracks[normalized];
-        if (target && !target.src) {
-          pendingPlayRef.current = true;
-          setPlaying(true);
-          void resolveTrackAt(normalized).then((resolved) => {
-            if (resolved) {
-              setNotice(undefined);
-              return;
-            }
-            pendingPlayRef.current = false;
-            setPlaying(false);
-            setNotice('该歌曲为平台会员专享，暂无可播放音源');
-          });
-          return;
-        }
         if (audio && autoplay && audio.paused) {
           setPlaying(true);
           void audio.play().catch(() => syncPlayingFromMedia(audio));
@@ -486,26 +341,11 @@ export const MusicPlayer: React.FC = () => {
       setIndex(normalized);
       setCurrentTime(0);
       setDuration(0);
-
-      // 目标曲目没有音源（会员专享）：仅在请求播放时按需解析，
-      // 暂停状态下切歌只选中曲目，不提前触发跨平台搜索。
-      const target = tracks[normalized];
-      if (autoplay && target && !target.src) {
-        void resolveTrackAt(normalized).then((resolved) => {
-          if (resolved) {
-            setNotice(undefined);
-            return;
-          }
-          pendingPlayRef.current = false;
-          setPlaying(false);
-          setNotice('该歌曲为平台会员专享，暂无可播放音源');
-        });
-      }
     },
-    [tracks, index, resolveTrackAt, syncPlayingFromMedia],
+    [tracks, index, syncPlayingFromMedia],
   );
 
-  // 音源失效（链接过期、平台限制）：自动跳到下一首有音源的曲目。
+  // 本地音频加载失败：自动跳到下一首。
   const handleAudioError = useCallback(() => {
     setPlaying(false);
     if (!currentSrc || tracks.length === 0) return;
@@ -531,22 +371,6 @@ export const MusicPlayer: React.FC = () => {
     const audio = audioRef.current;
     if (!audio || !hasTrack) return;
 
-    // 受限歌曲还没有音源：先按需解析，拿到音源后由 src 变化自动起播。
-    if (!current.src) {
-      pendingPlayRef.current = true;
-      setPlaying(true);
-      void resolveTrackAt(currentPosition).then((resolved) => {
-        if (resolved) {
-          setNotice(undefined);
-          return;
-        }
-        pendingPlayRef.current = false;
-        setPlaying(false);
-        setNotice('该歌曲为平台会员专享，暂无可播放音源');
-      });
-      return;
-    }
-
     if (audio.paused) {
       // 乐观翻转：胶囊与列表行里的图标立刻变，play() 失败时 catch 回平。
       setPlaying(true);
@@ -555,7 +379,7 @@ export const MusicPlayer: React.FC = () => {
       setPlaying(false);
       audio.pause();
     }
-  }, [current, currentPosition, hasTrack, resolveTrackAt, syncPlayingFromMedia]);
+  }, [hasTrack, syncPlayingFromMedia]);
 
   useEffect(() => {
     if (!isDesktop || tracks.length === 0 || typeof window === 'undefined') return;
@@ -697,21 +521,14 @@ export const MusicPlayer: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isDesktop, toggle]);
 
-  if (!isDesktop) return null;
+  if (!isDesktop || tracks.length === 0) return null;
 
   const progress = Number.isFinite(duration) && duration > 0 ? (currentTime / duration) * 100 : 0;
-  const resolvingCurrent = resolvingIndex === currentPosition;
   const toggleLabel = !hasTrack
-    ? playlistLoading
-      ? '加载音乐'
-      : '暂无音乐'
-    : resolvingCurrent
-      ? '解析音源'
-      : playing
-        ? '暂停音乐'
-        : current.restricted
-          ? '尝试解析会员歌曲'
-          : '播放音乐';
+    ? '暂无音乐'
+    : playing
+      ? '暂停音乐'
+      : '播放音乐';
 
   // 歌单虚拟滞回范围：上下各多渲 OVERSCAN 行做缓冲，viewportH 首次读取失败时退回 CSS max-h（420）
   const listViewportH = viewportH || 420;
@@ -723,7 +540,7 @@ export const MusicPlayer: React.FC = () => {
 
   return (
     <div
-      aria-busy={!hasTrack && playlistLoading}
+      aria-busy={!hasTrack}
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => {
         setExpanded(false);
@@ -853,22 +670,12 @@ export const MusicPlayer: React.FC = () => {
               const idx = vStart + i;
               const active = idx === index;
               return (
-                <li key={`${track.ref?.id ?? track.src}-${idx}`} style={{ height: ROW_HEIGHT }}>
+                <li key={`${track.src}-${idx}`} style={{ height: ROW_HEIGHT }}>
                   <button
                     type="button"
                     aria-current={active ? 'true' : undefined}
-                    aria-label={`${track.title}${track.restricted ? '，会员专享，点击尝试解析' : track.member ? '，会员歌曲' : ''}`}
-                    disabled={resolvingIndex === idx}
+                    aria-label={track.title}
                     onClick={() => switchTrack(idx, true)}
-                    title={
-                      track.restricted
-                        ? '平台会员专享，点击尝试跨平台解析'
-                        : track.member
-                          ? '平台会员歌曲'
-                          : track.alternate
-                            ? `已使用${track.sourceServer ? ` ${track.sourceServer} ` : ''}替代音源`
-                            : undefined
-                    }
                     className={cn(
                       'flex h-full w-full items-center gap-2.5 px-2.5 text-left transition-colors',
                       active
@@ -913,17 +720,6 @@ export const MusicPlayer: React.FC = () => {
                         {track.artist || '未知歌手'}
                       </span>
                     </span>
-                    {resolvingIndex === idx ? (
-                      <span className="shrink-0 text-[10px] text-white/45">解析中</span>
-                    ) : track.restricted || track.member ? (
-                      <span className="shrink-0 rounded border border-white/15 px-1.5 py-0.5 text-[9px] text-white/45">
-                        会员
-                      </span>
-                    ) : track.alternate ? (
-                      <span className="shrink-0 rounded border border-white/15 px-1.5 py-0.5 text-[9px] text-white/45">
-                        替代源
-                      </span>
-                    ) : null}
                     {active ? (
                       <span
                         aria-hidden="true"
@@ -953,7 +749,7 @@ export const MusicPlayer: React.FC = () => {
             type="button"
             onClick={toggle}
             aria-label={toggleLabel}
-            disabled={!hasTrack || resolvingCurrent}
+            disabled={!hasTrack}
             className={cn(
               'relative grid shrink-0 place-items-center overflow-hidden rounded-full',
               'bg-gradient-to-br from-[#37eff9]/20 via-[#0091e4]/20 to-[#64c6f4]/20',
@@ -963,9 +759,7 @@ export const MusicPlayer: React.FC = () => {
               expanded ? 'size-9' : 'size-[44px]',
             )}
           >
-            {!hasTrack && playlistLoading ? (
-              <LoaderIcon />
-            ) : playing && current.cover ? (
+            {playing && current.cover ? (
               <span
                 aria-hidden="true"
                 className="size-full animate-spin rounded-full bg-cover bg-center"
@@ -976,7 +770,7 @@ export const MusicPlayer: React.FC = () => {
             )}
           </button>
         </TooltipTrigger>
-        <TooltipContent sideOffset={12}>{toggleLabel}{!resolvingCurrent && !playing ? '（Shift + M）' : ''}</TooltipContent>
+        <TooltipContent sideOffset={12}>{toggleLabel}{!playing ? '（Shift + M）' : ''}</TooltipContent>
       </Tooltip>
 
       <button
@@ -987,13 +781,13 @@ export const MusicPlayer: React.FC = () => {
           expanded ? 'max-w-[8.5rem] opacity-100' : 'max-w-0 opacity-0',
         )}
         aria-label={!hasTrack ? toggleLabel : playing ? `暂停 ${current.title}` : `播放 ${current.title}`}
-        disabled={!hasTrack || resolvingCurrent}
+        disabled={!hasTrack}
       >
         <span className="block max-w-[8.5rem] truncate text-xs font-semibold text-white/70">
-          {hasTrack ? current.title : playlistLoading ? '正在加载音乐' : '暂无音乐'}
+          {hasTrack ? current.title : '暂无音乐'}
         </span>
         <span className="block max-w-[8.5rem] truncate text-[10px] leading-tight text-white/40">
-          {hasTrack ? current.artist || '未知歌手' : playlistLoading ? '同步歌单信息' : '请稍后刷新重试'}
+          {hasTrack ? current.artist || '未知歌手' : '请在本地配置歌曲'}
         </span>
       </button>
 
@@ -1011,7 +805,7 @@ export const MusicPlayer: React.FC = () => {
         >
           <PrevIcon />
         </IconButton>
-        <IconButton label={resolvingCurrent ? '解析音源' : playing ? '暂停' : '播放'} onClick={toggle} disabled={!hasTrack || resolvingCurrent}>
+        <IconButton label={playing ? '暂停' : '播放'} onClick={toggle} disabled={!hasTrack}>
           {playing ? <PauseIcon /> : <PlayIcon />}
         </IconButton>
         <IconButton label="下一首" onClick={() => switchTrack(index + 1, playing)} disabled={!hasTrack}>

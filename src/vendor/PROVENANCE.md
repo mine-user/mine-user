@@ -21,7 +21,6 @@
 | `src/vendor/zod/` | zod | 4.6.7 | MIT | 保留根运行入口、根类型以及 resolver 需要的 `v3` / `v4/core` 类型入口 |
 | `src/vendor/vercel-analytics/` | @vercel/analytics | 2.0.1 | MIT | 只保留 Next.js 运行入口与类型 |
 | `src/vendor/vercel-speed-insights/` | @vercel/speed-insights | 2.1.1 | Apache-2.0 | 只保留 Next.js 运行入口与类型 |
-| `src/vendor/meting/` | @meting/core | 1.6.2 | MIT | 保留 ESM 服务端入口；手写类型声明随本地入口分发 |
 | `src/vendor/parallax/` | parallax-js | 3.1.0 | MIT | 保留可读 Browserify bundle；**本项目改写**：移除永远用不到的外部 `require` 回退，内部模块表不变 |
 | `src/features/avatar/live2d/` | pixi-live2d-display（Cubism 4 构建） | 0.4.0 | MIT（见同目录 `LICENSE`） | 原样内置运行入口与类型，由本地 PixiJS 闭包提供渲染依赖 |
 | `src/vendor/live2d/assets/live2dcubismcore.min.js` | Live2D Cubism Core | 版本由 Core 启动时上报 | Live2D Proprietary Software License Agreement（链接见文件头） | 原样内置；作为带 hash 的同源脚本加载 |
