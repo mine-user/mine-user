@@ -83,12 +83,10 @@ const nextConfig: NextConfig = {
 
     // CSP：生产环境强制启用，开发环境用 Report-Only 避免阻断调试。
     // 跨域来源集中在 SITE_PWA.csp 维护，这里按指令拼装：
-    //  - script/frame：页面直接加载 <script> 与 iframe（PayPal 收银台）所需；
+    //  - script/frame：页面直接加载 <script> 与 iframe 所需的来源；
     //  - connect：页面 fetch/WebSocket 上报（音乐 CDN 只在 SW 里出现，不放进页面 CSP）。
     // va.vercel-scripts.com 只在 Vercel 统计的调试链路（mode=development，即预览部署）上加载脚本与上报；
     // 生产走同源 /_vercel/insights/*、/_vercel/speed-insights/*，由 'self' 覆盖。漏配不会报错，只会让统计静默归零。
-    // PayPal：打赏的 PayPal Buttons 是跨域 iframe 收银台，SDK 脚本、上报、弹窗框架都要放行
-    // *.paypal.com；paypalobjects.com 是 SDK 的静态资源域名，blob: 是 SDK 内部 Web Worker 所需。
     const PAGE_SCRIPT_SRC = SITE_PWA.csp.script.join(' ');
     const PAGE_CONNECT_SRC = SITE_PWA.csp.connectShared.join(' ');
     const PAGE_FRAME_SRC = SITE_PWA.csp.frame.join(' ');
@@ -103,7 +101,7 @@ const nextConfig: NextConfig = {
         "font-src 'self' data:",
         `connect-src 'self' ${PAGE_CONNECT_SRC}`,
         "worker-src 'self' blob:",
-        `frame-src ${PAGE_FRAME_SRC}`,
+        PAGE_FRAME_SRC ? `frame-src ${PAGE_FRAME_SRC}` : "frame-src 'none'",
         "manifest-src 'self'",
         "frame-ancestors 'none'",
         'base-uri \'self\'',

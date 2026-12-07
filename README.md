@@ -8,7 +8,7 @@
 
 - **首页形象**：Live2D 看板形象（WebGL 检测 + SDK 动态加载）、视差背景、打字机式自我介绍、全局自定义光标、首屏加载进度圈
 - **联系表单**：react-hook-form + zod 校验，POST JSON Webhook 通知，带 IP 限流与蜜罐反滥用
-- **打赏**：微信支付、支付宝、PayPal，无状态订单令牌，扫码/跳转支付、回调验签通知站长
+- **打赏**：微信支付、支付宝，无状态订单令牌，扫码/跳转支付、回调验签通知站长
 - **PWA**：可安装、离线页与静态资源缓存，适配 iOS 主屏幕与桌面 WCO
 - **音乐胶囊**：右下角悬浮播放器，支持本地曲目与内嵌 LRC 歌词
 - **统计**：Umami 自建统计（隐私友好），Vercel 部署时额外注入 Vercel Analytics
@@ -24,7 +24,7 @@
 | UI 组件 | Radix UI · lucide-react |
 | 表单 | react-hook-form · @hookform/resolvers · zod |
 | 通知 | 通用 HTTP Webhook · 飞书/钉钉/企微机器人协议适配 |
-| 打赏 | qrcode · 微信 APIv3 / 支付宝 RSA2 / PayPal Orders API v2 |
+| 打赏 | qrcode · 微信 APIv3 / 支付宝 RSA2 |
 | 部署 | Vercel 单源站（GitHub 自动构建）· 火山引擎 DCDN 境内加速 |
 
 **运行环境要求 Bun 1.4.x**（安装与运行时都用 Bun，不再依赖 Node.js；版本由 `vercel.json` 的 `bunVersion` 锁定）
@@ -66,7 +66,7 @@ src/
 │       ├── identity.ts           # 域名、语言、文案、备案、社交链接
 │       ├── seo.ts                # 图标、分享图、Apple 启动图
 │       ├── analytics.ts          # Umami
-│       ├── donation.ts           # 打赏 / PayPal 档位
+│       ├── donation.ts           # 打赏档位
 │       ├── cdn.ts                # CDN 缓存头
 │       ├── pwa.ts                # SW 路径、主题色、注册行为、CSP 白名单
 │       ├── browser.ts            # 浏览器最低版本
@@ -98,7 +98,7 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 | `seo.ts` | `SITE_SOCIAL_IMAGE_SIZE` / `SITE_APPLE_SPLASH_SCREENS` | 分享图尺寸与 Apple 启动图设备表（纯数据） |
 | `assets.ts` | `SITE_PWA_ICONS` / `splashImagePath()` | 资源 URL，全部来自构建产物；只被 metadata / manifest / sitemap 引用 |
 | `analytics.ts` | `SITE_ANALYTICS_URL` | Umami 配置 |
-| `donation.ts` | `DONATION_MIN_AMOUNT` | 打赏 / PayPal 档位 |
+| `donation.ts` | `DONATION_MIN_AMOUNT` | 打赏档位 |
 | `cdn.ts` | `SITE_CDN_CACHE` | CDN 缓存策略 |
 | `pwa.ts` | `SITE_PWA` | SW 路径、主题色、注册行为、CSP 白名单 |
 | `browser.ts` | `SITE_BROWSER_MINIMUMS` | 浏览器最低版本 |
@@ -130,8 +130,6 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 | `ALIPAY_APP_ID` | 支付宝必填 | 应用 AppID |
 | `ALIPAY_PRIVATE_KEY` | 支付宝必填 | 应用私钥（RSA2） |
 | `ALIPAY_PUBLIC_KEY` | 支付宝必填 | 支付宝公钥 |
-| `PAYPAL_CLIENT_ID` | PayPal 必填 | Client ID |
-| `PAYPAL_CLIENT_SECRET` | 必填 | 对应 Secret |
 
 ### 音乐胶囊
 
@@ -264,7 +262,7 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 - `src/app/offline-fallback/page.tsx`：文档请求离线且无缓存时的兜底页。
 - `src/features/pwa/pwa-registration.tsx`：`PwaRegistration` 先注销浏览器中残留的 `/sw.js`、`/serwist/sw.js` 注册（清单见 `SITE_PWA.legacySwPaths`）并清理 `site-*` 旧缓存，再挂载 `SerwistProvider`；SW 目录改名或脚本删除后，旧 registration 不会继续尝试更新已不存在的地址。
 - `src/app/layout.tsx`：`SerwistProvider` 仅在生产环境注册 SW；关闭 `reloadOnOnline` 与 `cacheOnNavigation`，避免后台恢复/网络恢复时自动刷新造成白屏。
-- `next.config.ts`：用 `withSerwist` 包装配置，把 esbuild 声明为 `serverExternalPackages`；为 `/service-worker/:path*` 设置 `Content-Type`、永不缓存的 `Cache-Control` 与 SW 专用 CSP。SW 的 CSP 除 `default-src 'self'`、`script-src 'self'` 外，还必须显式放行 `connect-src`（统计域名、Vercel、PayPal 与音乐 CDN），否则 Serwist 在 worker 内 fetch 跨域资源时会被 CSP 回退规则拦截。同名 CSP 头由 SW 专用规则后写覆盖通用页规则，最终只发一条。
+- `next.config.ts`：用 `withSerwist` 包装配置，把 esbuild 声明为 `serverExternalPackages`；为 `/service-worker/:path*` 设置 `Content-Type`、永不缓存的 `Cache-Control` 与 SW 专用 CSP。SW 的 CSP 除 `default-src 'self'`、`script-src 'self'` 外，还必须显式放行 `connect-src`（统计域名、Vercel 与音乐 CDN），否则 Serwist 在 worker 内 fetch 跨域资源时会被 CSP 回退规则拦截。同名 CSP 头由 SW 专用规则后写覆盖通用页规则，最终只发一条。
 
 之前手写的 `CacheFirst / stale-cache` 逻辑、版本戳脚本、`public/sw.js` 和手动注册组件均已删除。页面从后台恢复的可见性处理仍由 `PageRestoreCoordinator` 统一广播，与 SW 解耦。
 

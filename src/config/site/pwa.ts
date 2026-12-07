@@ -46,16 +46,12 @@ export const SITE_PWA = {
     script: [
       SITE_ANALYTICS_URL,
       'https://va.vercel-scripts.com',
-      'https://www.paypal.com',
-      'https://www.paypalobjects.com',
-      'https://*.paypal.com',
     ],
-    frame: ['https://www.paypal.com', 'https://*.paypal.com'],
+    frame: [],
     connectShared: [
       SITE_ANALYTICS_URL,
       'wss://cloud.umami.is',
       'https://va.vercel-scripts.com',
-      'https://*.paypal.com',
     ],
     connectSwOnly: ['https://music.126.net', 'https://*.music.126.net'],
   },
