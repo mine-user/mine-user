@@ -85,10 +85,6 @@ const WECHAT_USER_AGENT = /MicroMessenger/i;
 
 /** 创建聚合下单意图：只签名金额，不预先绑定渠道 */
 export function createDonationIntent(input: { amount: number }): DonationIntent {
-  if (!isOrderTokenConfigured()) {
-    throw new DonationGatewayError('GATEWAY_NOT_CONFIGURED', '打赏服务尚未配置');
-  }
-
   const orderId = createOrderId();
   const amountFen = Math.round(input.amount * 100);
   const token = createOrderToken({ orderId, amountFen });
@@ -334,7 +330,12 @@ export async function queryDonation(token: string): Promise<DonationStatusRespon
   if (isAlipayEnvSet()) channels.push('alipay');
   if (isWechatPayEnvSet()) channels.push('wechat');
   if (channels.length === 0) {
-    throw new DonationGatewayError('GATEWAY_NOT_CONFIGURED', '打赏服务尚未配置');
+    // 占位收款码：没有可用渠道时不可能产生订单，保持 pending 让弹窗安静等待
+    return {
+      orderId: payload.orderId,
+      amount: payload.amountFen / 100,
+      status: 'pending',
+    };
   }
 
   const states: ChannelState[] = [];

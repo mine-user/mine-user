@@ -35,14 +35,24 @@ interface SignedPayload {
 
 export const isOrderTokenConfigured = (): boolean => Boolean(getOrderTokenSecret());
 
+/**
+ * 未配置任何支付凭据时的占位签名密钥。
+ *
+ * 此时收银台必然展示「暂未开通」，令牌只用于承载金额让页面正常渲染，
+ * 不具备发起支付的能力；一旦配置了支付私钥或 DONATION_ORDER_SECRET，
+ * 就会改回真实密钥，占位令牌随之失效。
+ */
+const PREVIEW_SECRET = 'futi/donation-intent/preview/v1';
+
+const getSigningSecret = (): string => getOrderTokenSecret() ?? PREVIEW_SECRET;
+
 function sign(data: string, secret: string): string {
   return createHmac('sha256', secret).update(data).digest('base64url');
 }
 
 /** 把订单信息签成无状态令牌，服务端无需落库即可在查单时还原 */
 export function createOrderToken(payload: OrderTokenPayload): string {
-  const secret = getOrderTokenSecret();
-  if (!secret) throw new Error('无法获取订单令牌签名密钥：请配置 DONATION_ORDER_SECRET 或确保支付私钥可用');
+  const secret = getSigningSecret();
 
   const body: SignedPayload = {
     v: TOKEN_VERSION,
@@ -63,8 +73,7 @@ export function createOrderToken(payload: OrderTokenPayload): string {
  * 避免攻击者通过附加额外段绕过签名校验（即便当前签名算法本身不受影响）。
  */
 export function verifyOrderToken(token: string): VerifiedOrderToken | null {
-  const secret = getOrderTokenSecret();
-  if (!secret) return null;
+  const secret = getSigningSecret();
 
   const segments = token.split('.');
   if (segments.length !== 2) return null;
