@@ -74,3 +74,16 @@ export function queryDonation(token: string): Promise<DonationStatusResponse> {
     `/api/donate/status?token=${encodeURIComponent(token)}`,
   );
 }
+
+/**
+ * 离开收银台时尽力通知服务端，让原设备的弹窗立即显示支付失败。
+ * 使用 sendBeacon，保证页面跳转/关闭时请求也能发出。
+ */
+export function notifyDonationCancelled(token: string): void {
+  const url = `/api/donate/cancel?token=${encodeURIComponent(token)}`;
+  if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+    navigator.sendBeacon(url);
+    return;
+  }
+  void fetch(url, { method: 'POST', keepalive: true }).catch(() => {});
+}

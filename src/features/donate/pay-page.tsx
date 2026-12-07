@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
 import { IconCircleAlert, IconCircleCheck, IconLoader } from '@/components/icons';
@@ -16,6 +16,7 @@ import {
   DonateError,
   fetchDonateConfig,
   fetchDonationIntent,
+  notifyDonationCancelled,
   queryDonation,
 } from './client';
 import type {
@@ -31,7 +32,16 @@ const POLL_INTERVAL_MS = 3_000;
 const MAX_POLL_ATTEMPTS = 200;
 const CACHE_PREFIX = 'donate-checkout:';
 
-type Phase = 'loading' | 'ready' | 'creating' | 'waiting' | 'paid' | 'refunded' | 'closed' | 'error';
+type Phase =
+  | 'loading'
+  | 'ready'
+  | 'creating'
+  | 'waiting'
+  | 'paid'
+  | 'refunded'
+  | 'closed'
+  | 'failed'
+  | 'error';
 
 interface BrowseEnv {
   isWechat: boolean;
@@ -189,6 +199,11 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
     dataUrl: string;
     failed: boolean;
   } | null>(null);
+  const phaseRef = useRef<Phase>(phase);
+
+  useEffect(() => {
+    phaseRef.current = phase;
+  }, [phase]);
 
   /* ------------------------------- 初始化收银台 ------------------------------ */
 
@@ -344,6 +359,12 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
           setPhase('closed');
           return;
         }
+        if (next.status === 'failed') {
+          if (token) clearCachedOrder(token);
+          trackEvent('donate-result', { status: 'failed' });
+          setPhase('failed');
+          return;
+        }
         if (active) schedule();
       } catch (error) {
         if (!active) return;
@@ -363,6 +384,56 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
       if (timer !== undefined) window.clearTimeout(timer);
     };
   }, [phase, pollToken, token]);
+
+  // 付款人点击返回首页 / 返回按钮：通知服务端放弃本次意图，原设备的弹窗立即失败
+  useEffect(() => {
+    if (!token) return;
+
+    const settled = () => {
+      const current = phaseRef.current;
+      return (
+        current === 'paid' ||
+        current === 'refunded' ||
+        current === 'closed' ||
+        current === 'failed'
+      );
+    };
+    const cancel = () => {
+      if (settled()) return;
+      notifyDonationCancelled(token);
+    };
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest('a[href="/"]')) cancel();
+    };
+    interface NavigateEventLike {
+      navigationType?: string;
+    }
+    type NavigationLike = {
+      addEventListener: (type: 'navigate', listener: (event: NavigateEventLike) => void) => void;
+      removeEventListener: (
+        type: 'navigate',
+        listener: (event: NavigateEventLike) => void,
+      ) => void;
+    };
+    const handleNavigate = (event: NavigateEventLike) => {
+      if (event.navigationType === 'traverse') cancel();
+    };
+    const navigation = (window as typeof window & { navigation?: NavigationLike }).navigation;
+
+    document.addEventListener('click', handleClick, true);
+    // Navigation API 在路由卸载前触发，浏览器后退才能来得及上报
+    navigation?.addEventListener('navigate', handleNavigate);
+    // 不支持 Navigation API 的浏览器退回 popstate
+    window.addEventListener('popstate', cancel, true);
+
+    return () => {
+      document.removeEventListener('click', handleClick, true);
+      navigation?.removeEventListener('navigate', handleNavigate);
+      window.removeEventListener('popstate', cancel, true);
+    };
+  }, [token]);
 
   /* --------------------------------- 行为 --------------------------------- */
 
@@ -536,6 +607,17 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
         tone="warning"
         title="订单已关闭"
         message="本次支付未完成，请返回站点重新发起"
+        amount={amount}
+      />
+    );
+  }
+
+  if (phase === 'failed') {
+    return (
+      <ResultScreen
+        tone="error"
+        title="支付失败"
+        message="已离开收银台，本次支付未完成，请返回站点重新发起"
         amount={amount}
       />
     );

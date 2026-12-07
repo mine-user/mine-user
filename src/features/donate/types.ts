@@ -51,7 +51,7 @@ export interface CreateDonationResponse {
   statusToken: string;
 }
 
-export type DonationStatus = 'pending' | 'paid' | 'refunded' | 'closed';
+export type DonationStatus = 'pending' | 'paid' | 'refunded' | 'closed' | 'failed';
 
 export interface DonationStatusResponse {
   orderId: string;

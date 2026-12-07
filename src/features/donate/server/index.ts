@@ -24,6 +24,7 @@ import {
   createAlipayWapUrl,
   queryAlipayOrder,
 } from './alipay';
+import { isDonationCancelled } from './cancel';
 import { createOrderToken, isOrderTokenConfigured, ORDER_TOKEN_TTL_SECONDS, verifyOrderToken } from './token';
 import {
   createWechatH5Order,
@@ -135,6 +136,9 @@ export async function createDonation(
   const payload = verifyOrderToken(input.token);
   if (!payload || payload.channel) {
     throw new DonationGatewayError('INVALID_ORDER', '支付码无效或已过期');
+  }
+  if (isDonationCancelled(payload.orderId)) {
+    throw new DonationGatewayError('INVALID_ORDER', '支付码已失效，请重新生成');
   }
 
   const channel = input.channel;
@@ -270,9 +274,10 @@ interface ChannelState {
 }
 
 const STATUS_PRIORITY: Record<DonationStatus, number> = {
-  paid: 3,
-  refunded: 2,
-  closed: 1,
+  paid: 4,
+  refunded: 3,
+  closed: 2,
+  failed: 1,
   pending: 0,
 };
 
@@ -326,15 +331,16 @@ export async function queryDonation(token: string): Promise<DonationStatusRespon
   }
 
   // 聚合意图：同一个订单号在微信、支付宝两侧各可能有一笔订单，取优先级最高的状态
+  const cancelled = isDonationCancelled(payload.orderId);
   const channels: DonateChannel[] = [];
   if (isAlipayEnvSet()) channels.push('alipay');
   if (isWechatPayEnvSet()) channels.push('wechat');
   if (channels.length === 0) {
-    // 占位收款码：没有可用渠道时不可能产生订单，保持 pending 让弹窗安静等待
+    // 占位收款码：没有可用渠道时不可能产生订单，付款人离开后直接判定失败
     return {
       orderId: payload.orderId,
       amount: payload.amountFen / 100,
-      status: 'pending',
+      status: cancelled ? 'failed' : 'pending',
     };
   }
 
@@ -362,7 +368,7 @@ export async function queryDonation(token: string): Promise<DonationStatusRespon
     return {
       orderId: payload.orderId,
       amount: payload.amountFen / 100,
-      status: 'pending',
+      status: cancelled ? 'failed' : 'pending',
     };
   }
 
@@ -371,6 +377,7 @@ export async function queryDonation(token: string): Promise<DonationStatusRespon
     orderId: payload.orderId,
     channel: picked.channel,
     amount: payload.amountFen / 100,
-    status: picked.status,
+    // 已支付/退款/关闭仍以网关为准，只有仍挂起的订单才算付款人放弃
+    status: cancelled && picked.status === 'pending' ? 'failed' : picked.status,
   };
 }

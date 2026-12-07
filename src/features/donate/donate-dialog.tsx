@@ -130,6 +130,12 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({ open, onOpenChange 
           trackEvent('donate-scan', { status: 'closed' });
           return;
         }
+        if (next.status === 'failed') {
+          setMessage('支付失败');
+          setPhase('error');
+          trackEvent('donate-scan', { status: 'failed' });
+          return;
+        }
         schedule();
       } catch (error) {
         if (!active) return;
