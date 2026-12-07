@@ -16,9 +16,7 @@ import { DetroitBackground } from './background';
 import { Footer } from './footer';
 import { Header } from './header';
 
-import type { DonateResult } from '@/features/donate/types';
-import useEventEmitter from '@/hooks/use-event-emitter';
-import {
+import useEventEmitter from '@/hooks/use-event-emitter';import {
   SITE_ANALYTICS_DOMAINS,
   SITE_ANALYTICS_URL,
   SITE_ANALYTICS_WEBSITE_ID,
@@ -51,34 +49,6 @@ const Home: React.FC = () => {
   );
   const [contactOpen, setContactOpen] = useState(false);
   const [donateOpen, setDonateOpen] = useState(false);
-  const [donateResult, setDonateResult] = useState<DonateResult | null>(null);
-
-  // 支付宝/微信 H5 支付完成后带令牌回到站点，打开结果并清理地址栏
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const donate = params.get('donate');
-    if (donate !== 'success' && donate !== 'cancel') return;
-
-    const frame = window.requestAnimationFrame(() => {
-      setDonateResult({
-        status: donate,
-        token: params.get('token') ?? undefined,
-      });
-      setDonateOpen(true);
-
-      params.delete('donate');
-      params.delete('token');
-      params.delete('orderId');
-      params.delete('out_trade_no');
-      const search = params.toString();
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`,
-      );
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
 
   const handleContactOpenChange = (open: boolean) => {
     setContactOpen(open);
@@ -179,10 +149,8 @@ const Home: React.FC = () => {
           <Suspense fallback={null}>
             <DonateDialog
               open={donateOpen}
-              result={donateResult}
               onOpenChange={(open) => {
                 setDonateOpen(open);
-                if (!open) setDonateResult(null);
               }}
             />
           </Suspense>

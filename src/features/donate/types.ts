@@ -8,14 +8,24 @@ export interface DonateConfig {
   wechatJsapi: boolean;
 }
 
-export type DonationMode = 'native' | 'jsapi';
+/**
+ * 聚合收银台的下单意图：只锁定金额，渠道由扫码者在收银台选择。
+ * 令牌由服务端签名，二维码内容只携带它，不暴露金额以外的信息。
+ */
+export interface DonationIntent {
+  orderId: string;
+  /** 金额，单位为元 */
+  amount: number;
+  /** 收银台令牌，二维码、查单与回跳共用 */
+  token: string;
+  /** 令牌过期时间（毫秒时间戳） */
+  expiresAt: number;
+}
 
 export interface CreateDonationRequest {
+  /** 收银台令牌 */
+  token: string;
   channel: DonateChannel;
-  /** 金额：单位为元（整数），范围由 src/config/site 的 DONATION_* 档位决定 */
-  amount: number;
-  /** 仅微信支付有效：微信内用 jsapi，其他环境用 native 扫码 */
-  mode?: DonationMode;
 }
 
 /** 微信 JSAPI 拉起支付收银台所需的参数（WeixinJSBridge） */
@@ -37,7 +47,7 @@ export interface CreateDonationResponse {
   redirectUrl?: string;
   /** 微信 JSAPI 支付参数，存在时前端直接拉起微信收银台 */
   payment?: WechatJsapiPaymentParams;
-  /** 无状态查单令牌，前端轮询与回跳确认时回传 */
+  /** 无状态查单令牌，携带渠道与平台订单号 */
   statusToken: string;
 }
 
@@ -45,17 +55,11 @@ export type DonationStatus = 'pending' | 'paid' | 'refunded' | 'closed';
 
 export interface DonationStatusResponse {
   orderId: string;
-  channel: DonateChannel;
+  /** 聚合意图尚未在任何渠道下单时为空 */
+  channel?: DonateChannel;
   /** 金额，单位为元 */
   amount: number;
   status: DonationStatus;
-}
-
-/** 跳转式支付回到站点时携带的结果 */
-export interface DonateResult {
-  status: 'success' | 'cancel';
-  /** 无状态查单令牌，由回跳地址携带 */
-  token?: string;
 }
 
 export interface DonateErrorBody {

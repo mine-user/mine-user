@@ -20,9 +20,11 @@ function donationErrorResponse(error: DonationGatewayError) {
         ? 502
         : error.code === 'INVALID_ORDER'
           ? 404
-          : error.code === 'WECHAT_OAUTH_REQUIRED'
-            ? 401
-            : 501;
+          : error.code === 'ORDER_EXISTS'
+            ? 409
+            : error.code === 'WECHAT_OAUTH_REQUIRED'
+              ? 401
+              : 501;
   return jsonError(status, error.code, error.message);
 }
 

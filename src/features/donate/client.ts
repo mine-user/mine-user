@@ -3,6 +3,7 @@ import type {
   CreateDonationResponse,
   DonateConfig,
   DonateErrorBody,
+  DonationIntent,
   DonationStatusResponse,
 } from './types';
 
@@ -43,6 +44,23 @@ export async function fetchDonateConfig(): Promise<DonateConfig> {
   return requestJson<DonateConfig>('/api/donate/config');
 }
 
+/** 创建聚合下单意图（生成一张码，渠道待扫码者选择） */
+export function createDonationIntent(amount: number): Promise<DonationIntent> {
+  return requestJson<DonationIntent>('/api/donate/intent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ amount }),
+  });
+}
+
+/** 收银台读取意图金额与有效期 */
+export function fetchDonationIntent(token: string): Promise<DonationIntent> {
+  return requestJson<DonationIntent>(
+    `/api/donate/intent?token=${encodeURIComponent(token)}`,
+  );
+}
+
+/** 收银台选好渠道后换取该渠道的支付参数 */
 export function createDonation(input: CreateDonationRequest): Promise<CreateDonationResponse> {
   return requestJson<CreateDonationResponse>('/api/donate/create', {
     method: 'POST',

@@ -4,15 +4,24 @@ import { getOrderTokenSecret } from '@/config/env';
 
 import type { DonateChannel } from '../types';
 
-/** 令牌有效期：覆盖前端 5 分钟轮询与 H5 回跳；比原 1 小时更短，减少令牌被重放的窗口 */
-const TOKEN_TTL_SECONDS = 10 * 60;
+/** 令牌有效期：覆盖前端轮询与 H5/WAP 回跳；比原 1 小时更短，减少令牌被重放的窗口 */
+export const ORDER_TOKEN_TTL_SECONDS = 10 * 60;
 const TOKEN_VERSION = 1;
 
 interface OrderTokenPayload {
   orderId: string;
-  channel: DonateChannel;
   /** 金额，单位为分 */
   amountFen: number;
+  /** 缺省表示聚合收银台意图令牌：尚未选择渠道 */
+  channel?: DonateChannel;
+}
+
+export interface VerifiedOrderToken {
+  orderId: string;
+  amountFen: number;
+  /** 过期时间（秒级时间戳） */
+  expiresAt: number;
+  channel?: DonateChannel;
 }
 
 /** 令牌内部用短字段序列化，减少 URL 长度 */
@@ -20,7 +29,7 @@ interface SignedPayload {
   v: number;
   e: number;
   o: string;
-  c: DonateChannel;
+  c?: DonateChannel;
   a: number;
 }
 
@@ -37,11 +46,12 @@ export function createOrderToken(payload: OrderTokenPayload): string {
 
   const body: SignedPayload = {
     v: TOKEN_VERSION,
-    e: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS,
+    e: Math.floor(Date.now() / 1000) + ORDER_TOKEN_TTL_SECONDS,
     o: payload.orderId,
-    c: payload.channel,
     a: payload.amountFen,
   };
+  if (payload.channel) body.c = payload.channel;
+
   const encoded = Buffer.from(JSON.stringify(body)).toString('base64url');
   return `${encoded}.${sign(encoded, secret)}`;
 }
@@ -52,7 +62,7 @@ export function createOrderToken(payload: OrderTokenPayload): string {
  * 严格校验令牌为「<payload>.<sig>」两段式：多段或单段一律视为无效，
  * 避免攻击者通过附加额外段绕过签名校验（即便当前签名算法本身不受影响）。
  */
-export function verifyOrderToken(token: string): OrderTokenPayload | null {
+export function verifyOrderToken(token: string): VerifiedOrderToken | null {
   const secret = getOrderTokenSecret();
   if (!secret) return null;
 
@@ -74,14 +84,15 @@ export function verifyOrderToken(token: string): OrderTokenPayload | null {
 
     if (body.v !== TOKEN_VERSION) return null;
     if (!Number.isInteger(body.e) || body.e < Math.floor(Date.now() / 1000)) return null;
-    if (body.c !== 'alipay' && body.c !== 'wechat') return null;
+    if (body.c !== undefined && body.c !== 'alipay' && body.c !== 'wechat') return null;
     if (typeof body.o !== 'string' || !body.o) return null;
     if (!Number.isInteger(body.a) || body.a <= 0) return null;
 
     return {
       orderId: body.o,
-      channel: body.c,
       amountFen: body.a,
+      expiresAt: body.e,
+      ...(body.c ? { channel: body.c } : {}),
     };
   } catch {
     return null;

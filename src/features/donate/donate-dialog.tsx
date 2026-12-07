@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import {
   IconCircleAlert,
   IconCircleCheck,
-  IconExternalLink,
   IconLoader,
   IconQrCode,
   IconWallet,
@@ -23,130 +22,21 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 
-import { createDonation, DonateError, fetchDonateConfig, queryDonation } from './client';
-import { trackDonationRevenue } from './analytics';
-import type {
-  CreateDonationResponse,
-  DonateChannel,
-  DonateConfig,
-  DonateResult,
-  DonationMode,
-  WechatJsapiPaymentParams,
-} from './types';
-import { cn } from '@/lib/utils';
+import { createDonationIntent, DonateError, fetchDonateConfig, queryDonation } from './client';
+import type { DonateConfig, DonationIntent } from './types';
 import { DONATION_MAX_AMOUNT, DONATION_MIN_AMOUNT } from '@/config/site';
 import { captureException, trackEvent } from '@/lib/umami';
 
-const CHANNELS = [
-  { id: 'alipay', label: '支付宝', hint: '使用支付宝扫码支付' },
-  { id: 'wechat', label: '微信支付', hint: '使用微信扫码支付' },
-] as const satisfies ReadonlyArray<{
-  id: DonateChannel;
-  label: string;
-  hint: string;
-}>;
-
-const PAYMENT_TIMEOUT_MS = 5 * 60_000;
-const DONATE_DRAFT_KEY = 'donate-draft';
-
-function readDonateDraft(): { channel?: DonateChannel; amount?: number } {
-  try {
-    const raw = sessionStorage.getItem(DONATE_DRAFT_KEY);
-    if (!raw) return {};
-
-    const draft = JSON.parse(raw) as { channel?: DonateChannel; amount?: number };
-    const channel =
-      draft.channel && CHANNELS.some((item) => item.id === draft.channel)
-        ? draft.channel
-        : undefined;
-    const amount =
-      typeof draft.amount === 'number' &&
-      draft.amount >= DONATION_MIN_AMOUNT &&
-      draft.amount <= DONATION_MAX_AMOUNT
-        ? draft.amount
-        : undefined;
-
-    return { channel, amount };
-  } catch {
-    return {};
-  }
-}
-
-interface WeixinJsBridge {
-  invoke(
-    api: string,
-    params: Record<string, string>,
-    callback: (result: { err_msg?: string }) => void,
-  ): void;
-}
-
-function getWeixinBridge(): WeixinJsBridge | null {
-  return (window as unknown as { WeixinJSBridge?: WeixinJsBridge }).WeixinJSBridge ?? null;
-}
-
-/** 拉起微信内置浏览器收银台；bridge 尚未注入时等待 WeixinJSBridgeReady */
-function invokeWechatPay(params: WechatJsapiPaymentParams): Promise<'ok' | 'cancel'> {
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    let timeout: number | undefined;
-
-    function finish(action: () => void) {
-      if (settled) return;
-      settled = true;
-      if (timeout !== undefined) window.clearTimeout(timeout);
-      document.removeEventListener('WeixinJSBridgeReady', onReady);
-      action();
-    }
-
-    function run(bridge: WeixinJsBridge) {
-      bridge.invoke('getBrandWCPayRequest', { ...params }, (result) => {
-        if (result.err_msg === 'get_brand_wcpay_request:ok') {
-          finish(() => resolve('ok'));
-        } else if (result.err_msg === 'get_brand_wcpay_request:cancel') {
-          finish(() => resolve('cancel'));
-        } else {
-          finish(() => reject(new Error('微信支付未完成')));
-        }
-      });
-    }
-
-    function onReady() {
-      const bridge = getWeixinBridge();
-      if (bridge) {
-        run(bridge);
-      } else {
-        finish(() => reject(new Error('微信支付环境不可用')));
-      }
-    }
-
-    const bridge = getWeixinBridge();
-    if (bridge) {
-      run(bridge);
-      return;
-    }
-
-    timeout = window.setTimeout(
-      () => finish(() => reject(new Error('微信支付环境加载超时'))),
-      8_000,
-    );
-    document.addEventListener('WeixinJSBridgeReady', onReady, { once: true });
-  });
-}
-
 type Phase = 'idle' | 'creating' | 'waiting' | 'paid' | 'error';
+
+const POLL_INTERVAL_MS = 3_000;
 
 interface IDonateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** 支付宝/微信 H5 支付回跳时携带的结果 */
-  result?: DonateResult | null;
 }
 
-export const DonateDialog: React.FC<IDonateDialogProps> = ({
-  open,
-  onOpenChange,
-  result,
-}) => {
+export const DonateDialog: React.FC<IDonateDialogProps> = ({ open, onOpenChange }) => {
   const router = useRouter();
   const [config, setConfig] = useState<DonateConfig | null>(null);
   const [configStatus, setConfigStatus] = useState<{
@@ -154,138 +44,36 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
     state: 'loading' | 'ready' | 'error';
   }>({ retry: 0, state: 'loading' });
   const [configRetry, setConfigRetry] = useState(0);
-  const [environment] = useState(() => {
-    const ua = typeof window === 'undefined' ? '' : window.navigator.userAgent;
-    return {
-      isWechat: /MicroMessenger/i.test(ua),
-      isMobile: /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(ua),
-    };
-  });
-  // 授权跳转前保存的填写内容，回到页面后自动恢复
-  const [draft] = useState(readDonateDraft);
-  const [channel, setChannel] = useState<DonateChannel>(
-    draft.channel ?? (environment.isWechat ? 'wechat' : 'alipay'),
-  );
-  const [customAmount, setCustomAmount] = useState(
-    draft.amount === undefined ? '' : String(draft.amount),
-  );
+  const [environment] = useState(() => ({
+    isMobile: /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(window.navigator.userAgent),
+  }));
+  const [customAmount, setCustomAmount] = useState('');
   const [phase, setPhase] = useState<Phase>('idle');
-  const [order, setOrder] = useState<CreateDonationResponse | null>(null);
-  const [orderMode, setOrderMode] = useState<DonationMode | null>(null);
-  const [polledReturnState, setPolledReturnState] = useState<{
-    token: string;
-    state: 'paid' | 'refunded' | 'cancelled' | 'error';
-  } | null>(null);
+  const [intent, setIntent] = useState<DonationIntent | null>(null);
+  const [message, setMessage] = useState('');
   const [qrState, setQrState] = useState<{
-    codeUrl: string;
+    url: string;
     dataUrl: string;
     failed: boolean;
   } | null>(null);
-  const [message, setMessage] = useState('');
-  /** 用于丢弃切换渠道/关闭弹窗后返回的旧下单结果 */
+  /** 用于丢弃关闭弹窗后返回的旧下单结果 */
   const requestSeq = useRef(0);
 
   const amount = Number(customAmount);
-  const isWechat = environment.isWechat;
-  const isMobile = environment.isMobile;
   const configState = configStatus.retry === configRetry ? configStatus.state : 'loading';
-  const minAmount = DONATION_MIN_AMOUNT;
-  const maxAmount = DONATION_MAX_AMOUNT;
-  const amountValid = Number.isInteger(amount) && amount >= minAmount && amount <= maxAmount;
-  const configured = configState === 'ready' && (config?.channels[channel] ?? false);
-  const wechatJsapi = configState === 'ready' && (config?.wechatJsapi ?? false);
-  /** 微信内置浏览器且已配置 AppSecret 时走 JSAPI，否则用扫码 */
-  const useJsapi = channel === 'wechat' && isWechat && wechatJsapi;
-  /** 微信内未配置 JSAPI：微信会拦截 H5 支付，提示改用浏览器打开 */
-  const wechatBlocked = channel === 'wechat' && isWechat && configured && !wechatJsapi;
-  const returnState =
-    result?.status === 'cancel'
-      ? 'cancelled'
-      : result && !result.token
-        ? 'error'
-        : polledReturnState && polledReturnState.token === result?.token
-          ? polledReturnState.state
-          : 'verifying';
-  const qrDataUrl = qrState?.codeUrl === order?.codeUrl ? qrState?.dataUrl ?? '' : '';
-  const qrFailed = qrState?.codeUrl === order?.codeUrl ? qrState?.failed ?? false : false;
+  const amountValid =
+    Number.isInteger(amount) && amount >= DONATION_MIN_AMOUNT && amount <= DONATION_MAX_AMOUNT;
+  const anyChannelConfigured =
+    configState === 'ready' &&
+    (Boolean(config?.channels.alipay) || Boolean(config?.channels.wechat));
+  const submitting = phase === 'creating' || phase === 'waiting';
+  const payUrl = intent
+    ? `${typeof window === 'undefined' ? '' : window.location.origin}/pay?t=${encodeURIComponent(intent.token)}`
+    : '';
+  const qrDataUrl = qrState?.url === payUrl ? qrState.dataUrl : '';
+  const qrFailed = qrState?.url === payUrl ? qrState.failed : false;
 
-  useEffect(() => {
-    if (!open || !result || result.status === 'cancel' || !result.token) return;
-
-    const token = result.token;
-
-    let active = true;
-    let attempts = 0;
-    let timer: number | undefined;
-
-    // 指数退避：2s → 4s → 8s → ... 上限 60s
-    const getDelay = () => Math.min(2000 * 2 ** attempts, 60_000);
-
-    const check = () => {
-      // 页面不可见时暂停轮询，节省资源
-      if (typeof document !== 'undefined' && document.hidden) {
-        timer = window.setTimeout(check, getDelay());
-        return;
-      }
-
-      queryDonation(token)
-        .then((next) => {
-          if (!active) return;
-          if (next.status === 'paid') {
-            trackDonationRevenue({
-              orderId: next.orderId,
-              amount: next.amount,
-              channel: next.channel,
-            });
-            setPolledReturnState({ token, state: 'paid' });
-            return;
-          }
-          if (next.status === 'refunded') {
-            // 退款成功：不记收入，显示退款状态
-            setPolledReturnState({ token, state: 'refunded' });
-            return;
-          }
-          if (next.status === 'closed') {
-            setPolledReturnState({ token, state: 'cancelled' });
-            return;
-          }
-          attempts += 1;
-          if (attempts >= 30) {
-            // 最多轮询 30 次（约 10 分钟）
-            setPolledReturnState({ token, state: 'error' });
-            return;
-          }
-          timer = window.setTimeout(check, getDelay());
-        })
-        .catch(() => {
-          if (!active) return;
-          attempts += 1;
-          if (attempts >= 30) {
-            setPolledReturnState({ token, state: 'error' });
-            return;
-          }
-          timer = window.setTimeout(check, getDelay());
-        });
-    };
-
-    check();
-
-    return () => {
-      active = false;
-      if (timer !== undefined) window.clearTimeout(timer);
-    };
-  }, [open, result]);
-
-  useEffect(() => {
-    if (!open) return;
-
-    try {
-      sessionStorage.removeItem(DONATE_DRAFT_KEY);
-    } catch {
-      // 隐私模式下存储不可用，忽略即可
-    }
-  }, [open]);
-
+  // 打开时读取渠道开关；关闭后不再重新拉取
   useEffect(() => {
     if (!open) return;
 
@@ -307,81 +95,97 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
     };
   }, [open, configRetry]);
 
+  // 聚合二维码：内容为站内收银台地址
   useEffect(() => {
-    const codeUrl = order?.codeUrl;
-    if (!codeUrl) return;
+    if (!payUrl) return;
 
     let active = true;
     void import('@/vendor/qrcode/index.mjs')
       .then(({ toDataURL }) =>
-        toDataURL(codeUrl, {
+        toDataURL(payUrl, {
           margin: 1,
           width: 240,
           color: { dark: '#0b0e12', light: '#ffffff' },
         }),
       )
-      .then((url) => {
-        if (active) setQrState({ codeUrl, dataUrl: url, failed: false });
+      .then((dataUrl) => {
+        if (active) setQrState({ url: payUrl, dataUrl, failed: false });
       })
       .catch(() => {
-        if (!active) return;
-        setQrState({ codeUrl, dataUrl: '', failed: true });
+        if (active) setQrState({ url: payUrl, dataUrl: '', failed: true });
       });
 
     return () => {
       active = false;
     };
-  }, [order]);
+  }, [payUrl]);
 
+  // 桌面端等待扫码：用意图令牌轮询，任意渠道支付成功都会返回 paid
   useEffect(() => {
-    if (phase !== 'waiting' || !order) return;
+    if (phase !== 'waiting' || !intent) return;
 
     let active = true;
-    const deadline = Date.now() + PAYMENT_TIMEOUT_MS;
-    const timer = window.setInterval(() => {
-      if (Date.now() > deadline) {
-        window.clearInterval(timer);
+    let timer: number | undefined;
+    const deadline = intent.expiresAt;
+
+    const schedule = () => {
+      if (Date.now() >= deadline) {
         setPhase('error');
-        setMessage('支付超时，请重新生成支付码');
-        trackEvent('donate-result', { status: 'timeout' });
+        setMessage('支付码已过期，请重新生成');
+        trackEvent('donate-scan', { status: 'timeout' });
         return;
       }
+      timer = window.setTimeout(check, POLL_INTERVAL_MS);
+    };
 
-      queryDonation(order.statusToken)
-        .then((result) => {
-          if (!active) return;
-          if (result.status === 'paid') {
-            window.clearInterval(timer);
-            trackDonationRevenue({
-              orderId: result.orderId,
-              amount: result.amount,
-              channel: result.channel,
-            });
-            setPhase('paid');
-            trackEvent('donate-result', { status: 'paid' });
-          } else if (result.status === 'closed') {
-            window.clearInterval(timer);
-            setPhase('error');
-            setMessage('订单已关闭，请重新发起');
-            trackEvent('donate-result', { status: 'closed' });
-          }
-        })
-        .catch(() => {
-          // 骨架阶段查询接口尚未接入，忽略轮询错误，避免反复提示
-        });
-    }, 3_000);
+    const check = async () => {
+      if (document.hidden) {
+        schedule();
+        return;
+      }
+      try {
+        const next = await queryDonation(intent.token);
+        if (!active) return;
+        if (next.status === 'paid') {
+          trackEvent('donate-scan', { status: 'paid' });
+          setPhase('paid');
+          return;
+        }
+        if (next.status === 'refunded') {
+          setMessage('该笔打赏已退款');
+          setPhase('error');
+          return;
+        }
+        if (next.status === 'closed') {
+          setMessage('订单已关闭，请重新生成支付码');
+          setPhase('error');
+          trackEvent('donate-scan', { status: 'closed' });
+          return;
+        }
+        schedule();
+      } catch (error) {
+        if (!active) return;
+        if (error instanceof DonateError && (error.status === 404 || error.code === 'INVALID_ORDER')) {
+          setPhase('error');
+          setMessage('支付码已过期，请重新生成');
+          return;
+        }
+        schedule();
+      }
+    };
+
+    void check();
 
     return () => {
       active = false;
-      window.clearInterval(timer);
+      if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [phase, order]);
+  }, [phase, intent]);
 
   const reset = () => {
     requestSeq.current += 1;
     setPhase('idle');
-    setOrder(null);
-    setOrderMode(null);
+    setIntent(null);
     setQrState(null);
     setMessage('');
   };
@@ -392,84 +196,32 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
   };
 
   const handleCreate = async () => {
-    if (wechatBlocked || !configured || !amountValid) return;
+    if (!anyChannelConfigured || !amountValid) return;
 
     const seq = ++requestSeq.current;
     setPhase('creating');
     setMessage('');
-    trackEvent('donate-create', { channel, mode: useJsapi ? 'jsapi' : 'native' });
+    trackEvent('donate-intent', { mode: 'single-code' });
 
     try {
-      const result = await createDonation({
-        channel,
-        amount,
-        mode: useJsapi ? 'jsapi' : undefined,
-      });
-      // 期间切换了渠道或关闭了弹窗，丢弃旧结果
+      const next = await createDonationIntent(amount);
       if (seq !== requestSeq.current) return;
 
-      if (result.payment) {
-        // 微信内：直接拉起收银台，支付结果仍以服务端轮询为准
-        setOrder(result);
-        setOrderMode('jsapi');
-        try {
-          const outcome = await invokeWechatPay(result.payment);
-          if (seq !== requestSeq.current) return;
-          if (outcome === 'cancel') {
-            setMessage('已取消支付，可重新发起');
-            setPhase('error');
-            trackEvent('donate-result', { status: 'cancel' });
-            return;
-          }
-          setPhase('waiting');
-        } catch (paymentError) {
-          if (seq !== requestSeq.current) return;
-          captureException(paymentError, { feature: 'donate-wechat-jsapi' });
-          setMessage('微信支付未能拉起，请重试');
-          setPhase('error');
-        }
+      if (environment.isMobile) {
+        // 手机直接进入站内收银台，由页面决定 JSAPI / 跳转
+        router.push(`/pay?t=${encodeURIComponent(next.token)}`);
         return;
       }
 
-      if (result.redirectUrl) {
-        window.location.assign(result.redirectUrl);
-        return;
-      }
-
-      if (!result.codeUrl) {
-        setMessage('支付信息缺失，请稍后重试');
-        setPhase('error');
-        return;
-      }
-
-      setOrder(result);
-      setOrderMode('native');
+      setIntent(next);
       setPhase('waiting');
     } catch (error) {
       if (seq !== requestSeq.current) return;
-
-      if (error instanceof DonateError && error.code === 'WECHAT_OAUTH_REQUIRED') {
-        // 保存填写内容，授权跳回后自动恢复并重新打开弹窗
-        try {
-          sessionStorage.setItem(DONATE_DRAFT_KEY, JSON.stringify({ channel, amount }));
-        } catch {
-          // 存储不可用时仍继续授权，返回后需重新填写
-        }
-        const redirect = `${window.location.pathname}${window.location.search}`;
-        router.push(`/api/donate/wechat/oauth?redirect=${encodeURIComponent(redirect)}`);
-        return;
-      }
-
-      captureException(error, { feature: 'donate-create' });
-      setMessage(error instanceof DonateError ? error.message : '下单失败，请稍后重试');
+      captureException(error, { feature: 'donate-intent' });
+      setMessage(error instanceof DonateError ? error.message : '生成支付码失败，请稍后重试');
       setPhase('error');
     }
   };
-
-  const activeChannel = CHANNELS.find((item) => item.id === channel) ?? CHANNELS[0];
-  const alipayMobile = channel === 'alipay' && isMobile;
-  const wechatMobileH5 = channel === 'wechat' && isMobile && !isWechat;
-  const submitting = phase === 'creating' || phase === 'waiting';
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -482,7 +234,6 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
           const content = event.currentTarget as HTMLElement | null;
           content?.focus({ preventScroll: true });
         }}
-        // 关闭后不把焦点还给打赏按钮，否则会重新出现焦点框
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         <div className="h-px w-full shrink-0 bg-gradient-to-r from-transparent via-[#0295e5]/50 to-transparent" />
@@ -496,123 +247,7 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
             </DialogDescription>
           </DialogHeader>
 
-          {result ? (
-            <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-6 text-center">
-              {returnState === 'verifying' ? (
-                <>
-                  <IconLoader className="size-9 animate-spin text-[#64c6f4]" />
-                  <p className="text-sm text-white/60">正在确认支付结果，请稍候…</p>
-                </>
-              ) : returnState === 'paid' ? (
-                <>
-                  <IconCircleCheck className="size-10 text-[#64c6f4]" />
-                  <p className="text-sm text-[#64c6f4]">支付成功，感谢你的支持！</p>
-                </>
-              ) : returnState === 'refunded' ? (
-                <>
-                  <IconCircleAlert className="size-9 text-[#ffd166]" />
-                  <p className="text-sm text-white/60">该笔打赏已退款</p>
-                </>
-              ) : returnState === 'cancelled' ? (
-                <>
-                  <IconCircleAlert className="size-9 text-[#ffd166]" />
-                  <p className="text-sm text-white/60">支付已取消</p>
-                </>
-              ) : (
-                <>
-                  <IconCircleAlert className="size-9 text-[#ff8a8a]" />
-                  <p className="text-sm text-white/70">
-                    暂未确认到支付结果，如已付款请稍后重新打开页面查看
-                  </p>
-                </>
-              )}
-            </div>
-          ) : (
           <div className="mt-4 space-y-4">
-            <div>
-              <p className="mb-2 text-sm text-white/70">支付方式</p>
-              <div className="grid grid-cols-3 gap-2">
-                {CHANNELS.map(({ id, label, hint }) => {
-                  const available = configState === 'ready' && (config?.channels[id] ?? false);
-                  const selected = id === channel;
-                  const hintText =
-                    id === 'wechat'
-                      ? isWechat && wechatJsapi
-                        ? '在微信内直接完成支付'
-                        : isWechat
-                          ? '需在浏览器中打开后支付'
-                          : isMobile
-                            ? '跳转微信完成支付'
-                            : hint
-                      : isMobile
-                        ? '跳转支付宝完成支付'
-                        : hint;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={selected}
-                      title={hintText}
-                      disabled={phase === 'creating'}
-                      data-umami-event="donate-channel"
-                      data-umami-event-channel={id}
-                      onClick={() => {
-                        setChannel(id);
-                        reset();
-                      }}
-                      className={cn(
-                        'relative flex cursor-pointer flex-col items-center gap-1 rounded-xl border px-2 py-3 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-                        selected
-                          ? 'border-[#0295e5]/60 bg-[#0295e5]/10 text-white'
-                          : 'border-white/10 bg-white/5 text-white/70 hover:border-white/20 hover:text-white',
-                      )}
-                    >
-                      <span className="font-bold">{label}</span>
-                      <span className="text-[11px] text-white/35">
-                        {configState === 'loading'
-                          ? '读取中'
-                          : available
-                            ? '可用'
-                            : '未配置'}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              {configState === 'loading' && (
-                <p role="status" className="mt-2 text-xs text-white/40">
-                  正在读取支付渠道…
-                </p>
-              )}
-              {configState === 'error' && (
-                <p
-                  role="alert"
-                  className="mt-2 flex items-center gap-2 text-xs text-[#ff8a8a]"
-                >
-                  支付渠道配置加载失败。
-                  <button
-                    type="button"
-                    onClick={() => setConfigRetry((value) => value + 1)}
-                    className="cursor-pointer underline underline-offset-2 hover:text-white"
-                  >
-                    重试
-                  </button>
-                </p>
-              )}
-            </div>
-
-            {wechatBlocked && (
-              <div className="flex items-start gap-3 rounded-xl border border-[#64c6f4]/25 bg-[#64c6f4]/10 p-4">
-                <IconExternalLink className="mt-0.5 size-4 shrink-0 text-[#64c6f4]" />
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-white/85">请在浏览器中打开后支付</p>
-                  <p className="text-xs leading-relaxed text-white/50">
-                    微信内置浏览器暂不支持直接支付。点击右上角「···」，选择「在浏览器打开」，再回到本页完成打赏。
-                  </p>
-                </div>
-              </div>
-            )}
-
             <div>
               <p className="mb-2 text-sm text-white/70">打赏金额（元）</p>
               <Input
@@ -620,12 +255,13 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
                 name="amount"
                 type="number"
                 inputMode="numeric"
-                min={minAmount}
-                max={maxAmount}
+                min={DONATION_MIN_AMOUNT}
+                max={DONATION_MAX_AMOUNT}
                 step={1}
                 value={customAmount}
+                disabled={submitting}
                 onChange={(event) => setCustomAmount(event.target.value)}
-                placeholder={`输入金额（${minAmount}–${maxAmount}）`}
+                placeholder={`输入金额（${DONATION_MIN_AMOUNT}–${DONATION_MAX_AMOUNT}）`}
                 className="border-white/15 bg-white/5 text-white placeholder:text-white/35 focus-visible:border-[#0295e5] focus-visible:ring-[#0295e5]/20"
               />
             </div>
@@ -636,12 +272,8 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
                   <>
                     <IconCircleCheck className="size-10 text-[#64c6f4]" />
                     <p className="text-sm text-[#64c6f4]">支付成功，感谢你的支持！</p>
-                  </>
-                ) : orderMode === 'jsapi' ? (
-                  <>
-                    <IconLoader className="size-8 animate-spin text-[#64c6f4]" />
-                    <p className="text-sm text-white/60">
-                      支付完成后将自动确认，请稍候…
+                    <p className="text-xs text-white/40">
+                      已收到 ¥{amount.toFixed(2)} 的打赏
                     </p>
                   </>
                 ) : (
@@ -650,7 +282,7 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={qrDataUrl}
-                        alt={`${activeChannel.label}支付二维码`}
+                        alt="聚合支付二维码"
                         width={240}
                         height={240}
                         className="size-44 rounded-lg bg-white p-1"
@@ -669,17 +301,41 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
                     )}
                     <p className="flex items-center gap-1.5 text-sm text-white/60">
                       <IconQrCode className="size-4" />
-                      {activeChannel.hint}
+                      打开微信或支付宝扫一扫
+                    </p>
+                    <p className="flex items-center gap-1 text-xs text-white/35">
+                      <IconLoader className="size-3 animate-spin" />
+                      支付后自动确认，无需刷新
                     </p>
                   </>
                 )}
               </div>
             ) : (
               <div className="space-y-2">
-                {configState === 'ready' && !configured && (
+                {configState === 'loading' && (
+                  <p role="status" className="text-xs text-white/40">
+                    正在读取支付渠道…
+                  </p>
+                )}
+                {configState === 'error' && (
+                  <p
+                    role="alert"
+                    className="flex items-center gap-2 text-xs text-[#ff8a8a]"
+                  >
+                    支付渠道配置加载失败。
+                    <button
+                      type="button"
+                      onClick={() => setConfigRetry((value) => value + 1)}
+                      className="cursor-pointer underline underline-offset-2 hover:text-white"
+                    >
+                      重试
+                    </button>
+                  </p>
+                )}
+                {configState === 'ready' && !anyChannelConfigured && (
                   <p className="flex items-start gap-2 rounded-lg border border-[#ffd166]/20 bg-[#ffd166]/5 p-3 text-sm text-[#ffd166]">
                     <IconCircleAlert className="mt-0.5 size-4 shrink-0" />
-                    {activeChannel.label} 渠道暂未开通，站长完成商户配置后即可使用。
+                    打赏渠道暂未开通，站长完成商户配置后即可使用。
                   </p>
                 )}
                 {message && (
@@ -687,10 +343,12 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
                     {message}
                   </p>
                 )}
+                <p className="text-xs leading-relaxed text-white/35">
+                  生成一张聚合支付码，微信、支付宝均可扫码，量力而行即可。
+                </p>
               </div>
             )}
           </div>
-          )}
 
           <DialogFooter className="mt-4">
             <Button
@@ -701,7 +359,7 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
             >
               关闭
             </Button>
-            {result || phase === 'paid' ? (
+            {phase === 'paid' ? (
               <Button
                 type="button"
                 onClick={() => handleOpenChange(false)}
@@ -714,7 +372,7 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
               <Button
                 type="button"
                 onClick={handleCreate}
-                disabled={!configured || !amountValid || submitting || wechatBlocked}
+                disabled={!anyChannelConfigured || !amountValid || submitting}
                 className="bg-[#0295e5] text-white shadow-[0_8px_24px_-8px_rgba(2_149_229_0.5)] hover:bg-[#0295e5]/90"
               >
                 {phase === 'creating' ? (
@@ -730,22 +388,12 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({
                 ) : phase === 'error' ? (
                   <>
                     <IconCircleAlert className="size-4" />
-                    重新发起
+                    重新生成
                   </>
-                ) : wechatBlocked ? (
-                  <>
-                    <IconExternalLink className="size-4" />
-                    请用浏览器打开
-                  </>
-                ) : useJsapi ? (
+                ) : environment.isMobile ? (
                   <>
                     <IconWallet className="size-4" />
-                    立即支付
-                  </>
-                ) : alipayMobile || wechatMobileH5 ? (
-                  <>
-                    <IconWallet className="size-4" />
-                    {alipayMobile ? '前往支付宝' : '前往微信支付'}
+                    前往支付
                   </>
                 ) : (
                   <>
