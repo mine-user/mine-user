@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 
 import { PayPage } from '@/features/donate/pay-page';
@@ -6,6 +6,18 @@ import { PayPage } from '@/features/donate/pay-page';
 export const metadata: Metadata = {
   title: '收银台',
   robots: { index: false, follow: false },
+};
+
+// 收银台跟随系统深浅色，浏览器工具栏与页面底色保持一致
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f3f4f7' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0d12' },
+  ],
 };
 
 interface IPayRouteProps {

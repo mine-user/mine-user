@@ -488,7 +488,7 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
     }
   };
 
-  /* --------------------------------- 展示 --------------------------------- */
+/* --------------------------------- 展示 --------------------------------- */
 
   const channel = channelChoice ?? defaultChannel(browserEnv, config);
   const amount = intent?.amount ?? statusInfo?.amount ?? null;
@@ -548,9 +548,13 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
   if (phase === 'loading') {
     return (
       <Shell>
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 py-24 text-[#8a8f99]">
-          <IconLoader className="size-7 animate-spin" />
-          <p className="text-[13px]">正在加载收银台…</p>
+        <PageHeader />
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-20">
+          <span className="relative flex size-12 items-center justify-center">
+            <span className="absolute inset-0 rounded-full border border-primary/20" />
+            <IconLoader className="size-5 animate-spin text-primary" />
+          </span>
+          <p className="text-[12.5px] text-muted-foreground">正在加载收银台…</p>
         </div>
       </Shell>
     );
@@ -562,33 +566,38 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
     return (
       <Shell>
         <PageHeader />
-        <section className="overflow-hidden rounded-[18px] bg-white shadow-[0_12px_36px_-24px_rgba(15,23,42,0.35)]">
-          <div className="border-b border-black/[0.05] px-5 py-6 text-center">
-            <p className="text-[13px] text-[#8a8f99]">收款方</p>
-            <p className="mt-1 text-[15px] font-semibold text-[#20242c]">{SITE_NAME}</p>
+        <div className="flex flex-1 items-center justify-center py-6">
+          <section className="w-full overflow-hidden rounded-[24px] border border-border bg-card px-6 py-9 text-center shadow-[0_20px_55px_-34px_rgba(15,23,42,0.45)] dark:shadow-[0_28px_70px_-32px_rgba(0,0,0,0.95)]">
+            <div className="relative mx-auto flex size-14 items-center justify-center">
+              <span aria-hidden className="absolute inset-0 rounded-full bg-primary/25 blur-xl" />
+              <span className="relative flex size-14 items-center justify-center rounded-full bg-primary/10 ring-1 ring-primary/25">
+                <IconLoader className="size-6 animate-spin text-primary" />
+              </span>
+            </div>
+            <p className="mt-5 text-[12px] text-muted-foreground">收款方</p>
+            <p className="mt-1 text-[15px] font-semibold text-foreground">{SITE_NAME}</p>
             {settledAmount && (
-              <p className="mt-4 text-[32px] font-bold tracking-tight text-[#15181e]">
+              <p className="mt-4 text-[34px] font-bold tracking-tight text-foreground">
                 ¥{settledAmount.yuan}.{settledAmount.cents}
               </p>
             )}
-          </div>
-          <div className="flex flex-col items-center gap-3 px-5 py-8 text-center">
-            <IconLoader className="size-7 animate-spin text-[#ff6a00]" />
-            <p className="text-[14px] font-medium text-[#303540]">正在确认支付结果…</p>
-            <p className="text-[12px] text-[#9aa0aa]">支付完成后本页会自动更新</p>
+            <p className="mt-4 text-[14px] font-medium text-foreground/90">正在确认支付结果…</p>
+            <p className="mt-1 text-[11.5px] text-muted-foreground">支付完成后本页会自动更新</p>
             {message && (
-              <p className="rounded-xl bg-[#fff7e8] px-4 py-3 text-[13px] text-[#ad6800]">
+              <p className="mt-4 rounded-2xl bg-[#faad14]/10 px-4 py-3 text-[12.5px] leading-relaxed text-[#b26a00] dark:text-[#fbbf24]">
                 {message}
               </p>
             )}
-          </div>
-        </section>
-        <Link
-          href="/"
-          className="mt-5 block text-center text-[13px] text-[#8a8f99] underline-offset-4 hover:underline"
-        >
-          返回首页
-        </Link>
+            <div className="mt-7">
+              <Link
+                href="/"
+                className="block w-full rounded-full border border-border py-3 text-center text-[14px] text-muted-foreground"
+              >
+                返回首页
+              </Link>
+            </div>
+          </section>
+        </div>
       </Shell>
     );
   }
@@ -603,94 +612,142 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
     <Shell>
       <PageHeader />
 
-      <section className="overflow-hidden rounded-[18px] bg-white shadow-[0_12px_36px_-24px_rgba(15,23,42,0.35)]">
-        <div className="border-b border-black/[0.05] px-5 pb-5 pt-6">
-          <p className="text-[13px] text-[#8a8f99]">收款方</p>
-          <p className="mt-1 text-[15px] font-semibold text-[#20242c]">{SITE_NAME}</p>
-          <div className="mt-6 flex items-baseline gap-1 text-[#15181e]">
-            <span className="text-[22px] font-semibold">¥</span>
-            {amountParts ? (
-              <>
-                <span className="text-[44px] font-bold leading-none tracking-tight">
-                  {amountParts.yuan}
-                </span>
-                <span className="text-[22px] font-semibold">.{amountParts.cents}</span>
-              </>
-            ) : (
-              <span className="text-[44px] font-bold leading-none">--</span>
-            )}
+      <section className="overflow-hidden rounded-[22px] border border-border bg-card shadow-[0_18px_50px_-32px_rgba(15,23,42,0.4)] dark:shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)]">
+        <div className="px-5 pb-5 pt-5">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-[13px] bg-gradient-to-br from-[#ff9a1f] via-[#ff6a00] to-[#ff3f00] text-[17px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(255,90,0,0.75)]">
+              {SITE_NAME.slice(0, 1)}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] tracking-[0.14em] text-muted-foreground">收款方</p>
+              <p className="mt-0.5 truncate text-[15px] font-semibold text-foreground">{SITE_NAME}</p>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-muted/60 px-2.5 py-1 text-[10.5px] text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-[#0aa653]" />
+              官方渠道
+            </span>
           </div>
-          {remainingMs !== null && phase !== 'waiting' && !expired && (
-            <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#fff6ec] px-2.5 py-1 text-[12px] text-[#c96a00]">
-              剩余支付时间 {formatCountdown(remainingMs)}
-            </p>
-          )}
-          {expired && (
-            <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-[#fff1f0] px-2.5 py-1 text-[12px] text-[#d4380d]">
-              支付码已过期，请返回站点重新获取
-            </p>
-          )}
+
+          <div className="mt-7 flex items-end justify-between gap-3">
+            <div className="flex items-baseline text-foreground">
+              <span className="mr-1 text-[22px] font-semibold text-foreground/70">¥</span>
+              {amountParts ? (
+                <>
+                  <span className="text-[46px] font-bold leading-none tracking-tight">
+                    {amountParts.yuan}
+                  </span>
+                  <span className="text-[22px] font-semibold text-foreground/70">
+                    .{amountParts.cents}
+                  </span>
+                </>
+              ) : (
+                <span className="text-[46px] font-bold leading-none">--</span>
+              )}
+            </div>
+            <span className="pb-1.5 text-[11px] text-muted-foreground">打赏金额</span>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {remainingMs !== null && phase !== 'waiting' && !expired && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/[0.08] px-2.5 py-1 text-[11.5px] font-medium text-[#c96a00] dark:text-[#ffb066]">
+                <ClockIcon className="size-3.5" />
+                剩余 {formatCountdown(remainingMs)}
+              </span>
+            )}
+            {expired && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-[11.5px] font-medium text-destructive">
+                <IconCircleAlert className="size-3.5" />
+                支付码已过期
+              </span>
+            )}
+            <span className="text-[11px] text-muted-foreground/80">支付后自动确认</span>
+          </div>
         </div>
 
-        <div className="space-y-2.5 px-5 py-4 text-[13px]">
-          <div className="flex items-center justify-between">
-            <span className="text-[#8a8f99]">商品</span>
-            <span className="text-[#3a3f49]">{DONATION_SUBJECT}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-[#8a8f99]">订单号</span>
-            <span className="font-mono text-[12px] text-[#5c616b]">{intent.orderId}</span>
-          </div>
-          {displayChannel && (
-            <div className="flex items-center justify-between">
-              <span className="text-[#8a8f99]">支付方式</span>
-              <span className="text-[#3a3f49]">{CHANNEL_META[displayChannel].label}</span>
+        <div className="border-t border-border bg-muted/35 px-5 py-3.5">
+          <dl className="space-y-2.5 text-[12.5px]">
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-muted-foreground">商品</dt>
+              <dd className="truncate text-foreground/80">{DONATION_SUBJECT}</dd>
             </div>
-          )}
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-muted-foreground">订单号</dt>
+              <dd className="truncate font-mono text-[11.5px] text-muted-foreground">
+                {intent.orderId}
+              </dd>
+            </div>
+            {displayChannel && (
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-muted-foreground">支付方式</dt>
+                <dd className="text-foreground/80">{CHANNEL_META[displayChannel].label}</dd>
+              </div>
+            )}
+          </dl>
         </div>
       </section>
 
       {showChannels && (configFailed || noChannelConfigured) && (
-        <section className="mt-3 rounded-[18px] bg-white px-5 py-7 text-center shadow-[0_12px_36px_-24px_rgba(15,23,42,0.25)]">
-          <IconCircleAlert
-            className={cn('mx-auto size-8', configFailed ? 'text-[#d4380d]' : 'text-[#d48806]')}
-          />
-          <p className="mt-3 text-[15px] font-semibold text-[#20242c]">
+        <section className="mt-3 rounded-[22px] border border-border bg-card px-5 py-7 text-center shadow-[0_16px_45px_-34px_rgba(15,23,42,0.4)] dark:shadow-[0_20px_55px_-30px_rgba(0,0,0,0.9)]">
+          <span
+            className={cn(
+              'mx-auto flex size-12 items-center justify-center rounded-full',
+              configFailed
+                ? 'bg-destructive/10 text-destructive'
+                : 'bg-[#faad14]/10 text-[#c47b00] dark:text-[#fbbf24]',
+            )}
+          >
+            <IconCircleAlert className="size-6" />
+          </span>
+          <p className="mt-3 text-[15px] font-semibold text-foreground">
             {configFailed ? '支付渠道读取失败' : '打赏渠道暂未开通'}
           </p>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-[#9aa0aa]">
+          <p className="mx-auto mt-1.5 max-w-[280px] text-[12px] leading-relaxed text-muted-foreground">
             {configFailed
               ? '暂时无法确认已开通的支付方式，请重新加载页面'
               : '站长完成商户配置后即可使用，感谢你的支持'}
           </p>
-          {configFailed ? (
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="mt-5 w-full cursor-pointer rounded-full bg-gradient-to-r from-[#ff7d00] to-[#ff5000] py-3 text-[15px] font-semibold text-white shadow-[0_16px_32px_-16px_rgba(255,80,0,0.7)]"
-            >
-              重新加载
-            </button>
-          ) : null}
-          <Link
-            href="/"
-            className={cn(
-              'block w-full rounded-full py-3 text-center text-[14px]',
-              configFailed
-                ? 'mt-2 border border-black/10 text-[#5c616b]'
-                : 'mt-5 bg-[#20242c] font-medium text-white',
+          <div className="mt-5 space-y-2">
+            {configFailed && (
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="w-full cursor-pointer rounded-full bg-gradient-to-r from-[#ff8a00] via-[#ff6a00] to-[#ff4d00] py-3 text-[14px] font-semibold text-white shadow-[0_16px_32px_-18px_rgba(255,80,0,0.6)] transition-transform active:scale-[0.99]"
+              >
+                重新加载
+              </button>
             )}
-          >
-            返回首页
-          </Link>
+            {configFailed ? (
+              <Link
+                href="/"
+                className="block w-full rounded-full border border-border py-3 text-center text-[14px] text-muted-foreground"
+              >
+                返回首页
+              </Link>
+            ) : (
+              <div className="overflow-hidden rounded-full bg-foreground">
+                <Link
+                  href="/"
+                  className="block w-full py-3 text-center text-[14px] font-medium text-background"
+                >
+                  返回首页
+                </Link>
+              </div>
+            )}
+          </div>
         </section>
       )}
 
       {showChannels && !configFailed && !noChannelConfigured && (
         <>
-          <section className="mt-3 overflow-hidden rounded-[18px] bg-white shadow-[0_12px_36px_-24px_rgba(15,23,42,0.25)]">
-            <p className="px-5 pt-4 text-[13px] text-[#8a8f99]">支付方式</p>
-            <div className="mt-1 divide-y divide-black/[0.05]">
+          <section className="mt-3 overflow-hidden rounded-[22px] border border-border bg-card shadow-[0_16px_45px_-34px_rgba(15,23,42,0.4)] dark:shadow-[0_20px_55px_-30px_rgba(0,0,0,0.9)]">
+            <div className="flex items-center justify-between px-5 pt-4">
+              <p className="text-[12px] font-medium tracking-wide text-muted-foreground">支付方式</p>
+              <span className="inline-flex items-center gap-1 text-[10.5px] text-muted-foreground/70">
+                <LockIcon className="size-3" />
+                官方收银台
+              </span>
+            </div>
+            <div className="mt-2 divide-y divide-border">
               {(['wechat', 'alipay'] as const).map((id) => {
                 const meta = CHANNEL_META[id];
                 const Icon = meta.icon;
@@ -707,11 +764,9 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
                     ? browserEnv.isWechat && id === 'wechat'
                       ? '请点击右上角在浏览器打开'
                       : '当前应用内不可用'
-                    : id === 'wechat' && browserEnv.isWechat
-                      ? '微信安全支付'
-                      : id === 'alipay' && browserEnv.isAlipay
-                        ? '支付宝安全支付'
-                        : '推荐使用';
+                    : id === 'wechat'
+                      ? '微信官方渠道'
+                      : '支付宝官方渠道';
 
                 return (
                   <button
@@ -726,27 +781,35 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
                       setPhase('ready');
                     }}
                     className={cn(
-                      'flex w-full cursor-pointer items-center gap-3 px-5 py-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45',
-                      selected && !disabled ? 'bg-[#f7faff]' : 'active:bg-black/[0.02]',
+                      'flex w-full cursor-pointer items-center gap-3 px-5 py-3.5 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+                      selected && !disabled ? 'bg-primary/[0.06]' : 'active:bg-muted/60',
                     )}
                   >
-                    <Icon className="size-8 shrink-0" />
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card shadow-sm">
+                      <Icon className="size-7" />
+                    </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-medium text-[#20242c]">
+                      <span className="block text-[15px] font-medium text-foreground">
                         {meta.label}
                       </span>
-                      <span className="mt-0.5 block text-[12px] text-[#9aa0aa]">{hint}</span>
+                      <span className="mt-0.5 block text-[11.5px] text-muted-foreground">{hint}</span>
                     </span>
                     <span
                       className={cn(
-                        'flex size-5 items-center justify-center rounded-full border transition-colors',
+                        'flex size-5 items-center justify-center rounded-full border-2 transition-colors',
                         selected && !disabled
-                          ? 'border-[#ff6a00] bg-[#ff6a00]'
-                          : 'border-[#d5d9e0] bg-white',
+                          ? 'border-primary bg-primary'
+                          : 'border-border bg-card',
                       )}
                     >
                       {selected && !disabled && (
-                        <svg viewBox="0 0 24 24" className="size-3 text-white" fill="none" stroke="currentColor" strokeWidth="3.5">
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="size-3 text-white"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="3.5"
+                        >
                           <path d="m5 12 4.5 4.5L19 7" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                       )}
@@ -758,17 +821,21 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
           </section>
 
           {message && (
-            <p role="alert" className="mt-3 rounded-xl bg-[#fff1f0] px-4 py-3 text-[13px] text-[#cf3b2c]">
+            <p
+              role="alert"
+              className="mt-3 flex items-start gap-2 rounded-2xl border border-destructive/15 bg-destructive/10 px-4 py-3 text-[12.5px] leading-relaxed text-destructive"
+            >
+              <IconCircleAlert className="mt-0.5 size-4 shrink-0" />
               {message}
             </p>
           )}
 
-          <div className="mt-auto pt-6">
+          <div className="mt-auto pt-5">
             <button
               type="button"
               disabled={!channel || !channelConfigured || busy || expired}
               onClick={() => void startPayment()}
-              className="w-full cursor-pointer rounded-full bg-gradient-to-r from-[#ff7d00] to-[#ff5000] py-3.5 text-[17px] font-semibold text-white shadow-[0_16px_32px_-16px_rgba(255,80,0,0.7)] transition-transform active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full cursor-pointer rounded-full bg-gradient-to-r from-[#ff8a00] via-[#ff6a00] to-[#ff4d00] py-4 text-[16px] font-semibold text-white shadow-[0_20px_40px_-18px_rgba(255,80,0,0.65)] transition-transform active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
             >
               {busy ? (
                 <span className="inline-flex items-center gap-2">
@@ -781,56 +848,70 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
                 '确认支付'
               )}
             </button>
-            <p className="mt-3 text-center text-[12px] leading-relaxed text-[#a2a7b0]">
-              支付由微信支付 / 支付宝官方收银台完成
-              <br />
-              本页面仅用于打赏支持（{DONATION_MIN_AMOUNT}–{DONATION_MAX_AMOUNT} 元）
-            </p>
+            <div className="mt-3 flex flex-col items-center gap-1 text-center text-[11px] leading-relaxed text-muted-foreground/80">
+              <span className="inline-flex items-center gap-1">
+                <LockIcon className="size-3" />
+                支付由微信支付 / 支付宝官方完成
+              </span>
+              <span>
+                本页面仅用于打赏支持（{DONATION_MIN_AMOUNT}–{DONATION_MAX_AMOUNT} 元）
+              </span>
+            </div>
           </div>
         </>
       )}
 
       {phase === 'waiting' && (
-        <section className="mt-3 rounded-[18px] bg-white px-5 py-6 shadow-[0_12px_36px_-24px_rgba(15,23,42,0.25)]">
+        <section className="mt-3 overflow-hidden rounded-[22px] border border-border bg-card px-5 py-6 shadow-[0_16px_45px_-34px_rgba(15,23,42,0.4)] dark:shadow-[0_20px_55px_-30px_rgba(0,0,0,0.9)]">
           {order?.codeUrl ? (
             <div className="flex flex-col items-center gap-3">
               {qrDataUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={qrDataUrl}
-                  alt={`${displayChannel ? CHANNEL_META[displayChannel].label : '支付'}二维码`}
-                  width={260}
-                  height={260}
-                  className="size-52 rounded-xl border border-black/5 bg-white p-1.5"
-                />
+                <div className="rounded-2xl border border-border bg-white p-2 shadow-sm">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={qrDataUrl}
+                    alt={`${displayChannel ? CHANNEL_META[displayChannel].label : '支付'}二维码`}
+                    width={260}
+                    height={260}
+                    className="size-52 rounded-xl"
+                  />
+                </div>
               ) : qrFailed ? (
-                <div className="flex size-52 flex-col items-center justify-center gap-2 rounded-xl bg-[#f5f6f8] px-4 text-center">
-                  <IconCircleAlert className="size-6 text-[#d4380d]" />
-                  <span className="text-[12px] text-[#8a8f99]">二维码生成失败，请返回重试</span>
+                <div className="flex size-52 flex-col items-center justify-center gap-2 rounded-2xl bg-muted px-4 text-center">
+                  <IconCircleAlert className="size-6 text-destructive" />
+                  <span className="text-[12px] text-muted-foreground">二维码生成失败，请返回重试</span>
                 </div>
               ) : (
-                <div className="flex size-52 items-center justify-center rounded-xl bg-[#f5f6f8]">
-                  <IconLoader className="size-6 animate-spin text-[#9aa0aa]" />
+                <div className="flex size-52 items-center justify-center rounded-2xl bg-muted">
+                  <IconLoader className="size-6 animate-spin text-muted-foreground" />
                 </div>
               )}
-              <p className="text-center text-[13px] text-[#5c616b]">
+              <p className="text-center text-[13px] text-muted-foreground">
                 请使用
-                {displayChannel ? CHANNEL_META[displayChannel].label : '微信或支付宝'}
-                扫描二维码完成支付
+                <span className="font-medium text-foreground">
+                  {displayChannel ? CHANNEL_META[displayChannel].label : '微信或支付宝'}
+                </span>
+                扫码完成支付
               </p>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-3 py-2 text-center">
-              <IconLoader className="size-7 animate-spin text-[#ff6a00]" />
-              <p className="text-[14px] font-medium text-[#303540]">
+            <div className="flex flex-col items-center gap-3 py-3 text-center">
+              <span className="relative flex size-12 items-center justify-center">
+                <span className="absolute inset-0 rounded-full border border-primary/20" />
+                <IconLoader className="size-5 animate-spin text-primary" />
+              </span>
+              <p className="text-[14px] font-medium text-foreground/90">
                 {order?.redirectUrl ? '正在前往支付应用…' : '正在确认支付结果…'}
               </p>
-              <p className="text-[12px] text-[#9aa0aa]">支付完成后本页会自动更新</p>
+              <p className="text-[11.5px] text-muted-foreground">支付完成后本页会自动更新</p>
             </div>
           )}
 
           {message && (
-            <p role="alert" className="mt-4 rounded-xl bg-[#fff7e8] px-4 py-3 text-[13px] text-[#ad6800]">
+            <p
+              role="alert"
+              className="mt-4 rounded-2xl bg-[#faad14]/10 px-4 py-3 text-[12.5px] leading-relaxed text-[#b26a00] dark:text-[#fbbf24]"
+            >
               {message}
             </p>
           )}
@@ -840,35 +921,37 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
               <button
                 type="button"
                 onClick={resumePayment}
-                className="w-full cursor-pointer rounded-full bg-gradient-to-r from-[#ff7d00] to-[#ff5000] py-3 text-[15px] font-semibold text-white shadow-[0_16px_32px_-16px_rgba(255,80,0,0.7)]"
+                className="w-full cursor-pointer rounded-full bg-gradient-to-r from-[#ff8a00] via-[#ff6a00] to-[#ff4d00] py-3 text-[15px] font-semibold text-white shadow-[0_16px_32px_-18px_rgba(255,80,0,0.6)] transition-transform active:scale-[0.99]"
               >
                 {order?.redirectUrl ? '继续完成支付' : '重新拉起支付'}
               </button>
             )}
-            {phase === 'waiting' && !canResume && !order?.codeUrl && (
-              <p className="text-center text-[12px] text-[#a2a7b0]">请稍候，无需重复操作</p>
+            {!canResume && !order?.codeUrl && (
+              <p className="text-center text-[11px] text-muted-foreground/70">请稍候，无需重复操作</p>
             )}
           </div>
         </section>
       )}
 
       {phase === 'error' && intent && (
-        <section className="mt-3 rounded-[18px] bg-white px-5 py-6 shadow-[0_12px_36px_-24px_rgba(15,23,42,0.25)]">
-          <div className="flex flex-col items-center gap-3 text-center">
-            <IconCircleAlert className="size-8 text-[#d4380d]" />
-            <p className="text-[14px] text-[#303540]">{message || '支付未完成'}</p>
-          </div>
-          <div className="mt-5 flex flex-col gap-2">
+        <section className="mt-3 rounded-[22px] border border-border bg-card px-5 py-7 text-center shadow-[0_16px_45px_-34px_rgba(15,23,42,0.4)] dark:shadow-[0_20px_55px_-30px_rgba(0,0,0,0.9)]">
+          <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+            <IconCircleAlert className="size-6" />
+          </span>
+          <p className="mx-auto mt-3 max-w-[280px] text-[13px] leading-relaxed text-foreground/85">
+            {message || '支付未完成'}
+          </p>
+          <div className="mt-5 space-y-2">
             <button
               type="button"
               onClick={resumePayment}
-              className="w-full cursor-pointer rounded-full bg-gradient-to-r from-[#ff7d00] to-[#ff5000] py-3 text-[15px] font-semibold text-white"
+              className="w-full cursor-pointer rounded-full bg-gradient-to-r from-[#ff8a00] via-[#ff6a00] to-[#ff4d00] py-3 text-[14px] font-semibold text-white shadow-[0_16px_32px_-18px_rgba(255,80,0,0.6)] transition-transform active:scale-[0.99]"
             >
               重试
             </button>
             <Link
               href="/"
-              className="w-full rounded-full border border-black/10 py-3 text-center text-[15px] text-[#5c616b]"
+              className="block w-full rounded-full border border-border py-3 text-center text-[14px] text-muted-foreground"
             >
               返回首页
             </Link>
@@ -879,29 +962,90 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
   );
 };
 
+const ClockIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    {...props}
+  >
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 7v5l3 2" />
+  </svg>
+);
+
+const LockIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    {...props}
+  >
+    <rect x="4" y="10" width="16" height="11" rx="2.5" />
+    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+  </svg>
+);
+
 const PageHeader: React.FC = () => (
-  <header className="flex items-center justify-between pb-4 pt-2">
+  <header className="relative flex items-center justify-between pb-4 pt-2">
     <Link
       href="/"
-      className="flex size-8 items-center justify-center rounded-full bg-white text-[#5c616b] shadow-sm"
+      className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-sm transition-colors active:bg-muted"
       aria-label="返回首页"
     >
-      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M15 5 8 12l7 7" strokeLinecap="round" strokeLinejoin="round" />
+      <svg
+        viewBox="0 0 24 24"
+        className="size-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M15 5 8 12l7 7" />
       </svg>
     </Link>
-    <span className="text-[15px] font-medium text-[#303540]">收银台</span>
-    <span className="size-8" />
+    <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[15px] font-medium text-foreground/85">
+      收银台
+    </span>
+    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[10.5px] text-muted-foreground shadow-sm">
+      <LockIcon className="size-3" />
+      安全支付
+    </span>
   </header>
 );
 
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="min-h-[100dvh] w-full bg-[#f2f3f5] text-[#20242c]">
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-[430px] flex-col px-4 pb-[calc(var(--safe-bottom)+20px)] pt-[calc(var(--safe-top)+8px)]">
+  <div className="pay-shell relative h-[var(--app-height)] w-full overflow-y-auto overscroll-y-contain bg-background text-foreground">
+    <div aria-hidden className="pay-glow pointer-events-none absolute inset-x-0 top-0 h-80" />
+    <div className="relative mx-auto flex min-h-full w-full max-w-[430px] flex-col px-4 pb-[calc(var(--safe-bottom)+20px)] pt-[calc(var(--safe-top)+8px)]">
       {children}
     </div>
   </div>
 );
+
+const RESULT_TONE = {
+  success: {
+    glow: 'bg-[#0aa653]/25',
+    circle: 'bg-[#0aa653]/10 text-[#0a9d50] ring-[#0aa653]/25 dark:text-[#4ade80]',
+  },
+  warning: {
+    glow: 'bg-[#faad14]/25',
+    circle: 'bg-[#faad14]/10 text-[#c47b00] ring-[#faad14]/25 dark:text-[#fbbf24]',
+  },
+  error: {
+    glow: 'bg-destructive/25',
+    circle: 'bg-destructive/10 text-destructive ring-destructive/25',
+  },
+} as const;
 
 interface ResultScreenProps {
   tone: 'success' | 'warning' | 'error';
@@ -919,36 +1063,49 @@ const ResultScreen: React.FC<ResultScreenProps> = ({
   channelLabel,
 }) => {
   const amountParts = typeof amount === 'number' ? splitAmount(amount) : null;
+  const meta = RESULT_TONE[tone];
   return (
     <Shell>
-      <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
-        <div
-          className={cn(
-            'flex size-16 items-center justify-center rounded-full',
-            tone === 'success' ? 'bg-[#e9f9ef] text-[#0aa653]' : 'bg-[#fff1f0] text-[#d4380d]',
-          )}
-        >
-          {tone === 'success' ? (
-            <IconCircleCheck className="size-9" />
-          ) : (
-            <IconCircleAlert className="size-9" />
-          )}
-        </div>
-        <h1 className="mt-4 text-[20px] font-semibold text-[#20242c]">{title}</h1>
-        <p className="mt-2 max-w-[280px] text-[13px] leading-relaxed text-[#8a8f99]">{message}</p>
-        {amountParts && (
-          <p className="mt-5 text-[32px] font-bold tracking-tight text-[#15181e]">
-            ¥{amountParts.yuan}.{amountParts.cents}
+      <PageHeader />
+      <div className="flex flex-1 items-center justify-center py-6">
+        <section className="w-full overflow-hidden rounded-[24px] border border-border bg-card px-6 py-9 text-center shadow-[0_20px_55px_-34px_rgba(15,23,42,0.45)] dark:shadow-[0_28px_70px_-32px_rgba(0,0,0,0.95)]">
+          <div className="relative mx-auto flex size-16 items-center justify-center">
+            <span aria-hidden className={cn('absolute inset-0 rounded-full blur-2xl', meta.glow)} />
+            <span
+              className={cn(
+                'relative flex size-16 items-center justify-center rounded-full ring-1',
+                meta.circle,
+              )}
+            >
+              {tone === 'success' ? (
+                <IconCircleCheck className="size-8" />
+              ) : (
+                <IconCircleAlert className="size-8" />
+              )}
+            </span>
+          </div>
+          <h1 className="mt-5 text-[21px] font-semibold tracking-tight text-foreground">{title}</h1>
+          <p className="mx-auto mt-2 max-w-[280px] text-[13px] leading-relaxed text-muted-foreground">
+            {message}
           </p>
-        )}
-        {channelLabel && <p className="mt-1 text-[12px] text-[#9aa0aa]">{channelLabel}</p>}
-        <Link
-          href="/"
-          className="mt-8 rounded-full bg-[#20242c] px-8 py-3 text-[15px] font-medium text-white"
-        >
-          返回首页
-        </Link>
-        <p className="mt-4 text-[12px] text-[#b3b7bf]">{SITE_NAME}</p>
+          {amountParts && (
+            <p className="mt-6 text-[34px] font-bold tracking-tight text-foreground">
+              ¥{amountParts.yuan}.{amountParts.cents}
+            </p>
+          )}
+          {channelLabel && (
+            <p className="mt-1 text-[11.5px] text-muted-foreground">{channelLabel}</p>
+          )}
+          <div className="mt-8 overflow-hidden rounded-full bg-foreground shadow-[0_16px_32px_-20px_rgba(0,0,0,0.55)]">
+            <Link
+              href="/"
+              className="block w-full px-8 py-3.5 text-center text-[15px] font-medium text-background"
+            >
+              返回首页
+            </Link>
+          </div>
+          <p className="mt-6 text-[11px] tracking-[0.16em] text-muted-foreground/60">{SITE_NAME}</p>
+        </section>
       </div>
     </Shell>
   );
