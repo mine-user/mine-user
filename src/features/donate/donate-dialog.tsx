@@ -22,8 +22,8 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 
-import { createDonationIntent, DonateError, fetchDonateConfig, queryDonation } from './client';
-import type { DonateConfig, DonationIntent } from './types';
+import { createDonationIntent, DonateError, queryDonation } from './client';
+import type { DonationIntent } from './types';
 import { DONATION_MAX_AMOUNT, DONATION_MIN_AMOUNT } from '@/config/site';
 import { captureException, trackEvent } from '@/lib/umami';
 
@@ -38,12 +38,6 @@ interface IDonateDialogProps {
 
 export const DonateDialog: React.FC<IDonateDialogProps> = ({ open, onOpenChange }) => {
   const router = useRouter();
-  const [config, setConfig] = useState<DonateConfig | null>(null);
-  const [configStatus, setConfigStatus] = useState<{
-    retry: number;
-    state: 'loading' | 'ready' | 'error';
-  }>({ retry: 0, state: 'loading' });
-  const [configRetry, setConfigRetry] = useState(0);
   const [environment] = useState(() => ({
     isMobile: /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(window.navigator.userAgent),
   }));
@@ -60,40 +54,14 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({ open, onOpenChange 
   const requestSeq = useRef(0);
 
   const amount = Number(customAmount);
-  const configState = configStatus.retry === configRetry ? configStatus.state : 'loading';
   const amountValid =
     Number.isInteger(amount) && amount >= DONATION_MIN_AMOUNT && amount <= DONATION_MAX_AMOUNT;
-  const anyChannelConfigured =
-    configState === 'ready' &&
-    (Boolean(config?.channels.alipay) || Boolean(config?.channels.wechat));
   const submitting = phase === 'creating' || phase === 'waiting';
   const payUrl = intent
     ? `${typeof window === 'undefined' ? '' : window.location.origin}/pay?t=${encodeURIComponent(intent.token)}`
     : '';
   const qrDataUrl = qrState?.url === payUrl ? qrState.dataUrl : '';
   const qrFailed = qrState?.url === payUrl ? qrState.failed : false;
-
-  // 打开时读取渠道开关；关闭后不再重新拉取
-  useEffect(() => {
-    if (!open) return;
-
-    let active = true;
-    fetchDonateConfig()
-      .then((next) => {
-        if (!active) return;
-        setConfig(next);
-        setConfigStatus({ retry: configRetry, state: 'ready' });
-      })
-      .catch(() => {
-        if (!active) return;
-        setConfig(null);
-        setConfigStatus({ retry: configRetry, state: 'error' });
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [open, configRetry]);
 
   // 聚合二维码：内容为站内收银台地址
   useEffect(() => {
@@ -196,7 +164,7 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({ open, onOpenChange 
   };
 
   const handleCreate = async () => {
-    if (!anyChannelConfigured || !amountValid) return;
+    if (!amountValid) return;
 
     const seq = ++requestSeq.current;
     setPhase('creating');
@@ -312,32 +280,6 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({ open, onOpenChange 
               </div>
             ) : (
               <div className="space-y-2">
-                {configState === 'loading' && (
-                  <p role="status" className="text-xs text-white/40">
-                    正在读取支付渠道…
-                  </p>
-                )}
-                {configState === 'error' && (
-                  <p
-                    role="alert"
-                    className="flex items-center gap-2 text-xs text-[#ff8a8a]"
-                  >
-                    支付渠道配置加载失败。
-                    <button
-                      type="button"
-                      onClick={() => setConfigRetry((value) => value + 1)}
-                      className="cursor-pointer underline underline-offset-2 hover:text-white"
-                    >
-                      重试
-                    </button>
-                  </p>
-                )}
-                {configState === 'ready' && !anyChannelConfigured && (
-                  <p className="flex items-start gap-2 rounded-lg border border-[#ffd166]/20 bg-[#ffd166]/5 p-3 text-sm text-[#ffd166]">
-                    <IconCircleAlert className="mt-0.5 size-4 shrink-0" />
-                    打赏渠道暂未开通，站长完成商户配置后即可使用。
-                  </p>
-                )}
                 {message && (
                   <p role="alert" className="text-sm text-[#ff8a8a]">
                     {message}
@@ -345,6 +287,8 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({ open, onOpenChange 
                 )}
                 <p className="text-xs leading-relaxed text-white/35">
                   生成一张聚合支付码，微信、支付宝均可扫码，量力而行即可。
+                  <br />
+                  渠道启用状态与支付方式由收银台识别。
                 </p>
               </div>
             )}
@@ -372,7 +316,7 @@ export const DonateDialog: React.FC<IDonateDialogProps> = ({ open, onOpenChange 
               <Button
                 type="button"
                 onClick={handleCreate}
-                disabled={!anyChannelConfigured || !amountValid || submitting}
+                disabled={!amountValid || submitting}
                 className="bg-[#0295e5] text-white shadow-[0_8px_24px_-8px_rgba(2_149_229_0.5)] hover:bg-[#0295e5]/90"
               >
                 {phase === 'creating' ? (

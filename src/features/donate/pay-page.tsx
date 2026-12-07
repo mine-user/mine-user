@@ -161,11 +161,11 @@ interface IPayPageProps {
   browserEnv: BrowseEnv;
 }
 
-/** 默认渠道：在哪个 App 内就锁定哪个，其他环境按可用性预选 */
+/** 默认渠道：在哪个 App 内就锁定哪个（未开通则不预选），其他环境按可用性预选 */
 function defaultChannel(env: BrowseEnv, config: DonateConfig | null): DonateChannel | null {
-  if (env.isWechat) return 'wechat';
-  if (env.isAlipay) return 'alipay';
   if (!config) return null;
+  if (env.isWechat) return config.channels.wechat ? 'wechat' : null;
+  if (env.isAlipay) return config.channels.alipay ? 'alipay' : null;
   if (config.channels.wechat) return 'wechat';
   if (config.channels.alipay) return 'alipay';
   return null;
@@ -176,6 +176,8 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
   const [fatal, setFatal] = useState<string | null>(null);
   const [intent, setIntent] = useState<DonationIntent | null>(null);
   const [config, setConfig] = useState<DonateConfig | null>(null);
+  /** 配置读取失败时由收银台兜底提示，弹窗不再拦截收款码生成 */
+  const [configFailed, setConfigFailed] = useState(false);
   const [channelChoice, setChannelChoice] = useState<DonateChannel | null>(null);
   const [order, setOrder] = useState<CreateDonationResponse | null>(null);
   const [pollToken, setPollToken] = useState<string | null>(statusToken ?? null);
@@ -195,15 +197,15 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
     let active = true;
 
     const load = async () => {
-      let nextConfig: DonateConfig;
+      let nextConfig: DonateConfig | null = null;
       try {
         nextConfig = await fetchDonateConfig();
       } catch {
-        nextConfig = { channels: { alipay: false, wechat: false }, wechatJsapi: false };
-        if (active) setMessage('支付渠道读取失败，请稍后刷新重试');
+        // 配置读取失败时按未开通处理，交给收银台展示重试入口
       }
       if (!active) return;
-      setConfig(nextConfig);
+      setConfig(nextConfig ?? { channels: { alipay: false, wechat: false }, wechatJsapi: false });
+      setConfigFailed(nextConfig === null);
 
       if (!token) {
         if (statusToken) {
@@ -593,6 +595,8 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
 
   const amountParts = amount === null ? null : splitAmount(amount);
   const channelConfigured = channel === null ? false : Boolean(config?.channels[channel]);
+  const noChannelConfigured =
+    config !== null && !config.channels.wechat && !config.channels.alipay;
   const showChannels = phase === 'ready' || phase === 'creating' || phase === 'error';
 
   return (
@@ -646,7 +650,43 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
         </div>
       </section>
 
-      {showChannels && (
+      {showChannels && (configFailed || noChannelConfigured) && (
+        <section className="mt-3 rounded-[18px] bg-white px-5 py-7 text-center shadow-[0_12px_36px_-24px_rgba(15,23,42,0.25)]">
+          <IconCircleAlert
+            className={cn('mx-auto size-8', configFailed ? 'text-[#d4380d]' : 'text-[#d48806]')}
+          />
+          <p className="mt-3 text-[15px] font-semibold text-[#20242c]">
+            {configFailed ? '支付渠道读取失败' : '打赏渠道暂未开通'}
+          </p>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-[#9aa0aa]">
+            {configFailed
+              ? '暂时无法确认已开通的支付方式，请重新加载页面'
+              : '站长完成商户配置后即可使用，感谢你的支持'}
+          </p>
+          {configFailed ? (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-5 w-full cursor-pointer rounded-full bg-gradient-to-r from-[#ff7d00] to-[#ff5000] py-3 text-[15px] font-semibold text-white shadow-[0_16px_32px_-16px_rgba(255,80,0,0.7)]"
+            >
+              重新加载
+            </button>
+          ) : null}
+          <Link
+            href="/"
+            className={cn(
+              'block w-full rounded-full py-3 text-center text-[14px]',
+              configFailed
+                ? 'mt-2 border border-black/10 text-[#5c616b]'
+                : 'mt-5 bg-[#20242c] font-medium text-white',
+            )}
+          >
+            返回首页
+          </Link>
+        </section>
+      )}
+
+      {showChannels && !configFailed && !noChannelConfigured && (
         <>
           <section className="mt-3 overflow-hidden rounded-[18px] bg-white shadow-[0_12px_36px_-24px_rgba(15,23,42,0.25)]">
             <p className="px-5 pt-4 text-[13px] text-[#8a8f99]">支付方式</p>
