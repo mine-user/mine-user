@@ -347,10 +347,13 @@ export const MusicPlayer: React.FC = () => {
           retryAfterSec = Number(res.headers.get('Retry-After')) || 0;
         }
         if (res.ok) {
-          const data = (await res.json()) as { url?: string };
+          const data = (await res.json()) as { url?: string | null };
           if (data.url) {
             setSrcBySongmid((prev) => ({ ...prev, [songmid]: data.url as string }));
             resolved = true;
+          } else {
+            // 200 + url:null：该曲在服务端地区/账号下无音源，交给浏览器 JSONP 用访客 IP 再试
+            serverFailed = true;
           }
         } else {
           serverFailed = true;

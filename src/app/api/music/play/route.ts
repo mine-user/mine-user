@@ -36,6 +36,15 @@ export async function GET(request: Request) {
     );
   } catch (error) {
     if (error instanceof QQMusicApiError) {
+      // 「该曲在当前地区/账号下无可播放音源」是正常业务结果，不是网关故障：
+      // 返回 200 + url:null，避免控制台把自动跳过刷成一片 502。
+      // 负结果禁止缓存，否则切换 Cookie / 地区后仍会在 CDN 上被压住。
+      if (error.code === 'NO_PLAY_URL') {
+        return NextResponse.json(
+          { url: null },
+          { headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
       logger.warn('[music] 播放链接解析失败', { code: error.code, message: error.message });
       return jsonError(502, error.code, error.message);
     }
