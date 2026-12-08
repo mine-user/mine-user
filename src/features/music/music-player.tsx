@@ -271,6 +271,26 @@ export const MusicPlayer: React.FC = () => {
     setPlaying(!media.paused && !media.ended);
   }, []);
 
+  /** play() 被拒时区分原因：自动播放策略（手势已过期）需提示用户再点一次，其它按加载失败处理 */
+  const handlePlayRejected = useCallback(
+    (media: HTMLMediaElement, error: unknown) => {
+      const name = error instanceof DOMException ? error.name : '';
+      if (name === 'NotAllowedError') {
+        pendingPlayRef.current = true;
+        setPlaying(false);
+        setNotice('音源已就绪，再点一次播放即可');
+        return;
+      } else {
+        syncPlayingFromMedia(media);
+      }
+      console.warn('[music] audio.play() 被拒绝', {
+        name,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    },
+    [syncPlayingFromMedia],
+  );
+
   const current = tracks[index] ?? tracks[0] ?? EMPTY_TRACK;
   const hasTrack = tracks.length > 0;
   const currentSongmid = current.songmid;
@@ -349,10 +369,10 @@ export const MusicPlayer: React.FC = () => {
       if (resolved || cancelled) return;
 
       // 同源 /api 失败（海外 Vercel 被 QQ 地区限制 / 限流）时，改用访客自己的 IP 直连 QQ。
-      // 浏览器是游客身份，拿不到 Cookie/VIP 权限，因此 VIP 曲不浪费 JSONP 请求，直接跳过；
-      // 若服务端配置了 VIP Cookie，同源接口本就会成功，走不到这里。
-      const isVipTrack = tracks[index]?.fee === 'vip';
-      if (serverFailed && !isVipTrack) {
+      // 浏览器是游客身份，拿不到 Cookie/VIP 权限；但 fee 由服务端按其所在地区标注，
+      // 「地区受限」在海外响应里也可能显示为 VIP，因此不能凭 fee 跳过 JSONP——
+      // 真正的付费曲 JSONP 会立即返回空 purl，开销很小。
+      if (serverFailed) {
         try {
           const url = await resolvePlayUrlViaJsonp(songmid, SITE_MUSIC.quality);
           if (cancelled) return;
@@ -502,6 +522,11 @@ export const MusicPlayer: React.FC = () => {
     // 没有 currentSrc 时的 error 是切歌间隙主动 removeAttribute('src') + load() 触发的，
     // 并非真实播放失败；若在此 setPlaying(false)，会中断音源解析与自动跳歌。
     if (!currentSrc || tracks.length === 0) return;
+    console.warn('[music] audio error', {
+      code: audioRef.current?.error?.code,
+      message: audioRef.current?.error?.message,
+      src: currentSrc.slice(0, 72),
+    });
     setPlaying(false);
 
     consecutiveFailuresRef.current += 1;
@@ -524,13 +549,14 @@ export const MusicPlayer: React.FC = () => {
   const toggle = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || !hasTrack) return;
-
+    console.info('[music] toggle 点击', { playing, hasSrc: Boolean(currentSrc), paused: audio.paused });
     // 以 playing（播放意图）而非 audio.paused 判断方向：音源解析期间 audio 尚未加载、
     // paused 恒为 true，但 UI 已显示为播放中，此时点击应是「暂停」而不是再次播放。
     if (!playing) {
       setPlaying(true);
       if (currentSrc) {
-        void audio.play().catch(() => syncPlayingFromMedia(audio));
+        pendingPlayRef.current = false;
+        void audio.play().catch((error: unknown) => handlePlayRejected(audio, error));
       } else {
         // 音源尚未解析完：等 currentSrc 就绪后由 effect 自动触发播放
         pendingPlayRef.current = true;
@@ -540,7 +566,7 @@ export const MusicPlayer: React.FC = () => {
       setPlaying(false);
       audio.pause();
     }
-  }, [hasTrack, currentSrc, playing, syncPlayingFromMedia]);
+  }, [hasTrack, currentSrc, playing, syncPlayingFromMedia, handlePlayRejected]);
 
   useEffect(() => {
     if (!isDesktop || tracks.length === 0 || typeof window === 'undefined') return;
@@ -571,8 +597,12 @@ export const MusicPlayer: React.FC = () => {
     if (!pendingPlayRef.current) return;
 
     pendingPlayRef.current = false;
-    void audio.play().catch(() => syncPlayingFromMedia(audio));
-  }, [currentSrc, syncPlayingFromMedia]);
+    console.info('[music] src 就绪，调用 audio.play()', { src: currentSrc.slice(0, 72) });
+    void audio
+      .play()
+      .then(() => console.info('[music] audio.play() resolved'))
+      .catch((error: unknown) => handlePlayRejected(audio, error));
+  }, [currentSrc, handlePlayRejected]);
 
   useEffect(() => {
     const sync = () => {
