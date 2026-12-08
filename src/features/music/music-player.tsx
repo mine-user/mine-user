@@ -43,6 +43,10 @@ const readSavedMode = (): PlayMode => {
 const ROW_HEIGHT = 44;
 /** 虚拟列表上下缓冲行数：避免快速滞回时露白 */
 const OVERSCAN = 4;
+/** 解析失败切歌前的退避：避免快速连跳打爆 /api/music/play（30/min）限流形成死亡螺旋 */
+const FAILURE_BACKOFF_MS = 700;
+/** 命中 429 限流后的冷却，等滑动窗口恢复再继续切歌 */
+const RETRY_AFTER_MS = 4000;
 
 interface LyricLine {
   time: number;
@@ -313,8 +317,10 @@ export const MusicPlayer: React.FC = () => {
     const songmid = currentSongmid;
     void (async () => {
       let resolved = false;
+      let rateLimited = false;
       try {
         const res = await fetch(playEndpoint(songmid), { cache: 'no-store' });
+        if (res.status === 429) rateLimited = true;
         if (res.ok) {
           const data = (await res.json()) as { url?: string };
           if (data.url) {
@@ -336,10 +342,13 @@ export const MusicPlayer: React.FC = () => {
         setPlaying(false);
         return;
       }
-      setNotice('音源解析失败，已自动切换到下一首');
-      setIndex((prev) => (tracks.length === 0 ? prev : (prev + 1) % tracks.length));
-      setCurrentTime(0);
-      setDuration(0);
+      setNotice(rateLimited ? '解析过于频繁，稍后自动重试' : '音源解析失败，已自动切换到下一首');
+      // 退避再切歌，避免快速连跳撞 /api/music/play 限流（30/min）形成 429 死亡螺旋
+      window.setTimeout(() => {
+        setIndex((prev) => (tracks.length === 0 ? prev : (prev + 1) % tracks.length));
+        setCurrentTime(0);
+        setDuration(0);
+      }, rateLimited ? RETRY_AFTER_MS : FAILURE_BACKOFF_MS);
     })();
   }, [currentSongmid, currentSrc, tracks.length]);
 
