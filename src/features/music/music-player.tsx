@@ -280,13 +280,8 @@ export const MusicPlayer: React.FC = () => {
         setPlaying(false);
         setNotice('音源已就绪，再点一次播放即可');
         return;
-      } else {
-        syncPlayingFromMedia(media);
       }
-      console.warn('[music] audio.play() 被拒绝', {
-        name,
-        message: error instanceof Error ? error.message : String(error),
-      });
+      syncPlayingFromMedia(media);
     },
     [syncPlayingFromMedia],
   );
@@ -522,11 +517,6 @@ export const MusicPlayer: React.FC = () => {
     // 没有 currentSrc 时的 error 是切歌间隙主动 removeAttribute('src') + load() 触发的，
     // 并非真实播放失败；若在此 setPlaying(false)，会中断音源解析与自动跳歌。
     if (!currentSrc || tracks.length === 0) return;
-    console.warn('[music] audio error', {
-      code: audioRef.current?.error?.code,
-      message: audioRef.current?.error?.message,
-      src: currentSrc.slice(0, 72),
-    });
     setPlaying(false);
 
     consecutiveFailuresRef.current += 1;
@@ -549,7 +539,7 @@ export const MusicPlayer: React.FC = () => {
   const toggle = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || !hasTrack) return;
-    console.info('[music] toggle 点击', { playing, hasSrc: Boolean(currentSrc), paused: audio.paused });
+
     // 以 playing（播放意图）而非 audio.paused 判断方向：音源解析期间 audio 尚未加载、
     // paused 恒为 true，但 UI 已显示为播放中，此时点击应是「暂停」而不是再次播放。
     if (!playing) {
@@ -566,7 +556,7 @@ export const MusicPlayer: React.FC = () => {
       setPlaying(false);
       audio.pause();
     }
-  }, [hasTrack, currentSrc, playing, syncPlayingFromMedia, handlePlayRejected]);
+  }, [hasTrack, currentSrc, playing, handlePlayRejected]);
 
   useEffect(() => {
     if (!isDesktop || tracks.length === 0 || typeof window === 'undefined') return;
@@ -597,11 +587,7 @@ export const MusicPlayer: React.FC = () => {
     if (!pendingPlayRef.current) return;
 
     pendingPlayRef.current = false;
-    console.info('[music] src 就绪，调用 audio.play()', { src: currentSrc.slice(0, 72) });
-    void audio
-      .play()
-      .then(() => console.info('[music] audio.play() resolved'))
-      .catch((error: unknown) => handlePlayRejected(audio, error));
+    void audio.play().catch((error: unknown) => handlePlayRejected(audio, error));
   }, [currentSrc, handlePlayRejected]);
 
   useEffect(() => {
