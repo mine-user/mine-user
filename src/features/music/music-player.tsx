@@ -795,15 +795,32 @@ export const MusicPlayer: React.FC = () => {
                       ) : null}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span
-                        className={cn(
-                          'block truncate text-xs',
-                          active
-                            ? 'font-semibold text-[color:var(--accent-ink-strong)]'
-                            : 'text-white/80',
-                        )}
-                      >
-                        {track.title}
+                      <span className="flex items-center gap-1.5">
+                        <span
+                          className={cn(
+                            'min-w-0 flex-1 truncate text-xs',
+                            active
+                              ? 'font-semibold text-[color:var(--accent-ink-strong)]'
+                              : 'text-white/80',
+                          )}
+                        >
+                          {track.title}
+                        </span>
+                        {track.fee === 'vip' ? (
+                          <span
+                            aria-label="会员歌曲"
+                            className="inline-flex shrink-0 items-center rounded px-1 py-px text-[9px] font-semibold leading-none tracking-wide text-amber-300 ring-1 ring-inset ring-amber-400/30 bg-amber-400/15"
+                          >
+                            VIP
+                          </span>
+                        ) : track.fee === 'free' ? (
+                          <span
+                            aria-label="免费歌曲"
+                            className="inline-flex shrink-0 items-center rounded px-1 py-px text-[9px] font-medium leading-none tracking-wide text-emerald-300/75 bg-emerald-400/10"
+                          >
+                            免费
+                          </span>
+                        ) : null}
                       </span>
                       <span className="block truncate text-[10px] leading-tight text-white/45">
                         {track.artist || '未知歌手'}

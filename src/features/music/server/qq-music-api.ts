@@ -108,6 +108,15 @@ function pickStr(obj: Record<string, unknown>, keys: readonly string[]): string 
   return undefined;
 }
 
+/** 取对象里第一个存在的数字字段（兼容 new_format 字段重命名/别名漂移） */
+function pickNum(obj: Record<string, unknown>, keys: readonly string[]): number | undefined {
+  for (const key of keys) {
+    const value = obj[key];
+    if (typeof value === 'number') return value;
+  }
+  return undefined;
+}
+
 /** 递归收集所有「含有指定键」的普通对象，应对 new_format 嵌套漂移 */
 function findObjectsByKey(root: unknown, key: string): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = [];
@@ -184,9 +193,15 @@ function extractTracks(root: unknown): MusicTrack[] {
     const album =
       pickStr(song, ['albumname', 'album_name']) ?? (albumObj ? pickStr(albumObj, ['name', 'title']) : undefined);
 
+    // 付费类型：pay.pay_play === 1 表示需会员才能播放（实测与 vkey 返回空 purl 完全吻合）
+    const payObj = isPlainObject(song.pay) ? song.pay : undefined;
+    const payPlay = payObj ? pickNum(payObj, ['pay_play', 'payplay']) : undefined;
+    const fee: 'vip' | 'free' = payPlay === 1 ? 'vip' : 'free';
+
     tracks.push({
       songmid,
       title,
+      fee,
       ...(artist ? { artist } : {}),
       ...(albummid ? { cover: coverUrl(albummid) } : {}),
       ...(album ? { album } : {}),

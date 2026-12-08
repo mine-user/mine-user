@@ -8,6 +8,12 @@ export interface MusicTrack {
   album?: string;
   /** 封面直链（QQ 图床 y.gtimg.cn）；未设置时显示默认音符图标 */
   cover?: string;
+  /**
+   * 付费类型：来源 QQ 歌单 song.pay.pay_play。
+   * 'vip' = 需会员才能播放（pay_play === 1），'free' = 免费。
+   * 读不到该字段时保守归为 free，避免误标会员。
+   */
+  fee?: 'vip' | 'free';
 }
 
 export type MusicQuality = 'm4a' | '128' | '320' | 'ape' | 'flac';
