@@ -305,6 +305,70 @@ export async function getPlayUrl(songmid: string, quality: MusicQuality = '128')
   return normalizePlayUrl(`${domain}${purl}`);
 }
 
+/**
+ * 【临时诊断】与 getPlayUrl 走完全相同的上游请求，但不抛错，直接返回 QQ 原始响应与解析字段，
+ * 用于排查 Vercel 机房 IP 被 QQ vkey 接口区别对待的问题。排查结束后删除。
+ */
+export async function getPlayUrlDebug(songmid: string, quality: MusicQuality = '128') {
+  const info = FILE_TYPE[quality] ?? FILE_TYPE['128'];
+  const uin = getUin();
+  const guid = getGuid();
+  const filename = `${info.s}${songmid}${songmid}${info.e}`;
+  const payload = {
+    req_0: {
+      module: 'vkey.GetVkeyServer',
+      method: 'CgiGetVkey',
+      param: {
+        filename: [filename],
+        guid,
+        songmid: [songmid],
+        songtype: [0],
+        uin,
+        loginflag: 1,
+        platform: '20',
+      },
+    },
+    loginUin: uin,
+    comm: { uin, format: 'json', ct: 24, cv: 0 },
+  };
+  const params = { ...commonParams(), format: 'json', sign: PLAY_SIGN, data: JSON.stringify(payload) };
+  const data = await fetchQQ(U_BASE, '', params, U_REFERER);
+  const sip = findStringArray(data, 'sip');
+  const domain = sip.find((item) => !item.startsWith('http://ws')) || sip[0] || '';
+  const midurlinfo: unknown[] = [];
+  for (const obj of findObjectsByKey(data, 'midurlinfo')) {
+    const list = (obj as Record<string, unknown>).midurlinfo;
+    if (Array.isArray(list)) midurlinfo.push(...list);
+  }
+  const entry = midurlinfo.find(
+    (e) => isPlainObject(e) && e.songmid === songmid,
+  ) as Record<string, unknown> | undefined;
+  const root = isPlainObject(data) ? data : {};
+  const req0 = isPlainObject(root.req_0) ? root.req_0 : {};
+  return {
+    songmid,
+    quality,
+    uin,
+    guid,
+    filename,
+    http: { topCode: root.code, topSubcode: root.subcode, login: root.login },
+    req0: { code: req0.code, dataKeys: isPlainObject(req0.data) ? Object.keys(req0.data) : [] },
+    sip,
+    domain,
+    entry: entry
+      ? {
+          songmid: entry.songmid,
+          subcode: entry.subcode,
+          result: entry.result,
+          errtype: entry.errtype,
+          filename: entry.filename,
+          purlEmpty: !entry.purl,
+        }
+      : null,
+    finalUrl: entry?.purl ? normalizePlayUrl(`${domain}${entry.purl}`) : '',
+  };
+}
+
 /** http 升 https；相对路径（/M500...）补全 dl.stream.qqmusic.qq.com 域名 */
 function normalizePlayUrl(input: string): string {
   let url = input.trim();

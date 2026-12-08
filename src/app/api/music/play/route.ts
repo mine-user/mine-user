@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { SITE_MUSIC } from '@/config/site';
 import {
   getPlayUrl,
+  getPlayUrlDebug,
   QQMusicApiError,
   SONGMID_RE,
 } from '@/features/music/server/qq-music-api';
@@ -15,9 +16,16 @@ export const dynamic = 'force-dynamic';
 
 /** 解析单首歌曲的播放直链。按客户端限流，防止同源接口被当作打 QQ 上游的放大器。 */
 export async function GET(request: Request) {
-  const songmid = new URL(request.url).searchParams.get('songmid')?.trim();
+  const url = new URL(request.url);
+  const songmid = url.searchParams.get('songmid')?.trim();
   if (!songmid || !SONGMID_RE.test(songmid)) {
     return jsonError(400, 'BAD_REQUEST', '缺少或非法的 songmid');
+  }
+
+  // 【临时诊断】?debug=1 透传 QQ 原始 vkey 响应，用于排查机房 IP 被区别对待；排查后移除
+  if (url.searchParams.get('debug') === '1') {
+    const debug = await getPlayUrlDebug(songmid, SITE_MUSIC.quality);
+    return NextResponse.json({ debug }, { headers: { 'Cache-Control': 'no-store' } });
   }
 
   const clientId = resolveClientId(request.headers) ?? `songmid:${songmid.slice(0, 12)}`;
