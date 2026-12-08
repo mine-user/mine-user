@@ -141,18 +141,33 @@ function findStringArray(root: unknown, key: string): string[] {
 const coverUrl = (albummid: string) =>
   `https://y.gtimg.cn/music/photo_new/T002R300x300M000${albummid}.jpg?max_age=2592000`;
 
-/** 从歌单响应里递归提取所有曲目（去重，按出现顺序） */
+/**
+ * 从歌单响应里提取所有曲目：直接遍历 songlist 数组（cdlist[].songlist），
+ * 并兼容 new_format 的字段重命名（songmid→mid、songname→name、album 从字符串变为对象）。
+ * 不直接全树搜 mid，否则会误命中 singer/album 里的 mid 字段。
+ */
 function extractTracks(root: unknown): MusicTrack[] {
   const tracks: MusicTrack[] = [];
   const seen = new Set<string>();
-  for (const song of findObjectsByKey(root, 'songmid')) {
-    const songmid = pickStr(song, ['songmid']);
+
+  const songs: Record<string, unknown>[] = [];
+  for (const obj of findObjectsByKey(root, 'songlist')) {
+    const value = obj.songlist;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (isPlainObject(item)) songs.push(item);
+      }
+    }
+  }
+
+  for (const song of songs) {
+    const songmid = pickStr(song, ['songmid', 'mid']);
     if (!songmid || seen.has(songmid)) continue;
     const title = pickStr(song, ['songname', 'song_name', 'name', 'title']);
     if (!title) continue;
 
     let artist: string | undefined;
-    const singer = (song as Record<string, unknown>).singer;
+    const singer = song.singer;
     if (Array.isArray(singer)) {
       const names = singer
         .map((item) =>
@@ -162,8 +177,12 @@ function extractTracks(root: unknown): MusicTrack[] {
       artist = names.length ? names.join(' / ') : undefined;
     }
 
-    const albummid = pickStr(song, ['albummid']);
-    const album = pickStr(song, ['albumname', 'album_name']);
+    // 旧格式：albummid/albumname 是字符串；新格式：album 是含 mid/name 的对象
+    const albumObj = isPlainObject(song.album) ? song.album : undefined;
+    const albummid =
+      pickStr(song, ['albummid']) ?? (albumObj ? pickStr(albumObj, ['mid', 'albummid']) : undefined);
+    const album =
+      pickStr(song, ['albumname', 'album_name']) ?? (albumObj ? pickStr(albumObj, ['name', 'title']) : undefined);
 
     tracks.push({
       songmid,
