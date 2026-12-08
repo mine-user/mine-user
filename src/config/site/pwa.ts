@@ -46,6 +46,8 @@ export const SITE_PWA = {
     script: [
       SITE_ANALYTICS_URL,
       'https://va.vercel-scripts.com',
+      // 音乐播放链接的浏览器端 JSONP 兜底：同源 /api 解析失败时，由访客 IP 直连 QQ vkey
+      'https://u.y.qq.com',
     ],
     frame: [],
     connectShared: [

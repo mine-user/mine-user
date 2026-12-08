@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 
 import { SITE_MUSIC, type MusicTrack } from '@/config/site';
+import { resolvePlayUrlViaJsonp } from '@/features/music/client-qq-vkey';
 
 const STORAGE_KEY = 'site-music-index';
 const MODE_KEY = 'site-music-mode';
@@ -262,6 +263,8 @@ export const MusicPlayer: React.FC = () => {
   const [duration, setDuration] = useState(0);
   const [mode, setMode] = useState<PlayMode>(readSavedMode);
   const [notice, setNotice] = useState<string | undefined>(undefined);
+  /** 429 冷却后 +1，用于驱动同一首歌重新解析 */
+  const [retryNonce, setRetryNonce] = useState(0);
   const consecutiveFailuresRef = useRef(0);
 
   const syncPlayingFromMedia = useCallback((media: HTMLMediaElement) => {
@@ -307,50 +310,106 @@ export const MusicPlayer: React.FC = () => {
     };
   }, [isDesktop]);
 
-  // 切到新歌时按需解析播放直链；失败自动跳下一首，连续失败则暂停。
+  // 仅在「正在播放」时按需解析播放直链：暂停/仅浏览列表不请求 /play，避免后台扫歌撞限流。
+  // 解析失败自动跳到下一首未失败的候选；429 则冷却后重试当前曲；所有候选都失败则暂停。
   useEffect(() => {
-    if (!currentSongmid || currentSrc) return;
+    if (!playing || !currentSongmid || currentSrc) return;
     if (resolvingSrcRef.current.has(currentSongmid)) return;
-    if (failedSrcRef.current.has(currentSongmid)) return;
 
+    let cancelled = false;
+    let timer: number | undefined;
     resolvingSrcRef.current.add(currentSongmid);
     const songmid = currentSongmid;
     void (async () => {
       let resolved = false;
       let rateLimited = false;
+      let retryAfterSec = 0;
+      let serverFailed = false;
       try {
         const res = await fetch(playEndpoint(songmid), { cache: 'no-store' });
-        if (res.status === 429) rateLimited = true;
+        if (res.status === 429) {
+          rateLimited = true;
+          retryAfterSec = Number(res.headers.get('Retry-After')) || 0;
+        }
         if (res.ok) {
           const data = (await res.json()) as { url?: string };
           if (data.url) {
             setSrcBySongmid((prev) => ({ ...prev, [songmid]: data.url as string }));
             resolved = true;
           }
+        } else {
+          serverFailed = true;
         }
       } catch {
-        /* 网络异常按失败处理 */
+        /* 网络异常：走 JSONP 兜底 */
+        serverFailed = true;
       } finally {
         resolvingSrcRef.current.delete(songmid);
       }
-      if (resolved) return;
+      if (resolved || cancelled) return;
+
+      // 同源 /api 失败（海外 Vercel 被 QQ 地区限制 / 限流）时，改用访客自己的 IP 直连 QQ。
+      // 浏览器是游客身份，拿不到 Cookie/VIP 权限，因此 VIP 曲不浪费 JSONP 请求，直接跳过；
+      // 若服务端配置了 VIP Cookie，同源接口本就会成功，走不到这里。
+      const isVipTrack = tracks[index]?.fee === 'vip';
+      if (serverFailed && !isVipTrack) {
+        try {
+          const url = await resolvePlayUrlViaJsonp(songmid, SITE_MUSIC.quality);
+          if (cancelled) return;
+          setSrcBySongmid((prev) => ({ ...prev, [songmid]: url }));
+          return;
+        } catch {
+          /* JSONP 也失败：继续走下面的限流/跳过逻辑 */
+        }
+      }
+      if (cancelled) return;
+
+      // 429 且 JSONP 也失败：可能是访客网络也受限，冷却后重试同一首，不加入失败集合
+      if (rateLimited) {
+        const delay = Math.min(60_000, Math.max(RETRY_AFTER_MS, retryAfterSec * 1000));
+        setNotice('解析过于频繁，稍后自动重试');
+        timer = window.setTimeout(() => {
+          if (!cancelled) setRetryNonce((n) => n + 1);
+        }, delay);
+        return;
+      }
 
       failedSrcRef.current.add(songmid);
       consecutiveFailuresRef.current += 1;
-      if (tracks.length > 0 && consecutiveFailuresRef.current > tracks.length) {
-        setNotice('连续多首播放失败，已暂停播放');
+
+      // 从下一首开始找一圈，跳过本会话已确认解析失败的曲目，避免在 VIP/失效曲上反复请求
+      let nextIndex = -1;
+      for (let step = 1; step <= tracks.length; step += 1) {
+        const candidate = (index + step) % tracks.length;
+        const mid = tracks[candidate]?.songmid;
+        if (mid && !failedSrcRef.current.has(mid)) {
+          nextIndex = candidate;
+          break;
+        }
+      }
+      if (nextIndex < 0) {
+        setNotice('本页歌曲暂时都无法播放，请稍后再试');
         setPlaying(false);
         return;
       }
-      setNotice(rateLimited ? '解析过于频繁，稍后自动重试' : '音源解析失败，已自动切换到下一首');
-      // 退避再切歌，避免快速连跳撞 /api/music/play 限流（30/min）形成 429 死亡螺旋
-      window.setTimeout(() => {
-        setIndex((prev) => (tracks.length === 0 ? prev : (prev + 1) % tracks.length));
+
+      setNotice('该曲暂不可播，已自动切换到下一首');
+      // 小幅退避，避免连续请求打爆 /api/music/play（30/min）
+      timer = window.setTimeout(() => {
+        if (cancelled) return;
+        setIndex(nextIndex);
         setCurrentTime(0);
         setDuration(0);
-      }, rateLimited ? RETRY_AFTER_MS : FAILURE_BACKOFF_MS);
+      }, FAILURE_BACKOFF_MS);
     })();
-  }, [currentSongmid, currentSrc, tracks.length]);
+
+    // 手动切歌 / 暂停 / 卸载时取消尚未触发的跳歌或重试
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+    // retryNonce 仅用于触发 429 后的重新执行；index/tracks 决定下一首候选
+  }, [playing, currentSongmid, currentSrc, index, tracks, retryNonce]);
 
   // 歌词异步拉取：按 songmid 缓存，播放时才请求。
   useEffect(() => {
