@@ -22,6 +22,17 @@ const serwist = new Serwist({
   clientsClaim: SITE_PWA.clientsClaim,
   navigationPreload: SITE_PWA.navigationPreload,
   runtimeCaching: [
+    // QQ 音乐音频必须直连网络：defaultCache 末尾的「所有跨域请求」规则会用 NetworkFirst
+    // 并尝试写入 Cache API，而 Cache API 无法缓存 206 Partial Content，SW 转发还可能丢失
+    // Range 头，导致 <audio> 报 MEDIA_ERR_SRC_NOT_SUPPORTED（code 4）。媒体流不进 SW 缓存。
+    {
+      matcher: ({ url, sameOrigin, request }) =>
+        !sameOrigin &&
+        (request.destination === 'audio' ||
+          url.hostname.endsWith('.qqmusic.qq.com') ||
+          url.hostname.endsWith('.tc.qq.com')),
+      handler: new NetworkOnly(),
+    },
     // 支付、留言与状态接口必须实时：放在 defaultCache 之前，避免落入通用 NetworkFirst 缓存。
     {
       matcher: ({ sameOrigin, url: { pathname } }) =>
