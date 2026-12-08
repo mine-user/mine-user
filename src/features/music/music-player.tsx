@@ -499,8 +499,10 @@ export const MusicPlayer: React.FC = () => {
 
   // 本地音频加载失败：自动跳到下一首。
   const handleAudioError = useCallback(() => {
-    setPlaying(false);
+    // 没有 currentSrc 时的 error 是切歌间隙主动 removeAttribute('src') + load() 触发的，
+    // 并非真实播放失败；若在此 setPlaying(false)，会中断音源解析与自动跳歌。
     if (!currentSrc || tracks.length === 0) return;
+    setPlaying(false);
 
     consecutiveFailuresRef.current += 1;
     if (consecutiveFailuresRef.current > tracks.length) {
@@ -523,8 +525,9 @@ export const MusicPlayer: React.FC = () => {
     const audio = audioRef.current;
     if (!audio || !hasTrack) return;
 
-    if (audio.paused) {
-      // 乐观翻转：胶囊与列表行里的图标立刻变，play() 失败时 catch 回平。
+    // 以 playing（播放意图）而非 audio.paused 判断方向：音源解析期间 audio 尚未加载、
+    // paused 恒为 true，但 UI 已显示为播放中，此时点击应是「暂停」而不是再次播放。
+    if (!playing) {
       setPlaying(true);
       if (currentSrc) {
         void audio.play().catch(() => syncPlayingFromMedia(audio));
@@ -533,10 +536,11 @@ export const MusicPlayer: React.FC = () => {
         pendingPlayRef.current = true;
       }
     } else {
+      pendingPlayRef.current = false;
       setPlaying(false);
       audio.pause();
     }
-  }, [hasTrack, currentSrc, syncPlayingFromMedia]);
+  }, [hasTrack, currentSrc, playing, syncPlayingFromMedia]);
 
   useEffect(() => {
     if (!isDesktop || tracks.length === 0 || typeof window === 'undefined') return;
@@ -714,6 +718,9 @@ export const MusicPlayer: React.FC = () => {
         onPlay={(event) => syncPlayingFromMedia(event.currentTarget)}
         onPlaying={(event) => syncPlayingFromMedia(event.currentTarget)}
         onPause={(event) => {
+          // 切歌到无音源曲目时会主动 pause；这是加载间隙而非用户暂停，保留 playing=true
+          // 才能继续解析并自动跳到可播曲目。
+          if (!currentSrc) return;
           const media = event.currentTarget;
           window.requestAnimationFrame(() => syncPlayingFromMedia(media));
         }}
