@@ -102,7 +102,7 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 | `cdn.ts` | `SITE_CDN_CACHE` | CDN 缓存策略 |
 | `pwa.ts` | `SITE_PWA` | SW 路径、主题色、注册行为、CSP 白名单 |
 | `browser.ts` | `SITE_BROWSER_MINIMUMS` | 浏览器最低版本 |
-| `music.ts` | `SITE_MUSIC_TRACKS` | 本地音乐胶囊曲目配置 |
+| `music.ts` | `SITE_MUSIC` | QQ 音乐在线歌单配置 |
 
 **公开信息进文件，密钥进环境变量**。`src/config/site` 会被客户端组件引用，切勿写入任何密钥。图片只允许在 `assets.ts` 里 import：该文件不进客户端 bundle，也不进 `sw.ts` 的依赖链（`pwa.ts` 必须保持零静态资源）。
 
@@ -144,74 +144,41 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 
 ### 音乐胶囊
 
-音乐胶囊播放 `src/config/site/music.ts` 中配置的本地曲目。
-
-#### 本地曲目
-
-按下面的步骤添加本地曲目。曲目和资源路径都集中配置在
+音乐胶囊对接 QQ 音乐在线歌单：曲目列表、播放链接与歌词均由服务端按需从 QQ 官方接口拉取，
+音频流由浏览器直连 QQ CDN（不经过本站函数，避免 4.5MB 响应体上限）。配置集中在
 [`src/config/site/music.ts`](./src/config/site/music.ts)，不需要改播放器组件。
 
-1. 将音频和可选封面放入项目根目录的 `public/music/`。仓库已附带以下原创 WAV 示例；
-   自己添加较长曲目时可优先选体积更小的 MP3：
+#### 配置歌单
 
-   ```text
-   public/
-   └── music/
-       ├── morning-glow.wav
-       ├── morning-glow.svg
-       ├── starlit-drift.wav
-       ├── starlit-drift.svg
-       ├── after-rain.wav
-       └── after-rain.svg
-   ```
-
-2. 打开 `src/config/site/music.ts`，在 `LOCAL_MUSIC_ENTRIES` 数组中添加曲目。`file` 和
-   `coverFile` 填相对于 `public/music/` 的文件名（可包含子目录），不要加 `public/` 或 `/music/`：
+1. 打开 `src/config/site/music.ts`，修改 `SITE_MUSIC`：
 
    ```ts
-   const LOCAL_MUSIC_ENTRIES: readonly LocalMusicEntry[] = [
-     {
-       title: '晨间微光',
-       artist: '原创合成示例',
-       file: 'morning-glow.wav',
-       coverFile: 'morning-glow.svg',
-     },
-     {
-       title: '星夜漫游',
-       artist: '原创合成示例',
-       file: 'starlit-drift.wav',
-       coverFile: 'starlit-drift.svg',
-     },
-     {
-       title: '雨后漫步',
-       artist: '原创合成示例',
-       file: 'after-rain.wav',
-       coverFile: 'after-rain.svg',
-     },
-   ];
+   export const SITE_MUSIC = {
+     // 关闭后播放器不渲染，/api/music/* 也会返回 404
+     enabled: true,
+     // QQ 音乐歌单 ID（纯数字）：在歌单页 URL 的 disstid 参数中获取
+     playlistId: '7011264340',
+     // 音质：128 / 320 / m4a 免费；ape / flac 需配置 QQ_MUSIC_COOKIE（VIP 账号）
+     quality: '128',
+   } as const;
    ```
 
-   配置会自动把 `file` 转成 `/music/morning-glow.wav`，把 `coverFile` 转成
-   `/music/morning-glow.svg`。没有 `coverFile` 时使用播放器默认音符图标；`artist` 和 `lyrics`
-   也都是可选项。数组顺序就是歌单显示和顺序播放的顺序。仓库附带三首原创合成 WAV 示例，可直接播放；
-   你也可以用自己的音频替换文件，并同步修改曲目配置。
+2. （可选）在 `.env.local` 或部署平台环境变量里配置 `QQ_MUSIC_COOKIE`，解锁高音质与 VIP 曲目。
+   Cookie 只在服务端使用，不进客户端 bundle。
 
-3. 保存后运行 `bun run dev`，在桌面宽度页面检查播放器、播放、封面和歌词。部署时正常构建即可；
-   `public/` 中的文件会以同路径公开提供，例如 `public/music/morning.mp3` 对应 `/music/morning.mp3`。
+3. 保存后运行 `bun run dev`，在桌面宽度页面检查播放器、播放、封面和歌词。
 
-歌词填写 LRC 时间戳和对应文字，每行一个时间点；例如 `[01:23.45]歌词内容`。歌词直接随曲目配置，
-播放器不会联网请求歌词。确认音频、封面文件名与磁盘上的大小写完全一致。
+同源接口（浏览器受页面 CSP `connect-src 'self'` 限制，只能请求这些同源地址）：
+
+- `GET /api/music/playlist` — 歌单曲目（songmid / 标题 / 歌手 / 封面），边缘缓存 1 小时
+- `GET /api/music/play?songmid=...` — 解析播放直链，按客户端限流（每分钟 30 次），边缘缓存 30 分钟
+- `GET /api/music/lyric?songmid=...` — LRC 歌词（上游 base64 解码），边缘缓存 24 小时
 
 **常见问题**
 
-- **播放器没有显示**：确认 `LOCAL_MUSIC_ENTRIES` 至少有一项，并在桌面宽度下查看；没有曲目时播放器会隐藏。
-- **歌曲或封面加载失败**：确认文件确实放在 `public/music/`，配置的 `file` / `coverFile` 不包含 `public/`、
-  `/music/` 前缀，且扩展名和大小写一致。
-- **歌词不显示**：确认 `lyrics` 使用 LRC 时间戳格式，并且当前歌曲已开始播放。
-
-#### 歌词
-
-点击播放器的歌词按钮展开同步歌词面板；LRC 时间戳逐行高亮并自动滚动，无任何网络请求。
+- **播放器没有显示**：确认 `SITE_MUSIC.enabled` 为 `true`、`playlistId` 是合法的纯数字歌单 ID，并在桌面宽度下查看；歌单为空时播放器会隐藏。
+- **歌曲加载失败**：歌单可能包含 VIP 或已下架曲目，播放器会自动跳过无法解析播放链接的曲目并切到下一首；连续多首失败时会暂停播放。
+- **歌词不显示**：部分曲目暂无同步歌词，播放器会提示「这首歌暂时没有同步歌词」。
 
 ---
 

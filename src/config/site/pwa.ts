@@ -53,6 +53,11 @@ export const SITE_PWA = {
       'wss://cloud.umami.is',
       'https://va.vercel-scripts.com',
     ],
-    connectSwOnly: ['https://music.126.net', 'https://*.music.126.net'],
+    connectSwOnly: [
+      'https://*.stream.qqmusic.qq.com',
+      'https://*.music.tc.qq.com',
+      'https://y.gtimg.cn',
+      'https://*.gtimg.cn',
+    ],
   },
 } as const;

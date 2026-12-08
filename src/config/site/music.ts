@@ -1,52 +1,22 @@
-/** 本地音乐胶囊对播放器公开的曲目格式。 */
+/** 音乐胶囊在线歌单配置：对接 QQ 音乐，曲目由服务端按需拉取，浏览器直连 CDN 播放。 */
 
 export interface MusicTrack {
+  /** QQ 音乐 songmid，用于拉取播放链接与歌词 */
+  songmid: string;
   title: string;
   artist?: string;
-  /** 同源静态音频地址 */
-  src: string;
-  /** 同源静态封面地址；未设置时显示默认音符图标 */
+  album?: string;
+  /** 封面直链（QQ 图床 y.gtimg.cn）；未设置时显示默认音符图标 */
   cover?: string;
-  /** 内嵌 LRC 歌词 */
-  lyrics?: string;
 }
 
-interface LocalMusicEntry {
-  title: string;
-  file: string;
-  artist?: string;
-  coverFile?: string;
-  lyrics?: string;
-}
+export type MusicQuality = 'm4a' | '128' | '320' | 'ape' | 'flac';
 
-const MUSIC_DIRECTORY = '/music';
-
-/** 按此数组的顺序播放；file 和 coverFile 都相对于 public/music。 */
-const LOCAL_MUSIC_ENTRIES: readonly LocalMusicEntry[] = [
-  {
-    title: '晨间微光',
-    artist: '原创合成示例',
-    file: 'morning-glow.wav',
-    coverFile: 'morning-glow.svg',
-  },
-  {
-    title: '星夜漫游',
-    artist: '原创合成示例',
-    file: 'starlit-drift.wav',
-    coverFile: 'starlit-drift.svg',
-  },
-  {
-    title: '雨后漫步',
-    artist: '原创合成示例',
-    file: 'after-rain.wav',
-    coverFile: 'after-rain.svg',
-  },
-];
-
-export const SITE_MUSIC_TRACKS: readonly MusicTrack[] = LOCAL_MUSIC_ENTRIES.map(
-  ({ file, coverFile, ...track }) => ({
-    ...track,
-    src: `${MUSIC_DIRECTORY}/${file}`,
-    ...(coverFile ? { cover: `${MUSIC_DIRECTORY}/${coverFile}` } : {}),
-  }),
-);
+export const SITE_MUSIC = {
+  /** 关闭后播放器不在页面渲染，/api/music/* 也会返回 404 */
+  enabled: true,
+  /** QQ 音乐歌单 ID（纯数字）：在歌单页 URL 的 disstid 参数中获取 */
+  playlistId: '7011264340',
+  /** 音质：128 / 320 / m4a 免费；ape / flac 需配置 QQ_MUSIC_COOKIE（VIP 账号） */
+  quality: '128',
+} as const;

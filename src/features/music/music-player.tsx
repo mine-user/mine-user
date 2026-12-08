@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 import { cn } from '@/lib/utils';
 
-import { SITE_MUSIC_TRACKS, type MusicTrack } from '@/config/site';
+import { SITE_MUSIC, type MusicTrack } from '@/config/site';
 
 const STORAGE_KEY = 'site-music-index';
 const MODE_KEY = 'site-music-mode';
@@ -25,7 +25,13 @@ const MODE_LABEL: Record<PlayMode, string> = {
   shuffle: '随机播放',
 };
 
-const EMPTY_TRACK: MusicTrack = { title: '音乐', src: '' };
+const PLAYLIST_ENDPOINT = '/api/music/playlist';
+const playEndpoint = (songmid: string) =>
+  `/api/music/play?songmid=${encodeURIComponent(songmid)}`;
+const lyricEndpoint = (songmid: string) =>
+  `/api/music/lyric?songmid=${encodeURIComponent(songmid)}`;
+
+const EMPTY_TRACK: MusicTrack = { songmid: '', title: '音乐' };
 
 const readSavedMode = (): PlayMode => {
   if (typeof window === 'undefined') return 'list';
@@ -230,6 +236,8 @@ export const MusicPlayer: React.FC = () => {
   const listRef = useRef<HTMLDivElement>(null);
   const lyricsRef = useRef<HTMLDivElement>(null);
   const lyricsCacheRef = useRef(new Map<string, readonly LyricLine[]>());
+  const resolvingSrcRef = useRef(new Set<string>());
+  const failedSrcRef = useRef(new Set<string>());
 
   const [isDesktop, setIsDesktop] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -241,8 +249,9 @@ export const MusicPlayer: React.FC = () => {
   // 虚拟滞回限制封面并发请求，也避免原生懒加载触发 Edge 的 LazyLoad intervention。
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportH, setViewportH] = useState(0);
-  const tracks = SITE_MUSIC_TRACKS;
-  const [index, setIndex] = useState(() => readSavedIndex(SITE_MUSIC_TRACKS.length));
+  const [tracks, setTracks] = useState<readonly MusicTrack[]>([]);
+  const [srcBySongmid, setSrcBySongmid] = useState<Record<string, string>>({});
+  const [index, setIndex] = useState(() => readSavedIndex(0));
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -257,9 +266,9 @@ export const MusicPlayer: React.FC = () => {
 
   const current = tracks[index] ?? tracks[0] ?? EMPTY_TRACK;
   const hasTrack = tracks.length > 0;
-  const currentSrc = current?.src;
-  const currentLyrics = current?.lyrics;
-  const lyricKey = currentLyrics ? `local:${current.src}` : current?.src;
+  const currentSongmid = current.songmid;
+  const currentSrc = currentSongmid ? srcBySongmid[currentSongmid] : undefined;
+  const lyricKey = currentSongmid || undefined;
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 640px)');
@@ -272,30 +281,105 @@ export const MusicPlayer: React.FC = () => {
     };
   }, []);
 
+  // 桌面宽度下异步拉取在线歌单；失败时给提示，曲目为空则播放器保持隐藏。
+  useEffect(() => {
+    if (!isDesktop || !SITE_MUSIC.enabled) return;
+    let cancelled = false;
+    setTracks([]);
+    void (async () => {
+      try {
+        const res = await fetch(PLAYLIST_ENDPOINT, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const list = (await res.json()) as MusicTrack[];
+        if (cancelled || !Array.isArray(list)) return;
+        setTracks(list);
+        setIndex((prev) => (prev >= 0 && prev < list.length ? prev : 0));
+      } catch {
+        if (!cancelled) setNotice('歌单加载失败，请稍后重试');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isDesktop]);
+
+  // 切到新歌时按需解析播放直链；失败自动跳下一首，连续失败则暂停。
+  useEffect(() => {
+    if (!currentSongmid || currentSrc) return;
+    if (resolvingSrcRef.current.has(currentSongmid)) return;
+    if (failedSrcRef.current.has(currentSongmid)) return;
+
+    resolvingSrcRef.current.add(currentSongmid);
+    const songmid = currentSongmid;
+    void (async () => {
+      let resolved = false;
+      try {
+        const res = await fetch(playEndpoint(songmid), { cache: 'no-store' });
+        if (res.ok) {
+          const data = (await res.json()) as { url?: string };
+          if (data.url) {
+            setSrcBySongmid((prev) => ({ ...prev, [songmid]: data.url as string }));
+            resolved = true;
+          }
+        }
+      } catch {
+        /* 网络异常按失败处理 */
+      } finally {
+        resolvingSrcRef.current.delete(songmid);
+      }
+      if (resolved) return;
+
+      failedSrcRef.current.add(songmid);
+      consecutiveFailuresRef.current += 1;
+      if (tracks.length > 0 && consecutiveFailuresRef.current > tracks.length) {
+        setNotice('连续多首播放失败，已暂停播放');
+        setPlaying(false);
+        return;
+      }
+      setNotice('音源解析失败，已自动切换到下一首');
+      setIndex((prev) => (tracks.length === 0 ? prev : (prev + 1) % tracks.length));
+      setCurrentTime(0);
+      setDuration(0);
+    })();
+  }, [currentSongmid, currentSrc, tracks.length]);
+
+  // 歌词异步拉取：按 songmid 缓存，播放时才请求。
   useEffect(() => {
     if (!playing || !lyricKey) return;
 
     const cached = lyricsCacheRef.current.get(lyricKey);
-    if (cached?.length) {
+    if (cached) {
       setLyricLines(cached);
       setLyricsLoadedKey(lyricKey);
       setLyricsStatus('ready');
       return;
     }
 
-    if (currentLyrics) {
-      const lines = parseLrc(currentLyrics);
-      lyricsCacheRef.current.set(lyricKey, lines);
-      setLyricLines(lines);
-      setLyricsLoadedKey(lyricKey);
-      setLyricsStatus('ready');
-      return;
-    }
-
-    setLyricLines([]);
+    let cancelled = false;
+    setLyricsStatus('loading');
     setLyricsLoadedKey(lyricKey);
-    setLyricsStatus('ready');
-  }, [playing, currentLyrics, lyricKey]);
+    void (async () => {
+      try {
+        const res = await fetch(lyricEndpoint(lyricKey), { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { lyric?: string };
+        if (cancelled) return;
+        const lines = parseLrc(data.lyric ?? '');
+        lyricsCacheRef.current.set(lyricKey, lines);
+        setLyricLines(lines);
+        setLyricsStatus('ready');
+      } catch {
+        if (!cancelled) {
+          lyricsCacheRef.current.set(lyricKey, []);
+          setLyricLines([]);
+          setLyricsStatus('error');
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [playing, lyricKey]);
 
   const displayedLyrics = lyricsLoadedKey === lyricKey ? lyricLines : [];
   const activeLyricIndex = findActiveLyric(displayedLyrics, currentTime);
@@ -358,7 +442,7 @@ export const MusicPlayer: React.FC = () => {
 
     for (let step = 1; step <= tracks.length; step += 1) {
       const next = (index + step) % tracks.length;
-      if (tracks[next]?.src) {
+      if (tracks[next]?.songmid) {
         setNotice('音源播放失败，已自动切换到下一首');
         switchTrack(next, true);
         return;
@@ -374,12 +458,17 @@ export const MusicPlayer: React.FC = () => {
     if (audio.paused) {
       // 乐观翻转：胶囊与列表行里的图标立刻变，play() 失败时 catch 回平。
       setPlaying(true);
-      void audio.play().catch(() => syncPlayingFromMedia(audio));
+      if (currentSrc) {
+        void audio.play().catch(() => syncPlayingFromMedia(audio));
+      } else {
+        // 音源尚未解析完：等 currentSrc 就绪后由 effect 自动触发播放
+        pendingPlayRef.current = true;
+      }
     } else {
       setPlaying(false);
       audio.pause();
     }
-  }, [hasTrack, syncPlayingFromMedia]);
+  }, [hasTrack, currentSrc, syncPlayingFromMedia]);
 
   useEffect(() => {
     if (!isDesktop || tracks.length === 0 || typeof window === 'undefined') return;
@@ -432,11 +521,11 @@ export const MusicPlayer: React.FC = () => {
   }, [muted]);
 
   // 模式切换时直接同 audio.loop（single 下 ended 不会 fire，自动回到同一首）。
-  // deps 里带上 current?.src：列表初次异步拉到后才会渲染 audio，否则首次 mount
+  // deps 里带上 currentSrc：列表初次异步拉到后才会渲染 audio，否则首次 mount
   // audioRef 仍为 null，loop 属性会遗漏。
   useEffect(() => {
     if (audioRef.current) audioRef.current.loop = mode === 'single';
-  }, [mode, current?.src]);
+  }, [mode, currentSrc]);
 
   useEffect(() => {
     if (!isDesktop || typeof window === 'undefined') return;
@@ -521,7 +610,7 @@ export const MusicPlayer: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isDesktop, toggle]);
 
-  if (!isDesktop || tracks.length === 0) return null;
+  if (!isDesktop || !SITE_MUSIC.enabled || tracks.length === 0) return null;
 
   const progress = Number.isFinite(duration) && duration > 0 ? (currentTime / duration) * 100 : 0;
   const toggleLabel = !hasTrack
@@ -551,7 +640,7 @@ export const MusicPlayer: React.FC = () => {
     >
       <audio
         ref={audioRef}
-        src={current.src || undefined}
+        src={currentSrc || undefined}
         // 不预先取流：未播放时不产生音乐 CDN 请求，播放时由 play() 触发加载。
         preload="none"
         onPlay={(event) => syncPlayingFromMedia(event.currentTarget)}
@@ -569,7 +658,7 @@ export const MusicPlayer: React.FC = () => {
           if (mode === 'shuffle' && tracks.length > 1) {
             const playable = tracks
               .map((track, position) => ({ track, position }))
-              .filter(({ track }) => Boolean(track.src));
+              .filter(({ track }) => Boolean(track.songmid));
             if (playable.length === 0) return;
             let picked = playable[0];
             while (picked.position === index && playable.length > 1) {
@@ -670,7 +759,7 @@ export const MusicPlayer: React.FC = () => {
               const idx = vStart + i;
               const active = idx === index;
               return (
-                <li key={`${track.src}-${idx}`} style={{ height: ROW_HEIGHT }}>
+                <li key={`${track.songmid}-${idx}`} style={{ height: ROW_HEIGHT }}>
                   <button
                     type="button"
                     aria-current={active ? 'true' : undefined}
@@ -787,7 +876,7 @@ export const MusicPlayer: React.FC = () => {
           {hasTrack ? current.title : '暂无音乐'}
         </span>
         <span className="block max-w-[8.5rem] truncate text-[10px] leading-tight text-white/40">
-          {hasTrack ? current.artist || '未知歌手' : '请在本地配置歌曲'}
+          {hasTrack ? current.artist || '未知歌手' : '在线音乐加载中…'}
         </span>
       </button>
 

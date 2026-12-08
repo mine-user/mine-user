@@ -84,3 +84,10 @@ export const donateCreateRateLimiter = createRateLimiter({ windowMs: 10 * 60_000
  * 又不能让人把一个令牌当成打网关的放大器。
  */
 export const donateStatusRateLimiter = createRateLimiter({ windowMs: 60_000, max: 40 });
+
+/**
+ * 音乐播放链接解析：每分钟 30 次。
+ * 每次解析都会真实调用一次 QQ 上游接口，必须限制同源接口被当作打上游的放大器，
+ * 同时留够切歌 / 重试的正常额度。
+ */
+export const musicPlayRateLimiter = createRateLimiter({ windowMs: 60_000, max: 30 });
