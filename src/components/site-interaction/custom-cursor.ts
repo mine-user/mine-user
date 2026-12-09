@@ -69,8 +69,8 @@ export function initCustomCursor() {
 
   let rafId: number | undefined;
   let paused = document.visibilityState === 'hidden';
-  // 平滑系数（跟随程度）：默认1（无平滑），非减弱动效偏好者使用0.15
-  const followRatio = prefersReducedMotion ? 1 : 0.15;
+  // ✅ 跟手灵敏度：0.85（快速响应+轻微平滑防抖），如需 1:1 绝对跟手可改为 1.0
+  const followRatio = prefersReducedMotion ? 1 : 0.85;
 
   const move = (left: number, top: number) => {
     cursor.style.transform = `translate3d(${left}px, ${top}px, 0)`;
@@ -183,4 +183,3 @@ export function initCustomCursor() {
     cursor.remove();
     styleEl.remove();
   };
-}
