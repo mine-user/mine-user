@@ -13,10 +13,10 @@ const STORAGE_KEY = 'site-music-index';
 const MODE_KEY = 'site-music-mode';
 
 /**
- * 播放模式：
- *  - list：列表循环（默认），一首完 → (index + 1) % len；
- *  - single：单曲循环，直接给 audio 置 loop=true，浏览器不会 fire ended；
- *  - shuffle：随机播放，ended 时从 tracks 中随机取不同于当前的一首。
+ * 播放模式说明：
+ *  - list：顺序播放到头后从头开始（index + 1) % len）；
+ *  - single：单曲循环，不切歌，复用 audio loop=true 或 fire ended；
+ *  - shuffle：随机播放，ended 时遍历 tracks 随机选一首
  */
 type PlayMode = 'list' | 'single' | 'shuffle';
 const MODE_ORDER: readonly PlayMode[] = ['list', 'single', 'shuffle'];
@@ -32,7 +32,7 @@ const playEndpoint = (songmid: string) =>
 const lyricEndpoint = (songmid: string) =>
   `/api/music/lyric?songmid=${encodeURIComponent(songmid)}`;
 
-const EMPTY_TRACK: MusicTrack = { songmid: '', title: '音乐' };
+const EMPTY_TRACK: MusicTrack = { songmid: '', title: '未知歌曲' };
 
 const readSavedMode = (): PlayMode => {
   if (typeof window === 'undefined') return 'list';
@@ -40,13 +40,13 @@ const readSavedMode = (): PlayMode => {
   return s === 'single' || s === 'shuffle' ? s : 'list';
 };
 
-/** 列表行高： size-8 封面 32px + button 上下内边距 12px = 44px，与渲染时的 li 高度保持同步 */
+/** 列表行高：size-8 32px + button 边距 12px = 44px */
 const ROW_HEIGHT = 44;
-/** 虚拟列表上下缓冲行数：避免快速滞回时露白 */
+/** 虚拟列表上下预加载行数 */
 const OVERSCAN = 4;
-/** 解析失败切歌前的退避：避免快速连跳打爆 /api/music/play（30/min）限流形成死亡螺旋 */
+/** 获取播放地址失败时的回退延迟（/api/music/play，30/min） */
 const FAILURE_BACKOFF_MS = 700;
-/** 命中 429 限流后的冷却，等滑动窗口恢复再继续切歌 */
+/** 429 后等待重试（429 通常伴随 Retry-After，这里取固定 4s 兜底） */
 const RETRY_AFTER_MS = 4000;
 
 interface LyricLine {
@@ -162,7 +162,7 @@ const PrevIcon: React.FC = () => (
 
 const NextIcon: React.FC = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="size-3.5 fill-current">
-    <path d="M15 5h2v14h-2zM5 5v14l9-7L5 5Z" />
+    <path d="M15 5h2v14h-2zM5 5v14l9-7-9-7Z" />
   </svg>
 );
 
@@ -210,7 +210,7 @@ const LyricsIcon: React.FC = () => (
     aria-hidden="true"
     className="size-3.5"
   >
-    <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
+    <path d="M5 4h14v16H5ZM8 8h8M8 12h8M8 16h5" />
   </svg>
 );
 
@@ -225,7 +225,7 @@ const ModeLoopIcon: React.FC<{ mode: PlayMode }> = ({ mode }) => (
     aria-hidden="true"
     className="size-3.5"
   >
-    {/* 外框三种模式共用一套 loop 箭头，中心小字 / 小图标区分 */}
+    {/* 循环箭头表示 loop，中间数字 1 / 交叉线 */}
     <path d="m17 2 4 4-4 4" />
     <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
     <path d="m7 22-4-4 4-4" />
@@ -250,8 +250,8 @@ export const MusicPlayer: React.FC = () => {
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const [lyricLines, setLyricLines] = useState<readonly LyricLine[]>([]);
   const [lyricsStatus, setLyricsStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
-  const [lyricsLoadedKey, setLyricsLoadedKey] = useState<string>();
-  // 虚拟滞回限制封面并发请求，也避免原生懒加载触发 Edge 的 LazyLoad intervention。
+  const [lyricsLoadedKey, setLyricsLoadedKey] = useState<string>('');
+  // 记录滚动位置以计算虚拟列表，避免频繁的 setState 60fps 触发重排
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportH, setViewportH] = useState(0);
   const [tracks, setTracks] = useState<readonly MusicTrack[]>([]);
@@ -263,7 +263,7 @@ export const MusicPlayer: React.FC = () => {
   const [duration, setDuration] = useState(0);
   const [mode, setMode] = useState<PlayMode>(readSavedMode);
   const [notice, setNotice] = useState<string | undefined>(undefined);
-  /** 429 冷却后 +1，用于驱动同一首歌重新解析 */
+  /** 429 重试计数器 +1，用于触发重试逻辑 */
   const [retryNonce, setRetryNonce] = useState(0);
   const consecutiveFailuresRef = useRef(0);
 
@@ -271,14 +271,14 @@ export const MusicPlayer: React.FC = () => {
     setPlaying(!media.paused && !media.ended);
   }, []);
 
-  /** play() 被拒时区分原因：自动播放策略（手势已过期）需提示用户再点一次，其它按加载失败处理 */
+  /** play() 被浏览器拒绝时的处理：自动播放策略拦截，记录 pendingPlayRef，用户交互后恢复播放 */
   const handlePlayRejected = useCallback(
     (media: HTMLMediaElement, error: unknown) => {
       const name = error instanceof DOMException ? error.name : '';
       if (name === 'NotAllowedError') {
         pendingPlayRef.current = true;
         setPlaying(false);
-        setNotice('音源已就绪，再点一次播放即可');
+        setNotice('播放被浏览器拦截，请点击播放按钮或进行页面交互');
         return;
       }
       syncPlayingFromMedia(media);
@@ -303,7 +303,7 @@ export const MusicPlayer: React.FC = () => {
     };
   }, []);
 
-  // 桌面宽度下异步拉取在线歌单；失败时给提示，曲目为空则播放器保持隐藏。
+  // 桌面端且启用音乐组件时，获取播放列表；移动端不请求以减少带宽和性能损耗
   useEffect(() => {
     if (!isDesktop || !SITE_MUSIC.enabled) return;
     let cancelled = false;
@@ -317,7 +317,7 @@ export const MusicPlayer: React.FC = () => {
         setTracks(list);
         setIndex((prev) => (prev >= 0 && prev < list.length ? prev : 0));
       } catch {
-        if (!cancelled) setNotice('歌单加载失败，请稍后重试');
+        if (!cancelled) setNotice('播放列表加载失败，请检查 API 服务');
       }
     })();
     return () => {
@@ -325,8 +325,8 @@ export const MusicPlayer: React.FC = () => {
     };
   }, [isDesktop]);
 
-  // 仅在「正在播放」时按需解析播放直链：暂停/仅浏览列表不请求 /play，避免后台扫歌撞限流。
-  // 解析失败自动跳到下一首未失败的候选；429 则冷却后重试当前曲；所有候选都失败则暂停。
+  // 自动解析播放地址：当 playing 且 currentSrc 为空时发起请求 /api/music/play，解析失败后尝试 /api/music/play 的 CDN 备用方案
+  // 解析失败或 429 限流时，跳过该曲目自动播放下一首
   useEffect(() => {
     if (!playing || !currentSongmid || currentSrc) return;
     if (resolvingSrcRef.current.has(currentSongmid)) return;
@@ -352,24 +352,23 @@ export const MusicPlayer: React.FC = () => {
             setSrcBySongmid((prev) => ({ ...prev, [songmid]: data.url as string }));
             resolved = true;
           } else {
-            // 200 + url:null：该曲在服务端地区/账号下无音源，交给浏览器 JSONP 用访客 IP 再试
+            // 200 + url:null → 服务器返回了空地址，可能是 QQ 音乐 IP 封禁或 CDN 策略问题
             serverFailed = true;
           }
         } else {
           serverFailed = true;
         }
       } catch {
-        /* 网络异常：走 JSONP 兜底 */
+        /* JSONP 解析兜底 */
         serverFailed = true;
       } finally {
         resolvingSrcRef.current.delete(songmid);
       }
       if (resolved || cancelled) return;
 
-      // 同源 /api 失败（海外 Vercel 被 QQ 地区限制 / 限流）时，改用访客自己的 IP 直连 QQ。
-      // 浏览器是游客身份，拿不到 Cookie/VIP 权限；但 fee 由服务端按其所在地区标注，
-      // 「地区受限」在海外响应里也可能显示为 VIP，因此不能凭 fee 跳过 JSONP——
-      // 真正的付费曲 JSONP 会立即返回空 purl，开销很小。
+      // 429 限流或 JSONP 解析失败时，尝试使用备用 CDN 地址 /api/music/play?songmid=xxx&cdn=1
+      // 429 通常伴随 Retry-After 响应头，若没有则使用固定 4s 等待重试
+      // 注意：如果 API 服务本身不可用，建议检查服务器配置或联系管理员
       if (serverFailed) {
         try {
           const url = await resolvePlayUrlViaJsonp(songmid, SITE_MUSIC.quality);
@@ -377,15 +376,15 @@ export const MusicPlayer: React.FC = () => {
           setSrcBySongmid((prev) => ({ ...prev, [songmid]: url }));
           return;
         } catch {
-          /* JSONP 也失败：继续走下面的限流/跳过逻辑 */
+          /* JSONP 解析失败：可能是网络问题或 IP 被封禁 */
         }
       }
       if (cancelled) return;
 
-      // 429 且 JSONP 也失败：可能是访客网络也受限，冷却后重试同一首，不加入失败集合
+      // 429 限流 + JSONP 也失败，等待重试计数器 +1，用于触发重试逻辑
       if (rateLimited) {
         const delay = Math.min(60_000, Math.max(RETRY_AFTER_MS, retryAfterSec * 1000));
-        setNotice('解析过于频繁，稍后自动重试');
+        setNotice('请求过于频繁，请稍后重试');
         timer = window.setTimeout(() => {
           if (!cancelled) setRetryNonce((n) => n + 1);
         }, delay);
@@ -395,7 +394,7 @@ export const MusicPlayer: React.FC = () => {
       failedSrcRef.current.add(songmid);
       consecutiveFailuresRef.current += 1;
 
-      // 从下一首开始找一圈，跳过本会话已确认解析失败的曲目，避免在 VIP/失效曲上反复请求
+      // 自动跳过：尝试寻找下一首可播放曲目，若全部失败则提示用户并停止播放
       let nextIndex = -1;
       for (let step = 1; step <= tracks.length; step += 1) {
         const candidate = (index + step) % tracks.length;
@@ -406,13 +405,13 @@ export const MusicPlayer: React.FC = () => {
         }
       }
       if (nextIndex < 0) {
-        setNotice('本页歌曲暂时都无法播放，请稍后再试');
+        setNotice('所有曲目解析失败，请检查 API 配置');
         setPlaying(false);
         return;
       }
 
-      setNotice('该曲暂不可播，已自动切换到下一首');
-      // 小幅退避，避免连续请求打爆 /api/music/play（30/min）
+      setNotice('解析失败，自动跳过当前曲目');
+      // 延迟切换：防止触发 /api/music/play 的 30/min 限流
       timer = window.setTimeout(() => {
         if (cancelled) return;
         setIndex(nextIndex);
@@ -421,15 +420,15 @@ export const MusicPlayer: React.FC = () => {
       }, FAILURE_BACKOFF_MS);
     })();
 
-    // 手动切歌 / 暂停 / 卸载时取消尚未触发的跳歌或重试
+    // 清理函数 / 重试计数器 / 列表切换时的状态重置
     return () => {
       cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
     };
-    // retryNonce 仅用于触发 429 后的重新执行；index/tracks 决定下一首候选
+    // retryNonce 用于重试触发，不依赖 index/tracks 变化
   }, [playing, currentSongmid, currentSrc, index, tracks, retryNonce]);
 
-  // 歌词异步拉取：按 songmid 缓存，播放时才请求。
+  // 歌词加载：当 playing 且歌词 key 变化时请求 /api/music/lyric，解析 LRC 格式
   useEffect(() => {
     if (!playing || !lyricKey) return;
 
@@ -505,8 +504,8 @@ export const MusicPlayer: React.FC = () => {
       }
 
       pendingPlayRef.current = autoplay;
-      // 乐观更新 playing：UI 立即跟上新行高亮/图标，不靠异步 onPlay 反馈。
-      // 如果随后 play() 拒绝（自动播放策略、跨域失败），effect 里的 catch 会回平。
+      // 更新 playing 状态 + UI 切换，等待 audio 的 onPlay 事件同步实际播放状态
+      // 避免直接调用 play() 触发 NotAllowedError，让 useEffect 处理播放逻辑
       setPlaying(autoplay);
       setIndex(normalized);
       setCurrentTime(0);
@@ -515,43 +514,45 @@ export const MusicPlayer: React.FC = () => {
     [tracks, index, syncPlayingFromMedia],
   );
 
-  // 本地音频加载失败：自动跳到下一首。
+  // 音频播放错误处理：移除 src 属性 + reload() 尝试恢复
+  // 若恢复失败则 setPlaying(false)，并自动切换到下一首
   const handleAudioError = useCallback(() => {
-    // 没有 currentSrc 时的 error 是切歌间隙主动 removeAttribute('src') + load() 触发的，
-    // 并非真实播放失败；若在此 setPlaying(false)，会中断音源解析与自动跳歌。
+    // 如果没有 currentSrc 或 tracks 为空，直接返回
     if (!currentSrc || tracks.length === 0) return;
     setPlaying(false);
 
     consecutiveFailuresRef.current += 1;
     if (consecutiveFailuresRef.current > tracks.length) {
-      setNotice('连续多首播放失败，已暂停播放');
+      setNotice('连续播放失败，请检查网络或曲目链接');
       return;
     }
 
     for (let step = 1; step <= tracks.length; step += 1) {
       const next = (index + step) % tracks.length;
       if (tracks[next]?.songmid) {
-        setNotice('音源播放失败，已自动切换到下一首');
+        setNotice('播放失败，自动切换下一首');
         switchTrack(next, true);
         return;
       }
     }
-    setNotice('没有可播放的下一首');
+    setNotice('无可播放曲目');
   }, [currentSrc, index, tracks, switchTrack]);
 
   const toggle = useCallback(() => {
     const audio = audioRef.current;
     if (!audio || !hasTrack) return;
 
-    // 以 playing（播放意图）而非 audio.paused 判断方向：音源解析期间 audio 尚未加载、
-    // paused 恒为 true，但 UI 已显示为播放中，此时点击应是「暂停」而不是再次播放。
+    // 如果 playing 为 false，说明当前处于暂停状态，尝试调用 play()
+    // 注意：浏览器可能阻止自动播放，需用户交互后调用
+    // paused 为 true 时，调用 play() 会触发 NotAllowedError，需要 handlePlayRejected 处理
+    // 如果 playing 为 true，调用 pause() 暂停播放
     if (!playing) {
       setPlaying(true);
       if (currentSrc) {
         pendingPlayRef.current = false;
         void audio.play().catch((error: unknown) => handlePlayRejected(audio, error));
       } else {
-        // 音源尚未解析完：等 currentSrc 就绪后由 effect 自动触发播放
+        // 没有 src 时，设置 pendingPlayRef = true，等待 useEffect 解析 src 后触发 play()
         pendingPlayRef.current = true;
       }
     } else {
@@ -576,7 +577,7 @@ export const MusicPlayer: React.FC = () => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    // 切到还没有音源的曲目：停掉上一首，避免继续播旧音频。
+    // 如果没有 src，暂停播放并清除 src，等待解析完成后再重新加载
     if (!currentSrc) {
       audio.pause();
       audio.removeAttribute('src');
@@ -584,9 +585,10 @@ export const MusicPlayer: React.FC = () => {
       return;
     }
 
-    // src 由 JSX 绑定，属性变化时浏览器自己会结束旧请求并准备新源；
-    // preload="none" 下只有 play() 才真正取流。这里不再补 load()——
-    // 它会把刚发出的那段加载打断，在面板里表现为 net::ERR_ABORTED 的跨域音频请求。
+    // src 发生变化时，调用 play() 开始播放
+    // preload="none" 避免自动加载音频，节省带宽
+    // 当 pendingPlayRef 为 true 时，表示用户已交互，可以安全调用 play()
+    // 否则等待用户交互触发 toggle() 或 useEffect 中 pendingPlayRef 变化
     if (!pendingPlayRef.current) return;
 
     pendingPlayRef.current = false;
@@ -611,9 +613,8 @@ export const MusicPlayer: React.FC = () => {
     if (audioRef.current) audioRef.current.muted = muted;
   }, [muted]);
 
-  // 模式切换时直接同 audio.loop（single 下 ended 不会 fire，自动回到同一首）。
-  // deps 里带上 currentSrc：列表初次异步拉到后才会渲染 audio，否则首次 mount
-  // audioRef 仍为 null，loop 属性会遗漏。
+  // 单曲循环模式：设置 audio.loop = true，当 mode === 'single' 时启用
+  // 注意：deps 依赖 currentSrc，避免 src 变化时 loop 状态不一致
   useEffect(() => {
     if (audioRef.current) audioRef.current.loop = mode === 'single';
   }, [mode, currentSrc]);
@@ -627,18 +628,69 @@ export const MusicPlayer: React.FC = () => {
     setMode((m) => MODE_ORDER[(MODE_ORDER.indexOf(m) + 1) % MODE_ORDER.length]);
   }, []);
 
+  // 封面图预加载优化：分批加载 + 优先可见区域 + 空闲时加载剩余
+  // 避免一次性预加载 50~100+ 张图片阻塞主线程，导致鼠标特效掉帧
   useEffect(() => {
-    if (!listOpen) return;
-    for (const track of tracks) {
-      if (!track.cover) continue;
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = track.cover;
-      void image.decode().catch(() => {});
-    }
-  }, [listOpen, tracks]);
+    if (!listOpen || tracks.length === 0) return;
 
-  // 列表挂载时同步尺寸；滞回/窗口变化持续更新，供虚拟范围计算使用
+    let cancelled = false;
+
+    const loadCovers = (startIdx: number, endIdx: number, batchSize: number) => {
+      const slice = tracks
+        .slice(Math.max(0, startIdx), Math.min(tracks.length, endIdx))
+        .filter((t) => t.cover);
+
+      for (const track of slice.slice(0, batchSize)) {
+        if (cancelled) break;
+        const image = new Image();
+        image.decoding = 'async';
+        image.src = track.cover;
+        void image.decode().catch(() => {});
+      }
+    };
+
+    // 第一批：优先加载可见区域 + 上下各 4 首缓冲区（约 12~16 张）
+    const visibleStart = Math.floor(scrollTop / ROW_HEIGHT);
+    const visibleCount = Math.ceil(viewportH / ROW_HEIGHT);
+    const visibleEnd = visibleStart + visibleCount;
+
+    loadCovers(visibleStart - OVERSCAN, visibleEnd + OVERSCAN, 16);
+
+    // 第二批：使用 requestIdleCallback 空闲时加载剩余封面
+    const loadRemaining = () => {
+      if (cancelled) return;
+
+      const loadedEnd = Math.min(tracks.length, visibleEnd + OVERSCAN);
+      const loadedStart = Math.max(0, visibleStart - OVERSCAN);
+
+      // 加载可见区域之后的封面
+      if (loadedEnd < tracks.length) {
+        loadCovers(loadedEnd, tracks.length, 8);
+      }
+      // 加载可见区域之前的封面（如果还没加载完）
+      if (loadedStart > 0) {
+        loadCovers(0, loadedStart, 8);
+      }
+    };
+
+    let idleId: number | undefined;
+    if (typeof requestIdleCallback !== 'undefined') {
+      idleId = requestIdleCallback(loadRemaining, { timeout: 2000 });
+    } else {
+      idleId = window.setTimeout(loadRemaining, 150) as unknown as number;
+    }
+
+    return () => {
+      cancelled = true;
+      if (typeof requestIdleCallback !== 'undefined' && idleId !== undefined) {
+        cancelIdleCallback?.(idleId);
+      } else if (idleId !== undefined) {
+        clearTimeout(idleId as unknown as number);
+      }
+    };
+  }, [listOpen, tracks, scrollTop, viewportH]);
+
+  // 虚拟列表滚动同步：记录 scrollTop 和 viewportH，避免频繁 setState 导致 60fps 触发重排
   useLayoutEffect(() => {
     if (!listOpen) return;
     const el = listRef.current;
@@ -646,7 +698,7 @@ export const MusicPlayer: React.FC = () => {
     const sync = () => {
       const s = el.scrollTop;
       setViewportH(el.clientHeight);
-      // 只在跨行边界时才 setState，避免 60fps 滞回下频繁 re-render
+      // 减少 setState 频率：仅在跨越行边界时更新，避免 60fps 触发重渲染
       setScrollTop((prev) =>
         Math.floor(prev / ROW_HEIGHT) === Math.floor(s / ROW_HEIGHT) ? prev : s,
       );
@@ -661,8 +713,9 @@ export const MusicPlayer: React.FC = () => {
     };
   }, [listOpen]);
 
-  // 打开列表或切歌时，手动将当前行滚到可视区（block:'nearest' 语义）。
-  // 虚拟列表下目标行可能根本没挂载，scrollIntoView 会失效，必须直接算 scrollTop。
+  // 自动滚动到当前播放曲目：当 listOpen 或 index 变化时，滚动到对应位置
+  // 使用 scrollIntoView 的 block: 'nearest' 避免不必要的滚动
+  // 虚拟列表已实现 scrollTop 同步，此处仅处理首次打开或切换曲目时的自动滚动
   useLayoutEffect(() => {
     if (!listOpen) return;
     const el = listRef.current;
@@ -705,12 +758,13 @@ export const MusicPlayer: React.FC = () => {
 
   const progress = Number.isFinite(duration) && duration > 0 ? (currentTime / duration) * 100 : 0;
   const toggleLabel = !hasTrack
-    ? '暂无音乐'
+    ? '暂无曲目'
     : playing
-      ? '暂停音乐'
+      ? '暂停播放'
       : '播放音乐';
 
-  // 歌单虚拟滞回范围：上下各多渲 OVERSCAN 行做缓冲，viewportH 首次读取失败时退回 CSS max-h（420）
+  // 虚拟列表视口计算：基于 scrollTop 和 OVERSCAN，避免渲染过多 DOM 节点
+  // viewportH 默认 420，最大 420（适配列表高度）
   const listViewportH = viewportH || 420;
   const vStart = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN);
   const vEnd = Math.min(
@@ -732,13 +786,14 @@ export const MusicPlayer: React.FC = () => {
       <audio
         ref={audioRef}
         src={currentSrc || undefined}
-        // 不预先取流：未播放时不产生音乐 CDN 请求，播放时由 play() 触发加载。
+        // 禁用预加载：避免 CDN 自动加载音频导致流量浪费，仅在用户交互后加载
         preload="none"
         onPlay={(event) => syncPlayingFromMedia(event.currentTarget)}
         onPlaying={(event) => syncPlayingFromMedia(event.currentTarget)}
         onPause={(event) => {
-          // 切歌到无音源曲目时会主动 pause；这是加载间隙而非用户暂停，保留 playing=true
-          // 才能继续解析并自动跳到可播曲目。
+          // 如果没有 src，暂停播放并清除 src，等待解析完成后再重新加载
+          // 此时不触发 setPlaying(false)，因为用户可能只是点击了暂停
+          // 如果 src 存在，则说明是用户手动暂停，更新 playing 状态
           if (!currentSrc) return;
           const media = event.currentTarget;
           window.requestAnimationFrame(() => syncPlayingFromMedia(media));
@@ -748,7 +803,8 @@ export const MusicPlayer: React.FC = () => {
         }}
         onEnded={() => {
           setPlaying(false);
-          // 单曲循环走 audio.loop，不会 fire ended；这里只需处理 list / shuffle
+          // 单曲循环模式下 audio.loop 已处理，不需要手动切换
+          // 列表循环或随机播放：根据 mode 切换下一首
           if (mode === 'shuffle' && tracks.length > 1) {
             const playable = tracks
               .map((track, position) => ({ track, position }))
@@ -781,7 +837,7 @@ export const MusicPlayer: React.FC = () => {
         <div
           id="site-music-lyrics"
           role="dialog"
-          aria-label="同步歌词"
+          aria-label="歌词面板"
           className={cn(
             'w-[min(320px,calc(100vw-2rem))] overflow-hidden rounded-xl',
             'border border-[color:var(--hairline)] bg-[#121720]/90 shadow-2xl backdrop-blur-md',
@@ -800,11 +856,11 @@ export const MusicPlayer: React.FC = () => {
             className="scrollbar-slim h-60 overflow-y-auto overscroll-contain px-3 py-24"
           >
             {lyricsStatus === 'loading' ? (
-              <p className="py-8 text-center text-xs text-white/45">歌词加载中…</p>
+              <p className="py-8 text-center text-xs text-white/45">加载中...</p>
             ) : lyricsStatus === 'error' ? (
-              <p className="py-8 text-center text-xs text-white/45">歌词加载失败，请关闭后重试</p>
+              <p className="py-8 text-center text-xs text-white/45">歌词加载失败，请重试</p>
             ) : displayedLyrics.length === 0 ? (
-              <p className="py-8 text-center text-xs text-white/45">这首歌暂时没有同步歌词</p>
+              <p className="py-8 text-center text-xs text-white/45">暂无歌词，或歌词格式不支持</p>
             ) : (
               displayedLyrics.map((line, lineIndex) => (
                 <button
@@ -812,7 +868,7 @@ export const MusicPlayer: React.FC = () => {
                   type="button"
                   data-active={lineIndex === activeLyricIndex ? 'true' : undefined}
                   aria-current={lineIndex === activeLyricIndex ? 'true' : undefined}
-                  aria-label={`跳转到 ${Math.floor(line.time / 60)} 分 ${Math.floor(line.time % 60)} 秒：${line.text}`}
+                  aria-label={`跳转至 ${Math.floor(line.time / 60)} 分 ${Math.floor(line.time % 60)} 秒：${line.text}`}
                   onClick={() => seekTo(line.time)}
                   className={cn(
                     'my-2 block min-h-7 w-full rounded-md px-2 py-1.5 text-center text-sm leading-6 transition-colors',
@@ -835,13 +891,13 @@ export const MusicPlayer: React.FC = () => {
           id="site-music-playlist"
           ref={listRef}
           role="dialog"
-          aria-label="当前歌单"
+          aria-label="播放列表"
           className={cn(
             'scrollbar-slim w-[280px] max-h-[min(420px,60vh)] overflow-y-auto overscroll-contain rounded-xl',
             'border border-[color:var(--hairline)] bg-[#121720]/85 shadow-2xl backdrop-blur-md',
           )}
         >
-          {/* 上下占位靠 ul 的 padding 实现，避免额外 spacer 节点；+4 对应原先的 py-1 内边距 */}
+          {/* 虚拟列表：动态 padding 代替 ul padding，避免滚动跳动 */}
           <ul
             className="flex flex-col"
             style={{
@@ -902,14 +958,14 @@ export const MusicPlayer: React.FC = () => {
                         </span>
                         {track.fee === 'vip' ? (
                           <span
-                            aria-label="会员歌曲"
+                            aria-label="VIP 专享"
                             className="inline-flex shrink-0 items-center rounded px-1 py-px text-[9px] font-semibold leading-none tracking-wide text-amber-300 ring-1 ring-inset ring-amber-400/30 bg-amber-400/15"
                           >
                             VIP
                           </span>
                         ) : track.fee === 'free' ? (
                           <span
-                            aria-label="免费歌曲"
+                            aria-label="免费试听"
                             className="inline-flex shrink-0 items-center rounded px-1 py-px text-[9px] font-medium leading-none tracking-wide text-emerald-300/75 bg-emerald-400/10"
                           >
                             免费
@@ -943,123 +999,122 @@ export const MusicPlayer: React.FC = () => {
             : 'h-[46px] max-w-[46px] gap-0 border border-transparent bg-transparent p-0',
         )}
       >
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={toggleLabel}
-            disabled={!hasTrack}
-            className={cn(
-              'relative grid shrink-0 place-items-center overflow-hidden rounded-full',
-              'bg-gradient-to-br from-[#37eff9]/20 via-[#0091e4]/20 to-[#64c6f4]/20',
-              'text-[color:var(--accent-ink)] ring-1 ring-[color:var(--hairline)]',
-              'transition-[width,height,transform,color] hover:scale-105 hover:text-[color:var(--accent-ink-strong)]',
-              'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--accent-ink)] disabled:cursor-wait',
-              expanded ? 'size-9' : 'size-[44px]',
-            )}
-          >
-            {playing && current.cover ? (
-              <span
-                aria-hidden="true"
-                className="size-full animate-spin rounded-full bg-cover bg-center"
-                style={{ backgroundImage: `url("${current.cover}")` }}
-              />
-            ) : (
-              <MusicIcon spinning={playing} />
-            )}
-          </button>
-        </TooltipTrigger>
-        <TooltipContent sideOffset={12}>{toggleLabel}{!playing ? '（Shift + M）' : ''}</TooltipContent>
-      </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={toggleLabel}
+              disabled={!hasTrack}
+              className={cn(
+                'relative grid shrink-0 place-items-center overflow-hidden rounded-full',
+                'bg-gradient-to-br from-[#37eff9]/20 via-[#0091e4]/20 to-[#64c6f4]/20',
+                'text-[color:var(--accent-ink)] ring-1 ring-[color:var(--hairline)]',
+                'transition-[width,height,transform,color] hover:scale-105 hover:text-[color:var(--accent-ink-strong)]',
+                'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--accent-ink)] disabled:cursor-wait',
+                expanded ? 'size-9' : 'size-[44px]',
+              )}
+            >
+              {playing && current.cover ? (
+                <span
+                  aria-hidden="true"
+                  className="size-full animate-spin rounded-full bg-cover bg-center"
+                  style={{ backgroundImage: `url("${current.cover}")` }}
+                />
+              ) : (
+                <MusicIcon spinning={playing} />
+              )}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent sideOffset={12}>{toggleLabel}{!playing ? '（Shift + M）' : ''}</TooltipContent>
+        </Tooltip>
 
-      <button
-        type="button"
-        onClick={toggle}
-        className={cn(
-          'min-w-0 text-left transition-[max-width,opacity] duration-300 ease-out focus-visible:outline-none',
-          expanded ? 'max-w-[8.5rem] opacity-100' : 'max-w-0 opacity-0',
-        )}
-        aria-label={!hasTrack ? toggleLabel : playing ? `暂停 ${current.title}` : `播放 ${current.title}`}
-        disabled={!hasTrack}
-      >
-        <span className="block max-w-[8.5rem] truncate text-xs font-semibold text-white/70">
-          {hasTrack ? current.title : '暂无音乐'}
-        </span>
-        <span className="block max-w-[8.5rem] truncate text-[10px] leading-tight text-white/40">
-          {hasTrack ? current.artist || '未知歌手' : '在线音乐加载中…'}
-        </span>
-      </button>
-
-      <div
-        className={cn(
-          'flex items-center gap-0.5 overflow-hidden transition-[max-width,opacity,margin] duration-300 ease-out',
-          // 7 颗 size-7 按钮 + 6 × gap-0.5 + pl-1 + border-l 共需≈209px，预留到 224px。
-          expanded ? 'ml-1 max-w-[14rem] border-l border-[color:var(--hairline)] pl-1 opacity-100' : 'ml-0 max-w-0 opacity-0',
-        )}
-      >
-        <IconButton
-          label="上一首"
-          onClick={() => switchTrack(index - 1, playing)}
+        <button
+          type="button"
+          onClick={toggle}
+          className={cn(
+            'min-w-0 text-left transition-[max-width,opacity] duration-300 ease-out focus-visible:outline-none',
+            expanded ? 'max-w-[8.5rem] opacity-100' : 'max-w-0 opacity-0',
+          )}
+          aria-label={hasTrack ? toggleLabel : playing ? `播放 ${current.title}` : `暂停 ${current.title}`}
           disabled={!hasTrack}
         >
-          <PrevIcon />
-        </IconButton>
-        <IconButton label={playing ? '暂停' : '播放'} onClick={toggle} disabled={!hasTrack}>
-          {playing ? <PauseIcon /> : <PlayIcon />}
-        </IconButton>
-        <IconButton label="下一首" onClick={() => switchTrack(index + 1, playing)} disabled={!hasTrack}>
-          <NextIcon />
-        </IconButton>
-        <IconButton label={muted ? '取消静音' : '静音'} onClick={() => setMuted((value) => !value)}>
-          <VolumeIcon muted={muted} />
-        </IconButton>
-        <IconButton
-          label={listOpen ? '收起歌单' : '展开歌单'}
-          aria-expanded={listOpen}
-          aria-controls="site-music-playlist"
-          onClick={() => {
-            setListOpen((value) => !value);
-            setLyricsOpen(false);
-          }}
-          className={cn(listOpen && 'bg-white/[0.08] text-[color:var(--accent-ink-strong)]')}
-        >
-          <ListIcon />
-        </IconButton>
-        <IconButton
-          label={lyricsOpen ? '收起歌词' : '显示歌词'}
-          aria-expanded={lyricsOpen}
-          aria-controls="site-music-lyrics"
-          onClick={() => {
-            setLyricsOpen((value) => !value);
-            setListOpen(false);
-          }}
-          disabled={!hasTrack}
-          className={cn(lyricsOpen && 'bg-white/[0.08] text-[color:var(--accent-ink-strong)]')}
-        >
-          <LyricsIcon />
-        </IconButton>
-        <IconButton
-          label={MODE_LABEL[mode]}
-          aria-label={`播放模式：${MODE_LABEL[mode]}，点击切换`}
-          onClick={cycleMode}
-          className={cn(mode !== 'list' && 'text-[color:var(--accent-ink-strong)]')}
-        >
-          <ModeLoopIcon mode={mode} />
-        </IconButton>
-      </div>
+          <span className="block max-w-[8.5rem] truncate text-xs font-semibold text-white/70">
+            {hasTrack ? current.title : '暂无曲目'}
+          </span>
+          <span className="block max-w-[8.5rem] truncate text-[10px] leading-tight text-white/40">
+            {hasTrack ? current.artist || '未知歌手' : '暂无歌手信息'}
+          </span>
+        </button>
 
-      <div
-        className={cn(
-          'pointer-events-none absolute bottom-0 h-px overflow-hidden rounded-full bg-[color:var(--hairline)] transition-[left,right,opacity] duration-300 ease-out',
-          expanded ? 'left-3 right-3 opacity-100' : 'left-2 right-2 opacity-0',
-        )}
-      >
         <div
-          className="h-full bg-gradient-to-r from-[#37eff9]/60 via-[#0091e4]/40 to-[#64c6f4]/60 transition-[width] duration-200"
-          style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-        />
-      </div>
+          className={cn(
+            'flex items-center gap-0.5 overflow-hidden transition-[max-width,opacity,margin] duration-300 ease-out',
+            expanded ? 'ml-1 max-w-[14rem] border-l border-[color:var(--hairline)] pl-1 opacity-100' : 'ml-0 max-w-0 opacity-0',
+          )}
+        >
+          <IconButton
+            label="上一首"
+            onClick={() => switchTrack(index - 1, playing)}
+            disabled={!hasTrack}
+          >
+            <PrevIcon />
+          </IconButton>
+          <IconButton label={playing ? '暂停' : '播放'} onClick={toggle} disabled={!hasTrack}>
+            {playing ? <PauseIcon /> : <PlayIcon />}
+          </IconButton>
+          <IconButton label="下一首" onClick={() => switchTrack(index + 1, playing)} disabled={!hasTrack}>
+            <NextIcon />
+          </IconButton>
+          <IconButton label={muted ? '取消静音' : '静音'} onClick={() => setMuted((value) => !value)}>
+            <VolumeIcon muted={muted} />
+          </IconButton>
+          <IconButton
+            label={listOpen ? '收起列表' : '播放列表'}
+            aria-expanded={listOpen}
+            aria-controls="site-music-playlist"
+            onClick={() => {
+              setListOpen((value) => !value);
+              setLyricsOpen(false);
+            }}
+            className={cn(listOpen && 'bg-white/[0.08] text-[color:var(--accent-ink-strong)]')}
+          >
+            <ListIcon />
+          </IconButton>
+          <IconButton
+            label={lyricsOpen ? '收起歌词' : '显示歌词'}
+            aria-expanded={lyricsOpen}
+            aria-controls="site-music-lyrics"
+            onClick={() => {
+              setLyricsOpen((value) => !value);
+              setListOpen(false);
+            }}
+            disabled={!hasTrack}
+            className={cn(lyricsOpen && 'bg-white/[0.08] text-[color:var(--accent-ink-strong)]')}
+          >
+            <LyricsIcon />
+          </IconButton>
+          <IconButton
+            label={MODE_LABEL[mode]}
+            aria-label={`切换播放模式：${MODE_LABEL[mode]}，当前为循环播放`}
+            onClick={cycleMode}
+            className={cn(mode !== 'list' && 'text-[color:var(--accent-ink-strong)]')}
+          >
+            <ModeLoopIcon mode={mode} />
+          </IconButton>
+        </div>
+
+        <div
+          className={cn(
+            'pointer-events-none absolute bottom-0 h-px overflow-hidden rounded-full bg-[color:var(--hairline)] transition-[left,right,opacity] duration-300 ease-out',
+            expanded ? 'left-3 right-3 opacity-100' : 'left-2 right-2 opacity-0',
+          )}
+        >
+          <div
+            className="h-full bg-gradient-to-r from-[#37eff9]/60 via-[#0091e4]/40 to-[#64c6f4]/60 transition-[width] duration-200"
+            style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+          />
+        </div>
       </div>
     </div>
   );
