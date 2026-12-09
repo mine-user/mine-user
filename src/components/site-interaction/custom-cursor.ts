@@ -28,26 +28,24 @@ export function initCustomCursor() {
       box-shadow: 0 0 12px 2px rgba(255, 255, 255, 0.45), 0 0 24px 6px rgba(255, 255, 255, 0.2);
       z-index: 10086;
       pointer-events: none;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: scale(1);
       transition: 0.2s ease-in-out;
       transition-property: opacity, transform, box-shadow;
-      will-change: transform;
     }
 
     #custom-cursor-dot.hidden {
       opacity: 0;
-      transform: translate3d(0, 0, 0) scale(1);
     }
 
     #custom-cursor-dot.hover {
       opacity: 0.2;
-      transform: translate3d(0, 0, 0) scale(2.2);
+      transform: scale(2.2);
       box-shadow: 0 0 18px 4px rgba(255, 255, 255, 0.5), 0 0 36px 10px rgba(255, 255, 255, 0.25);
     }
 
     #custom-cursor-dot.active {
       opacity: 0.65;
-      transform: translate3d(0, 0, 0) scale(0.6);
+      transform: scale(0.6);
       box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.7);
     }
 
@@ -69,12 +67,12 @@ export function initCustomCursor() {
 
   let rafId: number | undefined;
   let paused = document.visibilityState === 'hidden';
-  
-  // ✅ 1:1 绝对跟手 / 零延迟：将系数设为 1
-  const followRatio = prefersReducedMotion ? 1 : 1;
+  // 减少动态效果时不做缓动跟随，直接贴合指针
+  const followRatio = prefersReducedMotion ? 1 : 0.15;
 
   const move = (left: number, top: number) => {
-    cursor.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+    cursor.style.left = `${left}px`;
+    cursor.style.top = `${top}px`;
   };
 
   const isPointerElement = (target: EventTarget | null): boolean => {
@@ -157,8 +155,6 @@ export function initCustomCursor() {
     if (paused || !pos.curr) return;
 
     if (!pos.prev) pos.prev = { ...pos.curr };
-    
-    // 1:1 跟手
     pos.prev.x = lerp(pos.prev.x, pos.curr.x, followRatio);
     pos.prev.y = lerp(pos.prev.y, pos.curr.y, followRatio);
     move(pos.prev.x, pos.prev.y);
@@ -173,7 +169,7 @@ export function initCustomCursor() {
     }
   };
 
-  // 销毁
+  // 清理函数
   return () => {
     stopRender();
     document.removeEventListener('mouseover', handleMouseOver, true);
@@ -186,4 +182,4 @@ export function initCustomCursor() {
     cursor.remove();
     styleEl.remove();
   };
-} // ✅ 补上了缺失的闭合括号
+}
