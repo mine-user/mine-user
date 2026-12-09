@@ -69,8 +69,9 @@ export function initCustomCursor() {
 
   let rafId: number | undefined;
   let paused = document.visibilityState === 'hidden';
-  // ✅ 跟手灵敏度：0.85（快速响应+轻微平滑防抖），如需 1:1 绝对跟手可改为 1.0
-  const followRatio = prefersReducedMotion ? 1 : 0.85;
+  
+  // ✅ 1:1 绝对跟手 / 零延迟：将系数设为 1，消除所有插值延迟
+  const followRatio = 1;
 
   const move = (left: number, top: number) => {
     cursor.style.transform = `translate3d(${left}px, ${top}px, 0)`;
@@ -156,10 +157,13 @@ export function initCustomCursor() {
     if (paused || !pos.curr) return;
 
     if (!pos.prev) pos.prev = { ...pos.curr };
+    
+    // 当 followRatio 为 1 时，lerp 计算结果直接等于 pos.curr.x，实现无延迟
     pos.prev.x = lerp(pos.prev.x, pos.curr.x, followRatio);
     pos.prev.y = lerp(pos.prev.y, pos.curr.y, followRatio);
     move(pos.prev.x, pos.prev.y);
 
+    // 即使跟手了，保留此判断以确保动画循环正常结束
     const remainingX = pos.curr.x - pos.prev.x;
     const remainingY = pos.curr.y - pos.prev.y;
     if (Math.abs(remainingX) > 0.05 || Math.abs(remainingY) > 0.05) {
