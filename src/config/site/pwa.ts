@@ -58,6 +58,7 @@ export const SITE_PWA = {
     connectSwOnly: [
       'https://*.stream.qqmusic.qq.com',
       'https://*.music.tc.qq.com',
+      'https://*.tc.qq.com',  
       'https://y.gtimg.cn',
       'https://*.gtimg.cn',
     ],
