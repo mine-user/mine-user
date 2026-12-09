@@ -635,13 +635,21 @@ export const MusicPlayer: React.FC = () => {
 
     let cancelled = false;
 
-    const loadCovers = (startIdx: number, endIdx: number, batchSize: number) => {
+    const loadCovers = (
+      startIdx: number,
+      endIdx: number,
+      batchSize: number,
+    ) => {
       const slice = tracks
         .slice(Math.max(0, startIdx), Math.min(tracks.length, endIdx))
         .filter((t) => t.cover);
 
       for (const track of slice.slice(0, batchSize)) {
         if (cancelled) break;
+        
+        // ✅ 修复 TS2322 报错：显式检查并跳过 undefined，让 TS 确认 track.cover 是 string
+        if (!track.cover) continue;
+
         const image = new Image();
         image.decoding = 'async';
         image.src = track.cover;
