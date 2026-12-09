@@ -28,24 +28,26 @@ export function initCustomCursor() {
       box-shadow: 0 0 12px 2px rgba(255, 255, 255, 0.45), 0 0 24px 6px rgba(255, 255, 255, 0.2);
       z-index: 10086;
       pointer-events: none;
-      transform: scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
       transition: 0.2s ease-in-out;
       transition-property: opacity, transform, box-shadow;
+      will-change: transform;
     }
 
     #custom-cursor-dot.hidden {
       opacity: 0;
+      transform: translate3d(0, 0, 0) scale(1);
     }
 
     #custom-cursor-dot.hover {
       opacity: 0.2;
-      transform: scale(2.2);
+      transform: translate3d(0, 0, 0) scale(2.2);
       box-shadow: 0 0 18px 4px rgba(255, 255, 255, 0.5), 0 0 36px 10px rgba(255, 255, 255, 0.25);
     }
 
     #custom-cursor-dot.active {
       opacity: 0.65;
-      transform: scale(0.6);
+      transform: translate3d(0, 0, 0) scale(0.6);
       box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.7);
     }
 
@@ -67,12 +69,11 @@ export function initCustomCursor() {
 
   let rafId: number | undefined;
   let paused = document.visibilityState === 'hidden';
-  // 减少动态效果时不做缓动跟随，直接贴合指针
+  // 平滑系数（跟随程度）：默认1（无平滑），非减弱动效偏好者使用0.15
   const followRatio = prefersReducedMotion ? 1 : 0.15;
 
   const move = (left: number, top: number) => {
-    cursor.style.left = `${left}px`;
-    cursor.style.top = `${top}px`;
+    cursor.style.transform = `translate3d(${left}px, ${top}px, 0)`;
   };
 
   const isPointerElement = (target: EventTarget | null): boolean => {
@@ -169,7 +170,7 @@ export function initCustomCursor() {
     }
   };
 
-  // 清理函数
+  // 销毁
   return () => {
     stopRender();
     document.removeEventListener('mouseover', handleMouseOver, true);
