@@ -22,7 +22,7 @@ export const SITE_MUSIC = {
   /** 关闭后播放器不在页面渲染，/api/music/* 也会返回 404 */
   enabled: true,
   /** QQ 音乐歌单 ID（纯数字）：在歌单页 URL 的 disstid 参数中获取 */
-  playlistId: '7011264340',
+  playlistId: '1795932187',
   /** 音质：128 / 320 / m4a 免费；ape / flac 需配置 QQ_MUSIC_COOKIE（VIP 账号） */
   quality: '128',
 } as const;
