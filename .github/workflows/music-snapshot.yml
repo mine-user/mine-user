@@ -53,15 +53,17 @@ jobs:
         env:
           QQ_MUSIC_COOKIE: ${{ secrets.QQ_MUSIC_COOKIE }}
 
-      # 快照内容变化才提交；推送会触发 main.yml 重建部署 Pages
+      # 快照内容变化才提交；推送会触发 main.yml 重建部署 Pages。
+      # 注意：必须先 git add 再看 --cached diff —— git diff 看不到 untracked
+      # 文件，首次生成快照时会被误判为「无变化」而漏提交。
       - name: 有变化才提交推送
         run: |
-          if git diff --quiet -- public/music-data && git diff --cached --quiet -- public/music-data; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/music-data
+          if git diff --cached --quiet -- public/music-data; then
             echo "快照无变化，跳过提交"
           else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/music-data
             git commit -m "chore(music): refresh VIP vkey snapshot"
             git push
           fi
