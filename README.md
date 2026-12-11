@@ -284,7 +284,7 @@ bun x vercel deploy --prod --yes
 
 项目已接入 GitHub 的 Git 集成，`main` 分支每次 push 自动构建并发布。境内无需单独部署——DCDN 回源的就是这个 Vercel 生产部署。
 
-代码主仓托管在 AtomGit：`main` 推送后运行 `./tooling/sync-to-github.sh <owner/repo>` 把 main 同步到 GitHub（流程与故障排查见 [docs/atomgit-github-sync.md](docs/atomgit-github-sync.md)），GitHub Actions 随即部署 Pages，Vercel 检测到新提交自动构建发布。DCDN 单域名接入的完整控制台配置见 [docs/volcengine-dcdn-setup.md](docs/volcengine-dcdn-setup.md)。
+代码主仓托管在 GitHub：`main` 分支 push 即自动触发 GitHub Actions 部署 Pages，同时触发 Vercel 生产构建。境内无需单独部署——DCDN 回源的就是这个 Vercel 生产部署。AtomGit 侧仓库为只读镜像（平台自动从 GitHub 同步，不可直接 push），双仓架构说明见 [docs/atomgit-github-sync.md](docs/atomgit-github-sync.md)；DCDN 单域名接入清单见 [docs/volcengine-dcdn-setup.md](docs/volcengine-dcdn-setup.md)。
 
 ### Vercel 配置要点
 
