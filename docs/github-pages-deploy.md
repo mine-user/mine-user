@@ -39,16 +39,22 @@ https://<owner>.github.io/<repo>/
 
 | 能力 | Pages 版实现 |
 | --- | --- |
-| 支付 / 留言 / 音乐 API | 前端经 `SITE_API_BASE_URL`（默认主站域名）**跨域调用主站 API**；主站以静态 `Access-Control-Allow-Origin` 头 + POST-JSON 路由的 `OPTIONS` preflight 开放。Stripe 类支付可完整走通 |
-| PWA 离线 | 全链路 basePath 适配：manifest 的 `id/scope/start_url` 与图标、SW 注册（`/<repo>/sw.js`）、Serwist 预缓存清单（`modifyURLPrefix` 透传）、离线兜底页；SW 内部对主站域名的 `/api/` 请求同样走 NetworkOnly 实时规则 |
-| CSP | 以 `<meta http-equiv="Content-Security-Policy">` 下发（`src/lib/csp.ts` 与主站响应头共用同一拼装逻辑），`connect-src` 追加跨域 API 基址 |
-| 收银台 `/pay` | 页面壳静态化（force-static），令牌（`?t=` / `?s=`）由 `useSearchParams` 客户端读取，UA 环境客户端探测；微信 JSAPI 桥接逻辑不变 |
+| 音乐（歌单/歌词） | **项目自建**：CI 构建期复用服务端模块，把歌单与歌词预生成为 `out/api/**/*.json`（`tooling/pages-export/generate-static-api.ts`），前端同源 fetch |
+| 音乐播放地址 | vkey 有时效无法静态化：前端走浏览器端 JSONP 直连 QQ（`client-qq-vkey.ts`，访客出口 IP，免费曲目可播；VIP 曲目无音源自动跳过） |
+| 捐赠渠道开关 | 构建期预生成 `donate/config.json`（CI 无商户密钥，渠道为全关，与静态托管现实一致） |
+| 支付下单 / 订单状态 / 留言 | **无法静态自建**（需要商户密钥、支付网关签名与服务端状态，放进 Pages 文件等同密钥公开泄露）：Pages 上这些请求 404，前端呈现错误态，功能请到主站使用 |
+| PWA 离线 | 全链路 basePath 适配：manifest 的 `id/scope/start_url` 与图标、SW 注册（`/<repo>/sw.js`）、Serwist 预缓存清单、离线兜底页；静态 JSON 走运行时缓存可离线回读 |
+| CSP | 以 `<meta http-equiv="Content-Security-Policy">` 下发（`src/lib/csp.ts` 与主站响应头共用同一拼装逻辑）；API 全部同源，无需放行跨域来源 |
+| 收银台 `/pay` | 页面壳静态化（force-static），令牌（`?t=` / `?s=`）由 `useSearchParams` 客户端读取，UA 环境客户端探测 |
+
+若需要在 Pages 版恢复支付/留言：自建独立后端（如自己的服务器）并以
+`NEXT_PUBLIC_API_BASE_URL` 指向它即可，前端请求基址已按环境变量抽象。
 
 ## 平台硬限制（无法通过代码解决）
 
 | 能力 | 原因 |
 | --- | --- |
-| 微信 JSAPI / 支付宝收银台完成支付 | 微信/支付宝要求支付域名白名单（备案主体域名），`github.io` 无法加入；二维码可直接扫码，主站收银台仍可用 |
+| 微信 JSAPI / 支付宝收银台完成支付 | 微信/支付宝要求支付域名白名单（备案主体域名），`github.io` 无法加入 |
 | HSTS / X-Frame-Options / Referrer-Policy 等响应头 | GitHub Pages 不允许自定义响应头；CSP meta 也不支持 `frame-ancestors` |
 | `src/proxy.ts`（UA 拦截、裸域补 www） | proxy 与 `output: 'export'` 不兼容，Pages 上无服务端；旧浏览器跳转由 `browser-check.js` 客户端兜底 |
 | SEO canonical / sitemap 指向主站 | 刻意保留：避免 `github.io` 镜像与主站重复收录（SEO 最佳实践） |
@@ -60,6 +66,7 @@ bun install --frozen-lockfile
 rm -rf src/app/api
 NEXT_STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/mine-user GITHUB_REPOSITORY=owner/repo BUILD_ID=verify \
   bun run build
+bun tooling/pages-export/generate-static-api.ts
 cp out/service-worker/sw.js out/sw.js
 # 产物在 out/，验证完成后：git checkout -- src/app/api
 ```

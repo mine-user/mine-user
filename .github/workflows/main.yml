@@ -8,10 +8,12 @@
 #  - 构建执行 bun run build（即 bun run --bun next build）。
 #
 # 说明：GitHub Pages 只能托管静态文件，因此构建前移除 src/app/api/
-# —— 该目录全部为 force-dynamic 路由，与 output: 'export' 不兼容，
-# 且 Pages 上本就无法提供服务端逻辑。Pages 版前端的 API 请求经
-# SITE_API_BASE_URL（默认主站域名）跨域调用，主站以静态 CORS 头开放；
-# 微信 / 支付宝的支付域名白名单是外部平台约束，无法在 github.io 完成。
+# —— 该目录全部为 force-dynamic 路由，与 output: 'export' 不兼容。
+# 可静态化的数据（歌单/歌词/捐赠配置）由 generate-static-api.ts 在构建后
+# 预生成为 out/api 下的 JSON（项目自建，前端同源 fetch，不依赖主站）；
+# 播放地址走浏览器端 JSONP 直连 QQ（client-qq-vkey.ts）。
+# 支付下单、留言等需要密钥与服务端状态的能力无法静态自建，
+# 在 Pages 上不可用（详见 docs/github-pages-deploy.md）。
 # 本地 / Vercel 构建不受此步骤影响。
 name: Deploy Next.js to GitHub Pages
 
@@ -75,6 +77,11 @@ jobs:
 
       - name: 构建（Next.js 静态导出）
         run: bun run build
+
+      # 项目自建静态 API：构建期复用服务端模块，把歌单/歌词/捐赠配置
+      # 写成 out/api 下的同源 JSON（见 tooling/pages-export/generate-static-api.ts）
+      - name: 生成静态 API 数据
+        run: bun tooling/pages-export/generate-static-api.ts
 
       # 静态托管无法下发 Service-Worker-Allowed：SW 必须位于作用域根目录，
       # scope 才能覆盖整站。Serwist route 的产物复制到 out 根（注册端按 basePath 感知）。

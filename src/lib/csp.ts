@@ -9,20 +9,13 @@ import { SITE_PWA } from '@/config/site';
  *    在 meta 形态中会被浏览器忽略，故不生成。
  */
 export function buildPageCsp(options?: {
-  /** 额外放行的 connect-src 来源（Pages 版跨域 API 基址） */
-  connectExtra?: string[];
   /** 是否追加 upgrade-insecure-requests（meta 形态固定追加） */
   allowUpgradeInsecureRequests?: boolean;
   /** 是否包含 frame-ancestors（仅响应头形态有效） */
   includeFrameAncestors?: boolean;
 }): string {
   const script = SITE_PWA.csp.script.join(' ');
-  const connect = [
-    ...SITE_PWA.csp.connectShared,
-    ...(options?.connectExtra ?? []),
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const connect = SITE_PWA.csp.connectShared.join(' ');
   const frame = SITE_PWA.csp.frame.join(' ');
 
   return [

@@ -6,8 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 import { cn } from '@/lib/utils';
 
-import { SITE_MUSIC, type MusicTrack } from '@/config/site';
-import { apiUrl } from '@/lib/api-url';
+import { SITE_MUSIC, STATIC_API_PREFIX, type MusicTrack } from '@/config/site';
 import { resolvePlayUrlViaJsonp } from '@/features/music/client-qq-vkey';
 
 const STORAGE_KEY = 'site-music-index';
@@ -27,12 +26,20 @@ const MODE_LABEL: Record<PlayMode, string> = {
   shuffle: '随机播放',
 };
 
-// 端点经 apiUrl 解析：Pages（静态导出）构建跨域到主站 API，其余环境保持同源相对路径
-const PLAYLIST_ENDPOINT = apiUrl('/api/music/playlist');
+// 端点按部署形态解析：
+//  - Pages（STATIC_API_PREFIX 非空）：歌单/歌词请求构建期预生成的同源静态 JSON（项目自建）；
+//  - 主站/本地：同源动态路由。
+// play 不静态化（vkey 有时效）：Pages 上该路径 404，由 resolvePlayUrlViaJsonp
+// 的 JSONP 兜底直连 QQ（访客出口 IP，见 client-qq-vkey.ts）。
+const PLAYLIST_ENDPOINT = STATIC_API_PREFIX
+  ? `${STATIC_API_PREFIX}/music/playlist.json`
+  : '/api/music/playlist';
 const playEndpoint = (songmid: string) =>
-  apiUrl(`/api/music/play?songmid=${encodeURIComponent(songmid)}`);
+  `/api/music/play?songmid=${encodeURIComponent(songmid)}`;
 const lyricEndpoint = (songmid: string) =>
-  apiUrl(`/api/music/lyric?songmid=${encodeURIComponent(songmid)}`);
+  STATIC_API_PREFIX
+    ? `${STATIC_API_PREFIX}/music/lyric/${encodeURIComponent(songmid)}.json`
+    : `/api/music/lyric?songmid=${encodeURIComponent(songmid)}`;
 
 const EMPTY_TRACK: MusicTrack = { songmid: '', title: '未知歌曲' };
 

@@ -116,15 +116,9 @@ const nextConfig: NextConfig = {
 
     return [
       {
-        // 接口响应与支付回调必须实时，CDN/浏览器都不能缓存。
-        // Access-Control-Allow-Origin：GitHub Pages（github.io）跨域 fetch 主站 API；
-        // API 不读 Cookie，通配符安全。preflight 由带 POST-JSON 的 route
-        // re-export 的 OPTIONS handler 应答（src/lib/api-cors.ts）。
+        // 接口响应与支付回调必须实时，CDN/浏览器都不能缓存
         source: '/api/:path*',
-        headers: [
-          { key: 'Cache-Control', value: API_CACHE },
-          { key: 'Access-Control-Allow-Origin', value: '*' },
-        ],
+        headers: [{ key: 'Cache-Control', value: API_CACHE }],
       },
       {
         source: '/:path*',

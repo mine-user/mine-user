@@ -6,7 +6,7 @@ import type {
   DonationIntent,
   DonationStatusResponse,
 } from './types';
-import { apiUrl } from '@/lib/api-url';
+import { STATIC_API_PREFIX } from '@/config/site';
 
 export class DonateError extends Error {
   constructor(
@@ -22,8 +22,9 @@ export class DonateError extends Error {
 async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    // apiUrl：Pages（静态导出）构建跨域到主站 API，其余环境为同源相对路径
-    response = await fetch(apiUrl(input), init);
+    // 同源请求：Pages 版的 config 走构建期预生成 JSON（STATIC_API_PREFIX），
+    // 支付下单等动态端点在 Pages 上 404，由调用方错误态兜底。
+    response = await fetch(input, init);
   } catch {
     throw new DonateError('网络异常，请稍后重试', 0);
   }
@@ -42,8 +43,13 @@ async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+/** 捐赠渠道开关：Pages 版请求构建期预生成的静态 JSON（项目自建） */
+const DONATE_CONFIG_ENDPOINT = STATIC_API_PREFIX
+  ? `${STATIC_API_PREFIX}/donate/config.json`
+  : '/api/donate/config';
+
 export async function fetchDonateConfig(): Promise<DonateConfig> {
-  return requestJson<DonateConfig>('/api/donate/config');
+  return requestJson<DonateConfig>(DONATE_CONFIG_ENDPOINT);
 }
 
 /** 创建聚合下单意图（生成一张码，渠道待扫码者选择） */
@@ -82,7 +88,7 @@ export function queryDonation(token: string): Promise<DonationStatusResponse> {
  * 使用 sendBeacon，保证页面跳转/关闭时请求也能发出。
  */
 export function notifyDonationCancelled(token: string): void {
-  const url = apiUrl(`/api/donate/cancel?token=${encodeURIComponent(token)}`);
+  const url = `/api/donate/cancel?token=${encodeURIComponent(token)}`;
   if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
     navigator.sendBeacon(url);
     return;
