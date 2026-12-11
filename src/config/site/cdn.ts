@@ -4,13 +4,11 @@
  * 架构：Vercel 是唯一源站；境内访客经 DNS 中国内地线路进入火山引擎 DCDN，
  * 再由 DCDN 回源 Vercel。境外访客直连 Vercel。
  *
- * 注意 Vercel 的头处理：响应里只有 Cache-Control 时，Vercel 会消费并剥掉
- * s-maxage / stale-*，DCDN 回源拿到的只剩浏览器那部分。因此可缓存的档位
- * 同时写 CDN-Cache-Control：Vercel 见到它后会把 Cache-Control 原样透传，
- * 下游 DCDN 跟随源站时就能读到完整的 s-maxage / stale-* 指令。
+ * `/_next/static/*`（字体、图标、启动图、Live2D 资源等带哈希产物）不在此定义：
+ * Next.js 内置为 `public, max-age=31536000, immutable`，Vercel 对静态产物
+ * 原样透传该头，DCDN「遵循源站」即可长期缓存，无需额外指令。
  */
 export const SITE_CDN_CACHE = {
-  immutable: 'public, max-age=31536000, s-maxage=31536000, immutable',
   /** Service Worker 永不缓存；no-transform 防止 CDN 改写脚本 */
   serviceWorker: 'no-cache, no-store, must-revalidate, no-transform',
   /** 支付回调、订单状态与 Webhook 不允许被共享缓存复用 */

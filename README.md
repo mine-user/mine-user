@@ -209,9 +209,9 @@ LICENSE                           # 代码开源协议（BSD-3-Clause）
 
 ### 配置入口
 
-`src/config/site` 的 `SITE_CDN_CACHE` 定义三档策略：`serviceWorker` 与 `api` 由 `next.config.ts` 的 `headers()` 写到对应路径。图标、启动图、字体与 Live2D 资源已全部落到 `/_next/static/*`，由 Next.js 内置的 immutable 头覆盖，因此 `headers()` 里不再有自定义静态目录规则。
+`src/config/site` 的 `SITE_CDN_CACHE` 定义两档策略：`serviceWorker` 与 `api` 由 `next.config.ts` 的 `headers()` 写到对应路径。图标、启动图、字体与 Live2D 资源已全部落到 `/_next/static/*`，由 Next.js 内置的 immutable 头覆盖，因此 `headers()` 里不再有自定义静态目录规则。
 
-**为什么可缓存档位要同时写 `CDN-Cache-Control`**：响应里只有 `Cache-Control` 时，Vercel 会消费并剥掉 `s-maxage` / `stale-*`，回源的 DCDN 只能拿到浏览器那部分。加上同值的 `CDN-Cache-Control` 后，Vercel 会把 `Cache-Control` 原样透传，DCDN「跟随源站」时就能读到完整指令。页面 HTML / RSC 仍由 Next.js 决定（Vercel 对外返回 `max-age=0, must-revalidate`），DCDN 跟随源站即不缓存。
+**缓存头如何到达 DCDN**：`/_next/static/*` 属于静态产物，Vercel 会把 Next.js 写入的 `Cache-Control` 原样透传，DCDN「遵循源站」即可读到 `immutable` 指令长期缓存。页面 HTML / RSC 由 Next.js 决定（Vercel 对外返回 `max-age=0, must-revalidate`），DCDN 跟随源站即不缓存，境内更新随部署即时生效。若未来某个动态路径需要共享缓存（`s-maxage`），注意 Vercel 会消费并剥掉 `s-maxage` / `stale-*` 指令，需同时写同值的 `CDN-Cache-Control` 让 Vercel 原样透传。
 
 | 路径 | 策略 | 响应头 | 说明 |
 |------|------|--------|------|
@@ -283,6 +283,8 @@ bun x vercel deploy --prod --yes
 ```
 
 项目已接入 GitHub 的 Git 集成，`main` 分支每次 push 自动构建并发布。境内无需单独部署——DCDN 回源的就是这个 Vercel 生产部署。
+
+代码主仓托管在 AtomGit：`main` 推送后运行 `./tooling/sync-to-github.sh <owner/repo>` 把 main 同步到 GitHub（流程与故障排查见 [docs/atomgit-github-sync.md](docs/atomgit-github-sync.md)），GitHub Actions 随即部署 Pages，Vercel 检测到新提交自动构建发布。DCDN 单域名接入的完整控制台配置见 [docs/volcengine-dcdn-setup.md](docs/volcengine-dcdn-setup.md)。
 
 ### Vercel 配置要点
 
