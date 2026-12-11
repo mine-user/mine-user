@@ -8,7 +8,9 @@
  * 不能进入 Service Worker 的依赖图（sw.ts → pwa.ts）：SW 由 esbuild
  * 单独编译，无法处理 png import，故 pwa.ts 保持纯字符串配置。
  *
- * favicon 是唯一例外：它由 src/app/favicon.ico 的文件约定自动注入。
+ * favicon 在 public/favicon.ico，由 metadata.icons 以 SITE_BASE_PATH
+ * 派生路径显式声明（文件约定的自动 link 在静态导出下不注入），见
+ * src/config/seo/metadata.ts。
  */
 import { SPLASH_IMAGES } from '@/assets/launch';
 import appleTouch120 from '@/assets/icons/apple-touch-icon-120x120.png';
