@@ -12,6 +12,27 @@ const allowedDevOrigins = (process.env.NEXT_ALLOWED_DEV_ORIGINS ?? '')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// —— GitHub Pages 静态导出开关 ——
+// 仅在 CI（NEXT_STATIC_EXPORT=1，见 .github/workflows/main.yml）时启用 output: 'export'：
+// GitHub Pages 只能托管静态文件，需要把站点导出为纯 HTML/静态资源。
+// Vercel / 本地 dev 与 build 不受影响（开关默认关闭）。
+// basePath 取 GITHUB_REPOSITORY 的仓库名段（owner/repo → /repo），
+// 对应 Pages 项目站点 URL https://owner.github.io/repo/；可用 NEXT_PUBLIC_BASE_PATH 显式覆盖。
+const IS_STATIC_EXPORT = process.env.NEXT_STATIC_EXPORT === '1';
+const githubPagesBasePath = process.env.NEXT_PUBLIC_BASE_PATH
+  ?? (process.env.GITHUB_REPOSITORY
+    ? `/${process.env.GITHUB_REPOSITORY.split('/')[1]!}`
+    : '');
+
+/** 静态导出专用配置：export 模式 + trailingSlash（Pages 无服务端路由重写，/about/ 需落到 about/index.html） */
+const staticExportConfig: Partial<NextConfig> = IS_STATIC_EXPORT
+  ? {
+      output: 'export',
+      trailingSlash: true,
+      basePath: githubPagesBasePath || undefined,
+    }
+  : {};
+
 /** Service Worker 必须永不缓存，否则新版本推不下去 */
 const SW_CACHE = SITE_CDN_CACHE.serviceWorker;
 /**
@@ -42,6 +63,7 @@ const generateBuildId = async () =>
   process.env.BUILD_ID ?? `${Date.now().toString(36)}-${randomBytes(6).toString('hex')}`;
 
 const nextConfig: NextConfig = {
+  ...staticExportConfig,
   reactStrictMode: true,
   generateBuildId,
   // 不输出浏览器 source map：避免源码经 DCDN 公开，同时减小部署产物与上传体积

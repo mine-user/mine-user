@@ -25,6 +25,9 @@
       },
     },
   },
+  "trustedDependencies": [
+    "@swc/core",
+  ],
   "overrides": {
     "postcss": "^8.5.6",
   },

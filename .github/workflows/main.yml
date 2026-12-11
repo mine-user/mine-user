@@ -1,35 +1,95 @@
-name: Actions CI - Next.js version 12 static site export, GitHub Actions Build and Deploy
+# GitHub Pages 部署：Bun + Next.js 静态导出
+#
+# 前置条件（一次性配置）：仓库 Settings → Pages → Build and deployment →
+# Source 必须选择「GitHub Actions」，否则 deploy 阶段会报错。
+#
+# 与本项目（bun.lock + package.json 全部脚本基于 bun）对齐：
+#  - 依赖安装使用 bun install --frozen-lockfile（与 vercel.json 一致）；
+#  - 构建执行 bun run build（即 bun run --bun next build）。
+#
+# 说明：GitHub Pages 只能托管静态文件，因此构建前移除 src/app/api/
+# —— 该目录全部为 force-dynamic 路由，与 output: 'export' 不兼容，
+# 且 Pages 上本就无法提供服务端逻辑。部署后 /api/* 请求会 404，
+# 支付、留言、音乐等依赖服务端的功能在 Pages 版本中不可用；
+# 本地 / Vercel 构建不受此步骤影响。
+name: Deploy Next.js to GitHub Pages
+
 on:
   push:
     branches: [ main ]
-# 执行的一项或多项任务
+  workflow_dispatch:
+
+# GITHUB_TOKEN 权限：官方 Pages 部署需要写入 Pages 与 OIDC
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只保留一次部署，避免 Pages 环境写入冲突
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
-  build-and-deploy:
-    # 运行在虚拟机环境ubuntu-latest
-    # https://docs.github.com/zh/actions/using-workflows/workflow-syntax-for-github-actions#jobsjob_idruns-on
+  build:
     runs-on: ubuntu-latest
+    env:
+      # 开启 next.config.ts 的静态导出开关（output: 'export' + basePath + trailingSlash）
+      NEXT_STATIC_EXPORT: '1'
+      # 用提交号作为 BUILD_ID（next.config.ts 已支持），便于把线上版本与提交对应
+      BUILD_ID: ${{ github.sha }}
     steps:
-    - name: 获取源码   ️
-      uses: actions/checkout@v3
-    - name: Node环境版本  ️
-      uses: actions/setup-node@v3
-      with:
-        node-version: 18
-    - name: 安装 Pnpm  
-      uses: pnpm/action-setup@v2
-      id: pnpm-install
-      with:
-          version: 7
-          run_install: true
-    - name: 安装依赖 ⚙️
-      run: pnpm install
-    - name: 打包  ️
-      run: |
-        npm run build
-        touch out/.nojekyll
-    - name: 部署  
-      uses: JamesIves/github-pages-deploy-action@v4
-      with:
-        branch: gh-pages
-        folder: out
-        clean: true
+      - name: 获取源码
+        uses: actions/checkout@v4
+
+      - name: 安装 Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          # 与本地验证及 vercel.json 的 bunVersion 对齐，避免 latest 漂移
+          bun-version: 1.4.5
+
+      - name: 缓存 Bun 依赖
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
+      - name: 缓存 Next.js 构建缓存
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-${{ hashFiles('**.[jt]s', '**.[jt]sx') }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-
+
+      - name: 安装依赖
+        run: bun install --frozen-lockfile
+
+      - name: 应用静态导出适配（移除服务端 API 路由 + 收银台静态化）
+        run: |
+          rm -rf src/app/api
+          cp tooling/pages-export/pay.page.tsx src/app/pay/page.tsx
+
+      - name: 构建（Next.js 静态导出）
+        run: bun run build
+
+      - name: 添加 .nojekyll（跳过 Jekyll 处理，保留下划线开头的 _next 资源）
+        run: touch out/.nojekyll
+
+      - name: 上传 Pages 产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 部署到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

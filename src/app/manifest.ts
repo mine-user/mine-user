@@ -3,6 +3,9 @@ import type { MetadataRoute } from 'next';
 import { SITE_AUTHOR_NAME, SITE_DESCRIPTION, SITE_LANG, SITE_PWA } from '@/config/site';
 import { SITE_PWA_ICONS, SITE_PWA_SCREENSHOTS } from '@/config/site/assets';
 
+// output: 'export'（GitHub Pages，见 next.config.ts 的静态导出开关）要求显式声明静态化
+export const dynamic = 'force-static';
+
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE_AUTHOR_NAME,
