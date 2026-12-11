@@ -1,0 +1,1 @@
+export { sendContactNotice } from './notice';

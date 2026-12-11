@@ -3,7 +3,7 @@
 
 import { defaultCache } from '@serwist/turbopack/worker';
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist';
-import { Serwist } from 'serwist';
+import { NetworkOnly, Serwist } from 'serwist';
 
 // SW 由 esbuild 单独编译，不能用 tsconfig 路径别名，使用相对路径引入配置。
 import { SITE_PWA } from '../config/site/pwa';
@@ -27,8 +27,27 @@ const serwist = new Serwist({
   clientsClaim: SITE_PWA.clientsClaim,
   navigationPreload: SITE_PWA.navigationPreload,
   runtimeCaching: [
-    // QQ 音乐音频必须直连网络：defaultCache 末尾的「所有跨域请求」规则会用
-    // NetworkFirst 缓存，206/Range 语义下缓存播放地址会得到损坏的音频。
+    // QQ 音乐音频必须直连网络：defaultCache 末尾的「所有跨域请求」规则会用 NetworkFirst
+    // 并尝试写入 Cache API，而 Cache API 无法缓存 206 Partial Content，SW 转发还可能丢失
+    // Range 头，导致 <audio> 报 MEDIA_ERR_SRC_NOT_SUPPORTED（code 4）。媒体流不进 SW 缓存。
+    {
+      matcher: ({ url, sameOrigin, request }) =>
+        !sameOrigin &&
+        (request.destination === 'audio' ||
+          url.hostname.endsWith('.qqmusic.qq.com') ||
+          url.hostname.endsWith('.tc.qq.com')),
+      handler: new NetworkOnly(),
+    },
+    // 支付、留言与状态接口必须实时：放在 defaultCache 之前，避免落入通用 NetworkFirst 缓存。
+    // Pages 版 API 前缀带部署 basePath（__BASE_PATH__）；构建期预生成的静态 JSON
+    // （歌单/歌词/捐赠配置）排除在外，让它们落入 defaultCache 享受离线缓存。
+    {
+      matcher: ({ sameOrigin, url: { pathname } }) =>
+        sameOrigin &&
+        pathname.startsWith(`${__BASE_PATH__}${SITE_PWA.apiPrefix}`) &&
+        !pathname.endsWith('.json'),
+      handler: new NetworkOnly(),
+    },
     ...defaultCache,
   ],
   fallbacks: {

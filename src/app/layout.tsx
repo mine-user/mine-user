@@ -1,3 +1,5 @@
+import { Analytics } from '@/vendor/vercel-analytics/next/index.mjs';
+import { SpeedInsights } from '@/vendor/vercel-speed-insights/next/index.mjs';
 import { MusicPlayer } from '@/features/music/music-player';
 import { PageRestoreCoordinator } from '@/features/pwa/page-restore-coordinator';
 import { PwaRegistration } from '@/features/pwa/pwa-registration';
@@ -5,7 +7,7 @@ import { HeadScripts } from '@/components/head-scripts';
 import { SiteInteractionGuard } from '@/components/site-interaction/guard';
 import { SitePreloader } from '@/components/site-preloader';
 import { qqSharingMeta, siteMetadata, siteViewport, structuredData } from '@/config/seo/metadata';
-import { SITE_ANALYTICS_URL, SITE_LANG } from '@/config/site';
+import { SITE_ANALYTICS_URL, SITE_BASE_PATH, SITE_LANG } from '@/config/site';
 import { buildPageCsp } from '@/lib/csp';
 
 import './globals.css';
@@ -25,13 +27,18 @@ export default function RootLayout({
       <head>
         {/* 禁止浏览器把页面自动翻译成其他语言，避免中文文案被改写 */}
         <meta name="google" content="notranslate" />
-        {/* GitHub Pages 无法自定义响应头：CSP 以 meta 下发（frame-ancestors 等
-            仅响应头有效的指令被浏览器忽略，故不生成）。API 与资源全部同源，
-            无需放行跨域来源。 */}
-        <meta
-          httpEquiv="Content-Security-Policy"
-          content={buildPageCsp({ allowUpgradeInsecureRequests: true })}
-        />
+        {/* GitHub Pages 无法自定义响应头：静态导出版本以 meta 下发 CSP
+            （frame-ancestors 等仅响应头有效的指令被浏览器忽略，故不生成）；
+            主站由 next.config headers() 以响应头下发，两条链路互不影响。
+            以 SITE_BASE_PATH（NEXT_PUBLIC_*，客户端同值）作部署信号，避免
+            服务端/客户端求值不一致导致 hydration 后 meta 被移除。
+            API 全部同源（Pages 版走构建期预生成的静态 JSON），无需放行跨域。 */}
+        {SITE_BASE_PATH && (
+          <meta
+            httpEquiv="Content-Security-Policy"
+            content={buildPageCsp({ allowUpgradeInsecureRequests: true })}
+          />
+        )}
         <HeadScripts />
         <link
           rel="preconnect"
@@ -58,6 +65,16 @@ export default function RootLayout({
           {children}
           <MusicPlayer />
           <SiteInteractionGuard />
+          {/* Vercel 统计只在 Vercel 构建注入（本地 next dev 不上报）。境内流量经 DCDN 回源，
+              同源 /_vercel/* 上报同样透传到 Vercel。预览部署记为 development，避免预览流量计入生产数据。 */}
+          {process.env.VERCEL === '1' ? (
+            <>
+              <Analytics
+                mode={process.env.VERCEL_ENV === 'production' ? 'production' : 'development'}
+              />
+              <SpeedInsights />
+            </>
+          ) : null}
         </PwaRegistration>
       </body>
     </html>

@@ -1,5 +1,5 @@
 import type { ContactInput } from './schema';
-import type { ContactResponse } from './types';
+import type { ApiErrorBody, ContactResponse } from './types';
 
 export class ContactError extends Error {
   constructor(
@@ -12,12 +12,23 @@ export class ContactError extends Error {
   }
 }
 
-export async function sendContact(_input: ContactInput): Promise<ContactResponse> {
-  // 留言需要服务端（SMTP/Webhook 通知与防刷限流）；GitHub Pages 为纯静态托管，
-  // 直接抛出明确错误，由弹窗展示，而不是发出注定 404 的请求。
-  throw new ContactError(
-    '留言功能需要服务端支持，GitHub Pages 版暂不提供，请通过页脚的其他渠道联系',
-    0,
-    'STATIC_HOST',
-  );
+export async function sendContact(input: ContactInput): Promise<ContactResponse> {
+  const response = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const error = (data as ApiErrorBody | null)?.error;
+    throw new ContactError(
+      error?.message ?? '提交失败，请稍后重试',
+      response.status,
+      error?.code,
+    );
+  }
+
+  return data as ContactResponse;
 }

@@ -1,0 +1,8 @@
+[
+  {
+    "name": "@vercel/speed-insights",
+    "version": "2.1.1",
+    "license": "Apache-2.0",
+    "directory": "."
+  }
+]
