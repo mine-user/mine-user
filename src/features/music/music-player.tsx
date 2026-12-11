@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 
 import { SITE_MUSIC, STATIC_API_PREFIX, type MusicTrack } from '@/config/site';
+import { fetchLyricViaJsonp, fetchPlaylistViaJsonp } from '@/features/music/client-qq-music';
 import { resolvePlayUrlViaJsonp } from '@/features/music/client-qq-vkey';
 
 const STORAGE_KEY = 'site-music-index';
@@ -27,19 +28,16 @@ const MODE_LABEL: Record<PlayMode, string> = {
 };
 
 // 端点按部署形态解析：
-//  - Pages（STATIC_API_PREFIX 非空）：歌单/歌词请求构建期预生成的同源静态 JSON（项目自建）；
-//  - 主站/本地：同源动态路由。
-// play 不静态化（vkey 有时效）：Pages 上该路径 404，由 resolvePlayUrlViaJsonp
-// 的 JSONP 兜底直连 QQ（访客出口 IP，见 client-qq-vkey.ts）。
-const PLAYLIST_ENDPOINT = STATIC_API_PREFIX
-  ? `${STATIC_API_PREFIX}/music/playlist.json`
-  : '/api/music/playlist';
+//  - 主站/本地：同源动态路由（服务端代理 QQ 接口，可带 QQ_MUSIC_COOKIE）；
+//  - Pages（STATIC_API_PREFIX 非空，纯静态托管）：歌单/歌词由
+//    client-qq-music.ts 的 JSONP 直连 QQ 在线获取（游客态），
+//    播放地址由 client-qq-vkey.ts 的 JSONP 解析（vkey 有时效，无法预生成），
+//    下方的同源端点请求在 Pages 上自然失败后由调用方切换到 JSONP 分支。
+const PLAYLIST_ENDPOINT = '/api/music/playlist';
 const playEndpoint = (songmid: string) =>
   `/api/music/play?songmid=${encodeURIComponent(songmid)}`;
 const lyricEndpoint = (songmid: string) =>
-  STATIC_API_PREFIX
-    ? `${STATIC_API_PREFIX}/music/lyric/${encodeURIComponent(songmid)}.json`
-    : `/api/music/lyric?songmid=${encodeURIComponent(songmid)}`;
+  `/api/music/lyric?songmid=${encodeURIComponent(songmid)}`;
 
 const EMPTY_TRACK: MusicTrack = { songmid: '', title: '未知歌曲' };
 
@@ -319,14 +317,19 @@ export const MusicPlayer: React.FC = () => {
     setTracks([]);
     void (async () => {
       try {
-        const res = await fetch(PLAYLIST_ENDPOINT, { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const list = (await res.json()) as MusicTrack[];
+        // Pages（静态托管）走 JSONP 直连 QQ 在线获取；主站走同源 API
+        const list = STATIC_API_PREFIX
+          ? await fetchPlaylistViaJsonp(SITE_MUSIC.playlistId)
+          : await (async () => {
+              const res = await fetch(PLAYLIST_ENDPOINT, { cache: 'no-store' });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              return (await res.json()) as MusicTrack[];
+            })();
         if (cancelled || !Array.isArray(list)) return;
         setTracks(list);
         setIndex((prev) => (prev >= 0 && prev < list.length ? prev : 0));
       } catch {
-        if (!cancelled) setNotice('播放列表加载失败，请检查 API 服务');
+        if (!cancelled) setNotice('播放列表加载失败');
       }
     })();
     return () => {
@@ -454,11 +457,17 @@ export const MusicPlayer: React.FC = () => {
     setLyricsLoadedKey(lyricKey);
     void (async () => {
       try {
-        const res = await fetch(lyricEndpoint(lyricKey), { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as { lyric?: string };
+        // Pages（静态托管）走 JSONP 直连 QQ 在线获取；主站走同源 API
+        const lyricText = STATIC_API_PREFIX
+          ? await fetchLyricViaJsonp(lyricKey)
+          : await (async () => {
+              const res = await fetch(lyricEndpoint(lyricKey), { cache: 'no-store' });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const data = (await res.json()) as { lyric?: string };
+              return data.lyric ?? '';
+            })();
         if (cancelled) return;
-        const lines = parseLrc(data.lyric ?? '');
+        const lines = parseLrc(lyricText);
         lyricsCacheRef.current.set(lyricKey, lines);
         setLyricLines(lines);
         setLyricsStatus('ready');

@@ -9,11 +9,13 @@
 #
 # 说明：GitHub Pages 只能托管静态文件，因此构建前移除 src/app/api/
 # —— 该目录全部为 force-dynamic 路由，与 output: 'export' 不兼容。
-# 可静态化的数据（歌单/歌词/捐赠配置）由 generate-static-api.ts 在构建后
-# 预生成为 out/api 下的 JSON（项目自建，前端同源 fetch，不依赖主站）；
-# 播放地址走浏览器端 JSONP 直连 QQ（client-qq-vkey.ts）。
-# 支付下单、留言等需要密钥与服务端状态的能力无法静态自建，
-# 在 Pages 上不可用（详见 docs/github-pages-deploy.md）。
+# 音乐歌单/歌词/播放地址由前端 JSONP 直连 QQ 在线获取（游客态，不预生成，
+# 见 src/features/music/client-qq-music.ts 与 client-qq-vkey.ts）；
+# 捐赠渠道开关由 generate-static-api.ts 构建期写入 out/api/donate/config.json
+# —— 在仓库 Settings → Secrets and variables → Actions 配置下方 env 引用的
+# 同名 Secrets：只输出「是否已配置」的布尔开关，密钥值绝不写入产物
+# （Pages 产物公开可下载）。支付下单/订单状态/留言需要服务端运行时
+# （GitHub Secrets 仅构建期可用），Pages 上不可用，详见 docs/github-pages-deploy.md。
 # 本地 / Vercel 构建不受此步骤影响。
 name: Deploy Next.js to GitHub Pages
 
@@ -43,6 +45,20 @@ jobs:
       NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
       # 用提交号作为 BUILD_ID（next.config.ts 已支持），便于把线上版本与提交对应
       BUILD_ID: ${{ github.sha }}
+      # —— 捐赠渠道开关：generate-static-api.ts 只输出「是否已配置」的布尔
+      #    开关到 config.json，密钥值不会进入任何产物；请先在仓库
+      #    Settings → Secrets and variables → Actions 配置同名 Secrets ——
+      WECHAT_MCH_ID: ${{ secrets.WECHAT_MCH_ID }}
+      WECHAT_APP_ID: ${{ secrets.WECHAT_APP_ID }}
+      WECHAT_API_V3_KEY: ${{ secrets.WECHAT_API_V3_KEY }}
+      WECHAT_CERT_SERIAL_NO: ${{ secrets.WECHAT_CERT_SERIAL_NO }}
+      WECHAT_PRIVATE_KEY: ${{ secrets.WECHAT_PRIVATE_KEY }}
+      WECHAT_PUBLIC_KEY_ID: ${{ secrets.WECHAT_PUBLIC_KEY_ID }}
+      WECHAT_PUBLIC_KEY: ${{ secrets.WECHAT_PUBLIC_KEY }}
+      WECHAT_APP_SECRET: ${{ secrets.WECHAT_APP_SECRET }}
+      ALIPAY_APP_ID: ${{ secrets.ALIPAY_APP_ID }}
+      ALIPAY_PRIVATE_KEY: ${{ secrets.ALIPAY_PRIVATE_KEY }}
+      ALIPAY_PUBLIC_KEY: ${{ secrets.ALIPAY_PUBLIC_KEY }}
     steps:
       - name: 获取源码
         uses: actions/checkout@v4

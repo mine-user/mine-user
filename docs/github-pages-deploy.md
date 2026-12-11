@@ -39,22 +39,19 @@ https://<owner>.github.io/<repo>/
 
 | 能力 | Pages 版实现 |
 | --- | --- |
-| 音乐（歌单/歌词） | **项目自建**：CI 构建期复用服务端模块，把歌单与歌词预生成为 `out/api/**/*.json`（`tooling/pages-export/generate-static-api.ts`），前端同源 fetch |
-| 音乐播放地址 | vkey 有时效无法静态化：前端走浏览器端 JSONP 直连 QQ（`client-qq-vkey.ts`，访客出口 IP，免费曲目可播；VIP 曲目无音源自动跳过） |
-| 捐赠渠道开关 | 构建期预生成 `donate/config.json`（CI 无商户密钥，渠道为全关，与静态托管现实一致） |
-| 支付下单 / 订单状态 / 留言 | **无法静态自建**（需要商户密钥、支付网关签名与服务端状态，放进 Pages 文件等同密钥公开泄露）：Pages 上这些请求 404，前端呈现错误态，功能请到主站使用 |
-| PWA 离线 | 全链路 basePath 适配：manifest 的 `id/scope/start_url` 与图标、SW 注册（`/<repo>/sw.js`）、Serwist 预缓存清单、离线兜底页；静态 JSON 走运行时缓存可离线回读 |
-| CSP | 以 `<meta http-equiv="Content-Security-Policy">` 下发（`src/lib/csp.ts` 与主站响应头共用同一拼装逻辑）；API 全部同源，无需放行跨域来源 |
+| 音乐歌单 / 歌词 | **JSONP 直连 QQ 在线获取**（`client-qq-music.ts`，游客态，运行时实时拉取、不预生成）；公开歌单与歌词即可用 |
+| 音乐播放地址 | JSONP 直连 QQ 解析 vkey（`client-qq-vkey.ts`，访客出口 IP）；VIP 曲目无音源自动跳过。服务端 `QQ_MUSIC_COOKIE` 无法注入浏览器发起的 JSONP 请求，故 VIP 音源/高音质仅在主站可用 |
+| 捐赠渠道开关 | 构建期写入 `out/api/donate/config.json`：在仓库 **Settings → Secrets and variables → Actions** 配置同名 Secrets（`WECHAT_MCH_ID`、`WECHAT_API_V3_KEY`、`ALIPAY_APP_ID` 等，见 main.yml env 清单），**只输出「是否已配置」的布尔开关，密钥值绝不进入产物** |
+| 支付下单 / 订单状态 / 留言 | **Pages 上不可用**：GitHub Secrets 仅在 Actions 构建期存在，Pages 运行时没有 GitHub 提供的 secret 机制；把密钥写进静态产物等同公开泄露。恢复方式：自建独立后端并以 `NEXT_PUBLIC_API_BASE_URL` 指向它（前端请求基址已按环境变量抽象） |
+| PWA 离线 | 全链路 basePath 适配：manifest 的 `id/scope/start_url` 与图标、SW 注册（`/<repo>/sw.js`）、Serwist 预缓存清单、离线兜底页 |
+| CSP | 以 `<meta http-equiv="Content-Security-Policy">` 下发（`src/lib/csp.ts` 与主站响应头共用同一拼装逻辑）；`script-src` 放行 QQ JSONP 域名（`u.y.qq.com` / `c.y.qq.com`） |
 | 收银台 `/pay` | 页面壳静态化（force-static），令牌（`?t=` / `?s=`）由 `useSearchParams` 客户端读取，UA 环境客户端探测 |
-
-若需要在 Pages 版恢复支付/留言：自建独立后端（如自己的服务器）并以
-`NEXT_PUBLIC_API_BASE_URL` 指向它即可，前端请求基址已按环境变量抽象。
 
 ## 平台硬限制（无法通过代码解决）
 
 | 能力 | 原因 |
 | --- | --- |
-| 微信 JSAPI / 支付宝收银台完成支付 | 微信/支付宝要求支付域名白名单（备案主体域名），`github.io` 无法加入 |
+| 微信 JSAPI / 支付宝在 Pages 上完成支付 | 支付需服务端网关签名与回调（GitHub Secrets 仅构建期可用），且微信/支付宝要求支付域名白名单（备案主体域名），`github.io` 无法加入 |
 | HSTS / X-Frame-Options / Referrer-Policy 等响应头 | GitHub Pages 不允许自定义响应头；CSP meta 也不支持 `frame-ancestors` |
 | `src/proxy.ts`（UA 拦截、裸域补 www） | proxy 与 `output: 'export'` 不兼容，Pages 上无服务端；旧浏览器跳转由 `browser-check.js` 客户端兜底 |
 | SEO canonical / sitemap 指向主站 | 刻意保留：避免 `github.io` 镜像与主站重复收录（SEO 最佳实践） |
