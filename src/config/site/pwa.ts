@@ -33,29 +33,26 @@ export const SITE_PWA = {
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
-  apiPrefix: '/api/',
 
   /**
-   * CSP 跨域白名单的单一数据源：next.config.ts 据此分别生成页面 CSP 与 SW CSP，
-   * 避免两处手写重复导致漂移。按用途分档，页面与 SW 各取所需：
+   * CSP 跨域白名单的单一数据源：src/lib/csp.ts 据此组装页面 meta CSP，
+   * 按用途分档：
    *  - script / frame：页面加载 <script> 与 iframe 需要的来源；
-   *  - connectShared：页面与 SW 都要 fetch 的来源；
-   *  - connectSwOnly：仅 SW 直连的来源（音乐 CDN 由 worker 跨域取，页面只请求同源 /api，故不放进页面 CSP）。
+   *  - connectShared：页面与 SW 都要 fetch 的来源（音乐 CDN 音频请求由
+   *    <audio> 标签发出，受 media-src 放行，不进 connect）。
    */
   csp: {
     script: [
       SITE_ANALYTICS_URL,
-      'https://va.vercel-scripts.com',
-      // 音乐组件的浏览器端 JSONP（Pages 版歌词在线获取 client-qq-music.ts、
-      // 播放兜底 client-qq-vkey.ts）。c.y.qq.com 的歌单/歌词接口对非 y.qq.com
-      // Referer 返回 invalid referer，已弃用不再放行。
+      // 音乐组件的浏览器端 JSONP（歌词在线获取 client-qq-music.ts）。
+      // u.y.qq.com 的 musicu.fcg 实测对 github.io Referer 宽松；
+      // c.y.qq.com 的接口返回 invalid referer，不放行。
       'https://u.y.qq.com',
     ],
     frame: [],
     connectShared: [
       SITE_ANALYTICS_URL,
       'wss://cloud.umami.is',
-      'https://va.vercel-scripts.com',
     ],
     connectSwOnly: [
       'https://*.stream.qqmusic.qq.com',

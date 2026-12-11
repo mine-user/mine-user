@@ -14,6 +14,7 @@ import {
   SITE_SOCIAL_LINKS,
   SITE_TWITTER_HANDLE,
   SITE_URL,
+  SITE_BASE_PATH,
 } from '@/config/site';
 import {
   SITE_APPLE_TOUCH_ICONS,
@@ -92,7 +93,11 @@ export const siteMetadata: Metadata = {
     canonical: '/',
   },
   icons: {
-    // favicon 由 src/app/favicon.ico 的文件约定自动注入，这里不再重复声明
+    // GitHub Pages 项目站点托管在 /<repo>/ 子路径下：浏览器对 favicon 的
+    // 兜底请求是 /favicon.ico（不带 basePath），必须显式注入带前缀的 link。
+    // 同时显式声明会覆盖 src/app/favicon.ico 约定文件的自动注入（Next 行为：
+    // metadata.icons 存在时约定文件的 link 不再生成）。
+    icon: [{ url: `${SITE_BASE_PATH}/favicon.ico` }],
     apple: SITE_APPLE_TOUCH_ICONS,
   },
   manifest: '/manifest.webmanifest',

@@ -1,26 +1,13 @@
 /**
- * 构建环境开关（GitHub Pages 静态导出）。
- * 仅可被 Next 打包的模块（客户端组件 / 服务端组件 / route handler）引用；
- * src/app/sw.ts 走 esbuild 单独编译、process.env 不会被注入，禁止 import 本文件
- * （SW 侧的 basePath 由 service-worker/[path]/route.ts 以 esbuild define 注入）。
- */
-
-/** 是否处于静态导出构建（CI 设 NEXT_STATIC_EXPORT=1，见 .github/workflows/main.yml） */
-export const IS_STATIC_EXPORT = process.env.NEXT_STATIC_EXPORT === '1';
-
-/**
- * GitHub Pages 项目站点前缀（如 /mine-user）；主站与本地构建为空串。
- * 必须读 NEXT_PUBLIC_* 变量：客户端 bundle 只内联 NEXT_PUBLIC_*，
- * CI 会同时设置 NEXT_STATIC_EXPORT 与 NEXT_PUBLIC_BASE_PATH。
+ * GitHub Pages 部署常量（唯一部署目标）。
+ *
+ * SITE_BASE_PATH：Pages 项目站点前缀（如 /mine-user），由 CI 注入
+ * NEXT_PUBLIC_BASE_PATH（客户端 bundle 内联）或由 GITHUB_REPOSITORY 推导
+ * （见 next.config.ts）。主站 / 本地构建为空串（basePath 不设）。
+ *
+ * 音乐快照（public/music-data/*.json，由 music-snapshot.yml 定时刷新）
+ * 是歌单与播放直链的数据源 —— QQ 的歌单/播放接口对游客浏览器 JSONP
+ * 关闭（Referer/签名校验），必须经 Actions 构建期服务端拉取；
+ * 歌词走 musicu.fcg PlayLyricInfo 的 JSONP 实时获取（见 client-qq-music.ts）。
  */
 export const SITE_BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-
-/**
- * Pages 版部署前缀。静态 API 仅剩捐赠渠道开关（generate-static-api.ts
- * 构建期写 out/api/donate/config.json，渠道开关取仓库 Secrets 的存在性）；
- * 音乐歌单/歌词/播放地址不预生成，前端 JSONP 直连 QQ 在线获取
- * （client-qq-music.ts / client-qq-vkey.ts，游客态）。
- * 主站 / 本地为空串（保持同源动态路由）。支付下单、留言等需要密钥与
- * 服务端状态的能力无法静态自建（见 docs/github-pages-deploy.md）。
- */
-export const STATIC_API_PREFIX = SITE_BASE_PATH ? `${SITE_BASE_PATH}/api` : '';

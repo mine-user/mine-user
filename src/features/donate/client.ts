@@ -1,12 +1,4 @@
-import type {
-  CreateDonationRequest,
-  CreateDonationResponse,
-  DonateConfig,
-  DonateErrorBody,
-  DonationIntent,
-  DonationStatusResponse,
-} from './types';
-import { STATIC_API_PREFIX } from '@/config/site';
+import type { DonationIntent, DonationStatusResponse } from './types';
 
 export class DonateError extends Error {
   constructor(
@@ -19,79 +11,19 @@ export class DonateError extends Error {
   }
 }
 
-async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
-  let response: Response;
-  try {
-    // 同源请求：Pages 版的 config 走构建期预生成 JSON（STATIC_API_PREFIX），
-    // 支付下单等动态端点在 Pages 上 404，由调用方错误态兜底。
-    response = await fetch(input, init);
-  } catch {
-    throw new DonateError('网络异常，请稍后重试', 0);
-  }
-
-  const data = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const error = (data as DonateErrorBody | null)?.error;
-    throw new DonateError(
-      error?.message ?? '请求失败，请稍后重试',
-      response.status,
-      error?.code,
-    );
-  }
-
-  return data as T;
-}
-
-/** 捐赠渠道开关：Pages 版请求构建期预生成的静态 JSON（项目自建） */
-const DONATE_CONFIG_ENDPOINT = STATIC_API_PREFIX
-  ? `${STATIC_API_PREFIX}/donate/config.json`
-  : '/api/donate/config';
-
-export async function fetchDonateConfig(): Promise<DonateConfig> {
-  return requestJson<DonateConfig>(DONATE_CONFIG_ENDPOINT);
-}
-
-/** 创建聚合下单意图（生成一张码，渠道待扫码者选择） */
-export function createDonationIntent(amount: number): Promise<DonationIntent> {
-  return requestJson<DonationIntent>('/api/donate/intent', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ amount }),
-  });
-}
-
-/** 收银台读取意图金额与有效期 */
-export function fetchDonationIntent(token: string): Promise<DonationIntent> {
-  return requestJson<DonationIntent>(
-    `/api/donate/intent?token=${encodeURIComponent(token)}`,
-  );
-}
-
-/** 收银台选好渠道后换取该渠道的支付参数 */
-export function createDonation(input: CreateDonationRequest): Promise<CreateDonationResponse> {
-  return requestJson<CreateDonationResponse>('/api/donate/create', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  });
-}
-
-export function queryDonation(token: string): Promise<DonationStatusResponse> {
-  return requestJson<DonationStatusResponse>(
-    `/api/donate/status?token=${encodeURIComponent(token)}`,
-  );
-}
-
 /**
- * 离开收银台时尽力通知服务端，让原设备的弹窗立即显示支付失败。
- * 使用 sendBeacon，保证页面跳转/关闭时请求也能发出。
+ * 聚合支付（下单 → 渠道收银台 → 订单状态轮询）依赖商户密钥、网关签名与
+ * 服务端订单状态；GitHub Pages 为纯静态托管，无法提供该服务 ——
+ * 保留入口并在调用时抛出明确错误，而不是发出注定 404 的请求。
+ *
+ * 捐赠本身不受影响：捐赠弹窗的收款码由本地 qrcode 渲染（vendor/qrcode），
+ * 扫码到主站/对应平台完成支付。
  */
-export function notifyDonationCancelled(token: string): void {
-  const url = `/api/donate/cancel?token=${encodeURIComponent(token)}`;
-  if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-    navigator.sendBeacon(url);
-    return;
-  }
-  void fetch(url, { method: 'POST', keepalive: true }).catch(() => {});
+
+export async function createDonationIntent(_amount: number): Promise<DonationIntent> {
+  throw new DonateError('在线支付需要服务端支持，GitHub Pages 版暂不提供；可通过弹窗中的收款码扫码捐赠', 0, 'STATIC_HOST');
+}
+
+export async function queryDonation(_token: string): Promise<DonationStatusResponse> {
+  throw new DonateError('订单状态查询需要服务端支持，GitHub Pages 版暂不提供', 0, 'STATIC_HOST');
 }
