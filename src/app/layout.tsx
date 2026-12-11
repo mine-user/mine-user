@@ -7,7 +7,8 @@ import { HeadScripts } from '@/components/head-scripts';
 import { SiteInteractionGuard } from '@/components/site-interaction/guard';
 import { SitePreloader } from '@/components/site-preloader';
 import { qqSharingMeta, siteMetadata, siteViewport, structuredData } from '@/config/seo/metadata';
-import { SITE_ANALYTICS_URL, SITE_LANG } from '@/config/site';
+import { SITE_ANALYTICS_URL, SITE_API_BASE_URL, SITE_BASE_PATH, SITE_LANG } from '@/config/site';
+import { buildPageCsp } from '@/lib/csp';
 
 import './globals.css';
 
@@ -26,6 +27,21 @@ export default function RootLayout({
       <head>
         {/* 禁止浏览器把页面自动翻译成其他语言，避免中文文案被改写 */}
         <meta name="google" content="notranslate" />
+        {/* GitHub Pages 无法自定义响应头：静态导出版本以 meta 下发 CSP
+            （frame-ancestors 等仅响应头有效的指令被浏览器忽略，故不生成）；
+            主站由 next.config headers() 以响应头下发，两条链路互不影响。
+            以 SITE_BASE_PATH（NEXT_PUBLIC_*，客户端同值）作部署信号，避免
+            服务端/客户端求值不一致导致 hydration 后 meta 被移除。
+            connectExtra 放行跨域 API 基址（Pages 版 fetch 主站接口）。 */}
+        {SITE_BASE_PATH && (
+          <meta
+            httpEquiv="Content-Security-Policy"
+            content={buildPageCsp({
+              connectExtra: [SITE_API_BASE_URL],
+              allowUpgradeInsecureRequests: true,
+            })}
+          />
+        )}
         <HeadScripts />
         <link
           rel="preconnect"

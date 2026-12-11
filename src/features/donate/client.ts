@@ -6,6 +6,7 @@ import type {
   DonationIntent,
   DonationStatusResponse,
 } from './types';
+import { apiUrl } from '@/lib/api-url';
 
 export class DonateError extends Error {
   constructor(
@@ -21,7 +22,8 @@ export class DonateError extends Error {
 async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(input, init);
+    // apiUrl：Pages（静态导出）构建跨域到主站 API，其余环境为同源相对路径
+    response = await fetch(apiUrl(input), init);
   } catch {
     throw new DonateError('网络异常，请稍后重试', 0);
   }
@@ -80,7 +82,7 @@ export function queryDonation(token: string): Promise<DonationStatusResponse> {
  * 使用 sendBeacon，保证页面跳转/关闭时请求也能发出。
  */
 export function notifyDonationCancelled(token: string): void {
-  const url = `/api/donate/cancel?token=${encodeURIComponent(token)}`;
+  const url = apiUrl(`/api/donate/cancel?token=${encodeURIComponent(token)}`);
   if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
     navigator.sendBeacon(url);
     return;

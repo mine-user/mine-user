@@ -1,5 +1,6 @@
 import type { ContactInput } from './schema';
 import type { ApiErrorBody, ContactResponse } from './types';
+import { apiUrl } from '@/lib/api-url';
 
 export class ContactError extends Error {
   constructor(
@@ -13,7 +14,8 @@ export class ContactError extends Error {
 }
 
 export async function sendContact(input: ContactInput): Promise<ContactResponse> {
-  const response = await fetch('/api/contact', {
+  // apiUrl：Pages（静态导出）构建跨域到主站 API，其余环境为同源相对路径
+  const response = await fetch(apiUrl('/api/contact'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),

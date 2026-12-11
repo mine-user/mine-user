@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 import { IconCircleAlert, IconCircleCheck, IconLoader } from '@/components/icons';
 import { DONATION_SUBJECT, DONATION_MAX_AMOUNT, DONATION_MIN_AMOUNT, SITE_NAME } from '@/config/site';
@@ -162,15 +163,6 @@ function invokeWechatPay(params: WechatJsapiPaymentParams): Promise<'ok' | 'canc
   });
 }
 
-interface IPayPageProps {
-  /** 收银台令牌（二维码内容） */
-  token?: string;
-  /** 渠道查单令牌（支付回跳时携带） */
-  statusToken?: string;
-  /** 由服务端 UA 识别的应用环境，避免水合后再探测 */
-  browserEnv: BrowseEnv;
-}
-
 /** 默认渠道：在哪个 App 内就锁定哪个（未开通则不预选），其他环境按可用性预选 */
 function defaultChannel(env: BrowseEnv, config: DonateConfig | null): DonateChannel | null {
   if (!config) return null;
@@ -181,7 +173,32 @@ function defaultChannel(env: BrowseEnv, config: DonateConfig | null): DonateChan
   return null;
 }
 
-export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEnv }) => {
+/**
+ * 收银台组件：完全客户端自足。
+ * 令牌从 URL 查询串读取（?t= 下单令牌 / ?s= 回跳查单令牌），UA 环境在客户端探测：
+ * 页面壳得以静态化（GitHub Pages 托管 + CDN 缓存），服务端渲染（Vercel）下
+ * useSearchParams 同样返回真实查询串，行为不变。
+ */
+export const PayPage: React.FC = () => {
+  const searchParams = useSearchParams();
+  const token = searchParams.get('t') ?? undefined;
+  const statusToken = searchParams.get('s') ?? undefined;
+
+  // UA 环境改为客户端探测：静态导出构建期没有请求头。
+  // ref 供初始化 effect 同步读取（避免 state 更新触发初始化 effect 重跑），
+  // state 供渲染层（渠道过滤、JSAPI 提示）响应式使用。
+  const [browserEnv, setBrowserEnv] = useState<BrowseEnv>({ isWechat: false, isAlipay: false });
+  const browserEnvRef = useRef<BrowseEnv>(browserEnv);
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    const env: BrowseEnv = {
+      isWechat: /MicroMessenger/i.test(ua),
+      isAlipay: /AlipayClient/i.test(ua),
+    };
+    browserEnvRef.current = env;
+    setBrowserEnv(env);
+  }, []);
+
   const [phase, setPhase] = useState<Phase>('loading');
   const [fatal, setFatal] = useState<string | null>(null);
   const [intent, setIntent] = useState<DonationIntent | null>(null);
@@ -250,7 +267,11 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
       }
       if (!nextIntent) return;
 
-      const forcedChannel = browserEnv.isWechat ? 'wechat' : browserEnv.isAlipay ? 'alipay' : null;
+      const forcedChannel = browserEnvRef.current.isWechat
+        ? 'wechat'
+        : browserEnvRef.current.isAlipay
+          ? 'alipay'
+          : null;
       const cached = readCachedOrder(token);
       if (cached && (!forcedChannel || cached.channel === forcedChannel)) {
         setOrder({
@@ -274,7 +295,7 @@ export const PayPage: React.FC<IPayPageProps> = ({ token, statusToken, browserEn
     return () => {
       active = false;
     };
-  }, [token, statusToken, browserEnv.isWechat, browserEnv.isAlipay]);
+  }, [token, statusToken]);
 
   // 支付码倒计时：仅在选择渠道的阶段走秒，等待支付时不必每秒重渲染
   useEffect(() => {

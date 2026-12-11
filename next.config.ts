@@ -4,6 +4,7 @@ import type { NextConfig } from 'next';
 
 import { SITE_CDN_CACHE } from './src/config/site/cdn';
 import { SITE_PWA } from './src/config/site/pwa';
+import { buildPageCsp } from './src/lib/csp';
 
 // Next 16 默认拦截跨域 dev 请求；预览沙箱的代理域名通过 .env.local 注入，
 // 避免把环境专属主机名写进仓库。
@@ -104,41 +105,26 @@ const nextConfig: NextConfig = {
     const isProd = process.env.NODE_ENV === 'production';
 
     // CSP：生产环境强制启用，开发环境用 Report-Only 避免阻断调试。
-    // 跨域来源集中在 SITE_PWA.csp 维护，这里按指令拼装：
-    //  - script/frame：页面直接加载 <script> 与 iframe 所需的来源；
-    //  - connect：页面 fetch/WebSocket 上报（音乐 CDN 只在 SW 里出现，不放进页面 CSP）。
-    // va.vercel-scripts.com 只在 Vercel 统计的调试链路（mode=development，即预览部署）上加载脚本与上报；
-    // 生产走同源 /_vercel/insights/*、/_vercel/speed-insights/*，由 'self' 覆盖。漏配不会报错，只会让统计静默归零。
-    const PAGE_SCRIPT_SRC = SITE_PWA.csp.script.join(' ');
-    const PAGE_CONNECT_SRC = SITE_PWA.csp.connectShared.join(' ');
-    const PAGE_FRAME_SRC = SITE_PWA.csp.frame.join(' ');
+    // 指令拼装统一收敛到 src/lib/csp.ts（layout.tsx 的 Pages meta CSP 复用同一实现）。
     const cspHeader = {
       key: isProd ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only',
-      value: [
-        "default-src 'self'",
-        `script-src 'self' 'unsafe-eval' 'unsafe-inline' ${PAGE_SCRIPT_SRC}`,
-        "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob: https:",
-        "media-src 'self' data: blob: https:",
-        "font-src 'self' data:",
-        `connect-src 'self' ${PAGE_CONNECT_SRC}`,
-        "worker-src 'self' blob:",
-        PAGE_FRAME_SRC ? `frame-src ${PAGE_FRAME_SRC}` : "frame-src 'none'",
-        "manifest-src 'self'",
-        "frame-ancestors 'none'",
-        'base-uri \'self\'',
-        'form-action \'self\'',
-        isProd ? 'upgrade-insecure-requests' : '',
-      ]
-        .filter(Boolean)
-        .join('; '),
+      value: buildPageCsp({
+        allowUpgradeInsecureRequests: isProd,
+        includeFrameAncestors: true,
+      }),
     };
 
     return [
       {
-        // 接口响应与支付回调必须实时，CDN/浏览器都不能缓存
+        // 接口响应与支付回调必须实时，CDN/浏览器都不能缓存。
+        // Access-Control-Allow-Origin：GitHub Pages（github.io）跨域 fetch 主站 API；
+        // API 不读 Cookie，通配符安全。preflight 由带 POST-JSON 的 route
+        // re-export 的 OPTIONS handler 应答（src/lib/api-cors.ts）。
         source: '/api/:path*',
-        headers: [{ key: 'Cache-Control', value: API_CACHE }],
+        headers: [
+          { key: 'Cache-Control', value: API_CACHE },
+          { key: 'Access-Control-Allow-Origin', value: '*' },
+        ],
       },
       {
         source: '/:path*',

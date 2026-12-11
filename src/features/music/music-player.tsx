@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 
 import { SITE_MUSIC, type MusicTrack } from '@/config/site';
+import { apiUrl } from '@/lib/api-url';
 import { resolvePlayUrlViaJsonp } from '@/features/music/client-qq-vkey';
 
 const STORAGE_KEY = 'site-music-index';
@@ -26,11 +27,12 @@ const MODE_LABEL: Record<PlayMode, string> = {
   shuffle: '随机播放',
 };
 
-const PLAYLIST_ENDPOINT = '/api/music/playlist';
+// 端点经 apiUrl 解析：Pages（静态导出）构建跨域到主站 API，其余环境保持同源相对路径
+const PLAYLIST_ENDPOINT = apiUrl('/api/music/playlist');
 const playEndpoint = (songmid: string) =>
-  `/api/music/play?songmid=${encodeURIComponent(songmid)}`;
+  apiUrl(`/api/music/play?songmid=${encodeURIComponent(songmid)}`);
 const lyricEndpoint = (songmid: string) =>
-  `/api/music/lyric?songmid=${encodeURIComponent(songmid)}`;
+  apiUrl(`/api/music/lyric?songmid=${encodeURIComponent(songmid)}`);
 
 const EMPTY_TRACK: MusicTrack = { songmid: '', title: '未知歌曲' };
 

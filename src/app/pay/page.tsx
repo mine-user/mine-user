@@ -1,5 +1,5 @@
+import { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { headers } from 'next/headers';
 
 import { PayPage } from '@/features/donate/pay-page';
 
@@ -20,28 +20,18 @@ export const viewport: Viewport = {
   ],
 };
 
-interface IPayRouteProps {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
+/**
+ * 收银台壳完全静态化：令牌（?t= / ?s=）与 UA 环境由 PayPage 在客户端读取，
+ * 页面可被静态托管（GitHub Pages）与 CDN 缓存；API 请求经 SITE_API_BASE_URL
+ * 跨域到主站（Pages 版）或保持同源（主站版）。
+ * useSearchParams 在静态页必须包 Suspense，否则导出构建会 bailout 报错。
+ */
+export const dynamic = 'force-static';
 
-export default async function PayRoute({ searchParams }: IPayRouteProps) {
-  const [params, headerList] = await Promise.all([searchParams, headers()]);
-  const read = (key: string) => {
-    const value = params[key];
-    return typeof value === 'string' ? value : undefined;
-  };
-
-  // 收银台总是以整页导航打开（扫码或站内跳转），服务端 UA 足够准确
-  const userAgent = headerList.get('user-agent') ?? '';
-
+export default function PayRoute() {
   return (
-    <PayPage
-      token={read('t')}
-      statusToken={read('s')}
-      browserEnv={{
-        isWechat: /MicroMessenger/i.test(userAgent),
-        isAlipay: /AlipayClient/i.test(userAgent),
-      }}
-    />
+    <Suspense fallback={null}>
+      <PayPage />
+    </Suspense>
   );
 }
