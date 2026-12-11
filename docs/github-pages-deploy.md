@@ -47,6 +47,24 @@ https://<owner>.github.io/<repo>/
 | CSP | 以 `<meta http-equiv="Content-Security-Policy">` 下发（`src/lib/csp.ts` 与主站响应头共用同一拼装逻辑）；`script-src` 放行 QQ JSONP 域名（`u.y.qq.com` / `c.y.qq.com`） |
 | 收银台 `/pay` | 页面壳静态化（force-static），令牌（`?t=` / `?s=`）由 `useSearchParams` 客户端读取，UA 环境客户端探测 |
 
+## Secrets 配置（Environment secrets，推荐）
+
+Secrets 建议放在**受作用域约束的 Environment** 下而非仓库级（作用域最小化）：
+
+1. **音乐快照**：Settings → Environments → 创建 `music-snapshot` →
+   Environment secrets 添加 `QQ_MUSIC_COOKIE`
+   （QQ 音乐网页版登录后 F12 → Network → 任一 y.qq.com 请求 → Request Headers →
+   Cookie 全量复制）。可选：给该环境加 **Required reviewers** —— 每次定时快照
+   会暂停等待批准（不加则 cron 自动执行）。
+2. **捐赠渠道开关**：Settings → Environments → 创建 `pages-build`（**不要加**
+   reviewers，保持部署自动化）→ Environment secrets 添加 11 个同名密钥
+   （`WECHAT_MCH_ID`、`WECHAT_API_V3_KEY`、`ALIPAY_APP_ID` 等，清单见 main.yml）。
+3. 迁移完成后删除仓库级（Settings → Secrets and variables → Actions）同名 secrets，
+   避免残留。
+
+引用语法两种层级完全一致（`${{ secrets.X }}`），workflow 已在对应 job 声明
+`environment:`，environment 层优先于仓库层。
+
 ## 平台硬限制（无法通过代码解决）
 
 | 能力 | 原因 |

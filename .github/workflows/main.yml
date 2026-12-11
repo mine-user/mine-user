@@ -38,6 +38,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # 捐赠渠道开关密钥建议迁移到同名 Environment secrets（Settings → Environments
+    # → pages-build → Environment secrets，11 个密钥与下方 env 同名）：
+    # environment 作用域只对本 job 开放，比 repo secrets 暴露面更小；
+    # 引用语法不变（environment 层优先于 repo 层）。
+    # 注意：不要给该 environment 配 required reviewers，否则每次部署需人工批准。
+    environment: pages-build
     env:
       # 开启 next.config.ts 的静态导出开关（output: 'export' + basePath + trailingSlash）
       NEXT_STATIC_EXPORT: '1'

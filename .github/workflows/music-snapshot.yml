@@ -27,6 +27,15 @@ concurrency:
 jobs:
   snapshot:
     runs-on: ubuntu-latest
+    # 使用专属 environment 承载 QQ_MUSIC_COOKIE（Environment secret）：
+    #  - 作用域隔离：只有本 workflow 的 job 能读到，仓库其他 workflow 拿不到；
+    #  - 可选人工审批：在 GitHub 上给该 environment 加 required reviewers 后，
+    #    每次快照会暂停等待批准（定时快照会因此挂起，按需取舍）；
+    #  - 未在网页上创建该 environment 时 GitHub 会自动建一个空环境，
+    #    secrets 为空 → 脚本检测到未配置即跳过（见 tooling/pages-export/music-snapshot.ts）。
+    # 配置路径：Settings → Environments → music-snapshot →
+    #   Environment secrets 添加 QQ_MUSIC_COOKIE（可选：Required reviewers）。
+    environment: music-snapshot
     steps:
       - name: 获取源码
         uses: actions/checkout@v4
