@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 import { cn } from '@/lib/utils';
 
-import { SITE_MUSIC, STATIC_API_PREFIX, type MusicTrack } from '@/config/site';
+import { SITE_BASE_PATH, SITE_MUSIC, STATIC_API_PREFIX, type MusicTrack } from '@/config/site';
 import { fetchLyricViaJsonp, fetchPlaylistViaJsonp } from '@/features/music/client-qq-music';
 import { resolvePlayUrlViaJsonp } from '@/features/music/client-qq-vkey';
 
@@ -38,6 +38,21 @@ const playEndpoint = (songmid: string) =>
   `/api/music/play?songmid=${encodeURIComponent(songmid)}`;
 const lyricEndpoint = (songmid: string) =>
   `/api/music/lyric?songmid=${encodeURIComponent(songmid)}`;
+
+// VIP 播放直链快照（GitHub Actions 每 6h 用 QQ_MUSIC_COOKIE 刷新，
+// 见 music-snapshot.yml）：模块级缓存，避免每首歌重复拉取；
+// 加载失败记为 null 不再重试（下次整页导航时重新尝试）。
+let playUrlsSnapshot: Record<string, string> | null | undefined;
+const loadPlayUrlsSnapshot = async (): Promise<Record<string, string> | null> => {
+  if (playUrlsSnapshot !== undefined) return playUrlsSnapshot;
+  try {
+    const res = await fetch(`${SITE_BASE_PATH}/music-data/play-urls.json`, { cache: 'no-store' });
+    playUrlsSnapshot = res.ok ? ((await res.json()) as Record<string, string>) : null;
+  } catch {
+    playUrlsSnapshot = null;
+  }
+  return playUrlsSnapshot;
+};
 
 const EMPTY_TRACK: MusicTrack = { songmid: '', title: '未知歌曲' };
 
@@ -352,6 +367,17 @@ export const MusicPlayer: React.FC = () => {
       let rateLimited = false;
       let retryAfterSec = 0;
       let serverFailed = false;
+      // Pages：优先用定时快照的 VIP 播放直链（GitHub Actions 每 6h 刷新）；
+      // 未命中（免费曲 / 快照过期 / 未配置）则落入下方 JSONP 游客解析。
+      if (STATIC_API_PREFIX) {
+        const snapshot = await loadPlayUrlsSnapshot();
+        const snapshotUrl = snapshot?.[songmid];
+        if (snapshotUrl && !cancelled) {
+          resolvingSrcRef.current.delete(songmid);
+          setSrcBySongmid((prev) => ({ ...prev, [songmid]: snapshotUrl }));
+          return;
+        }
+      }
       try {
         const res = await fetch(playEndpoint(songmid), { cache: 'no-store' });
         if (res.status === 429) {

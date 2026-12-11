@@ -40,7 +40,7 @@ https://<owner>.github.io/<repo>/
 | 能力 | Pages 版实现 |
 | --- | --- |
 | 音乐歌单 / 歌词 | **JSONP 直连 QQ 在线获取**（`client-qq-music.ts`，游客态，运行时实时拉取、不预生成）；公开歌单与歌词即可用 |
-| 音乐播放地址 | JSONP 直连 QQ 解析 vkey（`client-qq-vkey.ts`，访客出口 IP）；VIP 曲目无音源自动跳过。服务端 `QQ_MUSIC_COOKIE` 无法注入浏览器发起的 JSONP 请求，故 VIP 音源/高音质仅在主站可用 |
+| 音乐播放地址 | **三层解析**：① Pages 版优先读 **VIP 直链定时快照** `music-data/play-urls.json`（GitHub Actions 每 6 小时用 `QQ_MUSIC_COOKIE` Secret 解析 VIP 曲目 vkey 并自动提交，见 `music-snapshot.yml`）；② 未命中走 JSONP 直连 QQ 实时解析（访客出口 IP）；③ 仍失败自动跳过。**配置方式**：仓库 Secrets 添加 `QQ_MUSIC_COOKIE` = QQ 音乐网页版登录后的完整 Cookie（F12 → Network → 任一 y.qq.com 请求 → Request Headers → Cookie 全量复制）。Cookie 只存 GitHub Secrets、仅在 Actions 构建期读取，**绝不写入产物**；VIP 直链快照有时效（两次刷新间可能过期，过期曲目自动回退 JSONP） |
 | 捐赠渠道开关 | 构建期写入 `out/api/donate/config.json`：在仓库 **Settings → Secrets and variables → Actions** 配置同名 Secrets（`WECHAT_MCH_ID`、`WECHAT_API_V3_KEY`、`ALIPAY_APP_ID` 等，见 main.yml env 清单），**只输出「是否已配置」的布尔开关，密钥值绝不进入产物** |
 | 支付下单 / 订单状态 / 留言 | **Pages 上不可用**：GitHub Secrets 仅在 Actions 构建期存在，Pages 运行时没有 GitHub 提供的 secret 机制；把密钥写进静态产物等同公开泄露。恢复方式：自建独立后端并以 `NEXT_PUBLIC_API_BASE_URL` 指向它（前端请求基址已按环境变量抽象） |
 | PWA 离线 | 全链路 basePath 适配：manifest 的 `id/scope/start_url` 与图标、SW 注册（`/<repo>/sw.js`）、Serwist 预缓存清单、离线兜底页 |
