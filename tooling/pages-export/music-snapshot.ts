@@ -1,20 +1,23 @@
 /**
- * GitHub Actions 定时快照：VIP 曲目播放直链（vkey）。
+ * GitHub Actions 定时快照：歌单 + 播放直链（vkey）。
  *
  * 运行方式：bun tooling/pages-export/music-snapshot.ts（见 music-snapshot.yml，
  * cron 每 6 小时），QQ_MUSIC_COOKIE 由仓库 Secrets 经 workflow env 注入。
  *
- * 为什么只快照 VIP：QQ 播放直链带 vkey 签名、有时效（实测约数小时），快照
- * 能覆盖「快照 → 下次刷新」窗口；免费曲目则由前端 JSONP 直连 QQ 实时解析
- * （访客出口 IP，永远新鲜），无需快照、也不给 QQ 上游增加多余调用量。
- * VIP 音源游客态 100% 无音源，必须带 VIP 账号 Cookie 的服务端调用 ——
- * 在「只用 GitHub、不自建后端」的约束下，Actions 构建期是唯一合规位置。
+ * 快照范围（Pages 前端 music-data/ 同源读取）：
+ *  - playlist.json  歌单曲目列表（游客 JSONP 已被 QQ 的 Referer/模块校验
+ *                   阻断 —— c.y.qq.com 返回 invalid referer、musicu.fcg 的
+ *                   GetDissInfo 返回 500003，实测见 docs，必须服务端拉取）；
+ *  - play-urls.json 全量播放直链（vkey 有时效约数小时；免费曲的浏览器端
+ *                   游客解析也已失效 —— musicu.fcg 对无签名/非授信环境返回
+ *                   104009/1000，实测见 docs —— 因此免费+VIP 一并快照）。
+ *  歌词不在快照内：musicu.fcg 的 PlayLyricInfo 实测对 github.io Referer
+ *  宽松，前端 JSONP 实时获取（src/features/music/client-qq-music.ts）。
  *
- * Cookie 安全：QQ_MUSIC_COOKIE 只存 GitHub Secrets，本脚本把解析出的
- * 直链写进 public/music-data/play-urls.json（vkey 短时效签名链接，
- * 与账号凭据不同，泄露影响有限），Cookie 本体绝不写入任何产物。
+ * Cookie 安全：QQ_MUSIC_COOKIE 只存 GitHub Secrets，解析出的直链是短时效
+ * 签名链接，Cookie 本体绝不写入任何产物。
  *
- * 风险控制：逐首间隔 300ms、只解析 VIP 曲目，降低 QQ 风控概率。
+ * 风险控制：逐首间隔 300ms，全量 592 首 ≈ 5 分钟。
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -22,15 +25,22 @@ import path from 'node:path';
 import { SITE_MUSIC } from '../../src/config/site/music';
 import { getPlayUrl, getPlaylistTracks } from '../../src/features/music/server/qq-music-api';
 
-const OUT_FILE = path.resolve(import.meta.dirname, '../../public/music-data/play-urls.json');
+const OUT_DIR = path.resolve(import.meta.dirname, '../../public/music-data');
 const REQUEST_DELAY_MS = 300;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function writeJson(fileName: string, data: unknown): Promise<void> {
+  const file = path.join(OUT_DIR, fileName);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, JSON.stringify(data), 'utf8');
+  console.log(`[music-snapshot] 写入 ${fileName}`);
+}
+
 async function main(): Promise<void> {
   const cookie = process.env.QQ_MUSIC_COOKIE?.trim() ?? '';
   if (!cookie) {
-    console.log('[music-snapshot] 未配置 QQ_MUSIC_COOKIE，跳过快照（Pages 播放走 JSONP 游客态）');
+    console.log('[music-snapshot] 未配置 QQ_MUSIC_COOKIE，跳过快照（Pages 音乐将不可用：歌单/播放均无游客态获取路径，见文件头说明）');
     return;
   }
   if (!SITE_MUSIC.enabled || !SITE_MUSIC.playlistId) {
@@ -38,15 +48,17 @@ async function main(): Promise<void> {
     return;
   }
 
+  // 歌单：核心数据，失败直接抛出（CI 重跑即可）
   const tracks = await getPlaylistTracks(SITE_MUSIC.playlistId);
-  const vipTracks = tracks.filter((track) => track.fee === 'vip');
-  console.log(
-    `[music-snapshot] 歌单 ${tracks.length} 首，VIP ${vipTracks.length} 首（免费曲由前端 JSONP 实时解析）`,
-  );
+  await writeJson('playlist.json', tracks);
+  console.log(`[music-snapshot] 歌单 ${tracks.length} 首（免费 ${
+    tracks.filter((track) => track.fee !== 'vip').length
+  } / VIP ${tracks.filter((track) => track.fee === 'vip').length}）`);
 
+  // 播放直链：全量快照（免费曲的游客 JSONP 解析也已失效，见文件头说明）
   const urls: Record<string, string> = {};
   let failed = 0;
-  for (const [index, track] of vipTracks.entries()) {
+  for (const [index, track] of tracks.entries()) {
     try {
       const url = await getPlayUrl(track.songmid, SITE_MUSIC.quality);
       if (url) urls[track.songmid] = url;
@@ -54,17 +66,13 @@ async function main(): Promise<void> {
       failed += 1;
       console.warn(`[music-snapshot] ${track.songmid} 解析失败`, error);
     }
-    if ((index + 1) % 20 === 0) {
-      console.log(`[music-snapshot] 进度 ${index + 1}/${vipTracks.length}`);
+    if ((index + 1) % 50 === 0) {
+      console.log(`[music-snapshot] 进度 ${index + 1}/${tracks.length}`);
     }
     await sleep(REQUEST_DELAY_MS);
   }
-
-  await mkdir(path.dirname(OUT_FILE), { recursive: true });
-  await writeFile(OUT_FILE, JSON.stringify(urls), 'utf8');
-  console.log(
-    `[music-snapshot] 完成：成功 ${Object.keys(urls).length} 首 / 失败 ${failed} 首 → ${path.relative(process.cwd(), OUT_FILE)}`,
-  );
+  await writeJson('play-urls.json', urls);
+  console.log(`[music-snapshot] 直链：成功 ${Object.keys(urls).length} / 失败 ${failed}`);
 }
 
 main().catch((error) => {

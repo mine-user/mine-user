@@ -46,10 +46,10 @@ export const SITE_PWA = {
     script: [
       SITE_ANALYTICS_URL,
       'https://va.vercel-scripts.com',
-      // 音乐组件的浏览器端 JSONP 直连（Pages 版在线获取歌单/歌词/播放地址，
-      // 见 src/features/music/client-qq-music.ts 与 client-qq-vkey.ts）
+      // 音乐组件的浏览器端 JSONP（Pages 版歌词在线获取 client-qq-music.ts、
+      // 播放兜底 client-qq-vkey.ts）。c.y.qq.com 的歌单/歌词接口对非 y.qq.com
+      // Referer 返回 invalid referer，已弃用不再放行。
       'https://u.y.qq.com',
-      'https://c.y.qq.com',
     ],
     frame: [],
     connectShared: [

@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/utils';
 
 import { SITE_BASE_PATH, SITE_MUSIC, STATIC_API_PREFIX, type MusicTrack } from '@/config/site';
-import { fetchLyricViaJsonp, fetchPlaylistViaJsonp } from '@/features/music/client-qq-music';
+import { fetchLyricViaJsonp } from '@/features/music/client-qq-music';
 import { resolvePlayUrlViaJsonp } from '@/features/music/client-qq-vkey';
 
 const STORAGE_KEY = 'site-music-index';
@@ -332,9 +332,17 @@ export const MusicPlayer: React.FC = () => {
     setTracks([]);
     void (async () => {
       try {
-        // Pages（静态托管）走 JSONP 直连 QQ 在线获取；主站走同源 API
+        // Pages（静态托管）：歌单读 Actions 定时快照（music-data/playlist.json，
+        // 见 music-snapshot.yml —— 歌单接口被 QQ Referer/模块校验阻断，无法游客
+        // JSONP 拉取）；主站走同源 API。
         const list = STATIC_API_PREFIX
-          ? await fetchPlaylistViaJsonp(SITE_MUSIC.playlistId)
+          ? await (async () => {
+              const res = await fetch(`${SITE_BASE_PATH}/music-data/playlist.json`, {
+                cache: 'no-store',
+              });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              return (await res.json()) as MusicTrack[];
+            })()
           : await (async () => {
               const res = await fetch(PLAYLIST_ENDPOINT, { cache: 'no-store' });
               if (!res.ok) throw new Error(`HTTP ${res.status}`);

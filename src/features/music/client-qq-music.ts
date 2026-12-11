@@ -1,18 +1,19 @@
 /**
- * 浏览器端 QQ 音乐 JSONP 客户端（歌单 / 歌词在线获取）。
+ * 浏览器端 QQ 音乐 JSONP 客户端（歌词在线获取）。
  *
- * GitHub Pages 是纯静态托管，没有服务端代理；与 client-qq-vkey.ts 的播放地址
- * 解析一样，这里用 <script> JSONP 直连 QQ 接口在线获取，不依赖任何预生成数据：
- *  - 歌单：https://c.y.qq.com/qzone/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg
- *  - 歌词：https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg（base64）
+ * Pages（静态托管）没有服务端代理，歌词走 JSONP 直连 QQ 在线获取、不预生成。
+ * 接口选型（2026-12 实测，模拟 github.io Referer）：
+ *  - u.y.qq.com/cgi-bin/musicu.fcg 的 music.musichallSong.PlayLyricInfo：
+ *    ✅ 对 github.io Referer 宽松，游客可拉歌词（base64 LRC）；
+ *  - c.y.qq.com 的 fcg_query_lyric_new.fcg：❌ invalid referer；
+ *  - 歌单/播放 vkey：❌ 游客与 Referer 均被拒（歌单快照见 music-snapshot.yml）。
  *
- * 游客身份直连（不接触 QQ_MUSIC_COOKIE —— 服务端 Cookie 无法注入由浏览器
- * 发起的 JSONP 请求）；公开歌单与歌词即可获取，VIP 曲目无播放音源由播放器
- * 自动跳过。CSP 需在 script-src 放行 https://c.y.qq.com（见 src/config/site/pwa.ts）。
+ * JSONP 由访客浏览器发起，无法携带服务端 QQ_MUSIC_COOKIE —— 涉及
+ * 账号权益的拉取（VIP 音源等）只能在 Actions 构建期做快照。
+ * CSP 需在 script-src 放行 https://u.y.qq.com（见 src/config/site/pwa.ts）。
  */
-import type { MusicTrack } from '@/config/site/music';
 
-const C_BASE = 'https://c.y.qq.com';
+const U_BASE = 'https://u.y.qq.com/cgi-bin/musicu.fcg';
 const TIMEOUT_MS = 8000;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -68,108 +69,34 @@ function decodeBase64Utf8(base64: string): string {
   return new TextDecoder('utf-8').decode(bytes);
 }
 
-/** 单曲映射：字段与服务端 extractTracks 对齐（含新旧格式兼容） */
-function mapTrack(song: Record<string, unknown>): MusicTrack | null {
-  const songmid = pickStr(song, ['songmid', 'mid']);
-  const title = pickStr(song, ['songname', 'song_name', 'name', 'title']);
-  if (!songmid || !title) return null;
-
-  const singer = song.singer;
-  const artist = Array.isArray(singer)
-    ? singer
-        .map((item) =>
-          isRecord(item) ? pickStr(item, ['name', 'title']) : typeof item === 'string' ? item : undefined,
-        )
-        .filter((name): name is string => Boolean(name))
-        .join(' / ')
-    : undefined;
-
-  // 旧格式 albummid/albumname 是字符串；新格式 album 是含 mid/name 的对象
-  const albumObj = isRecord(song.album) ? song.album : undefined;
-  const albummid =
-    pickStr(song, ['albummid']) ?? (albumObj ? pickStr(albumObj, ['mid', 'albummid']) : undefined);
-  const album =
-    pickStr(song, ['albumname', 'album_name']) ??
-    (albumObj ? pickStr(albumObj, ['name', 'albumname']) : undefined);
-
-  // pay.pay_play === 1 表示需会员播放（与服务端语义一致），读不到时归为免费
-  const pay = isRecord(song.pay) ? song.pay : undefined;
-  const fee: MusicTrack['fee'] = pay && pay.pay_play === 1 ? 'vip' : 'free';
-
-  return {
-    songmid,
-    title,
-    ...(artist ? { artist } : {}),
-    ...(album ? { album } : {}),
-    ...(albummid
-      ? {
-          cover: `https://y.gtimg.cn/music/photo_new/T002R300x300M000${albummid}.jpg?max_age=2592000`,
-        }
-      : {}),
-    fee,
-  };
-}
-
-/** 歌单在线获取：返回曲目列表（与服务端 /api/music/playlist 数据结构一致） */
-export async function fetchPlaylistViaJsonp(disstid: string): Promise<MusicTrack[]> {
-  const callbackName = `__qqMusicPlaylist_${Date.now().toString(36)}_${Math.random()
-    .toString(36)
-    .slice(2, 8)}`;
-  const params = new URLSearchParams({
-    disstid,
-    format: 'jsonp',
-    outCharset: 'utf-8',
-    type: '1',
-    json: '1',
-    utf8: '1',
-    onlysong: '0',
-    new_format: '1',
-    g_tk: '1124214810',
-    loginUin: '0',
-    hostUin: '0',
-    notice: '0',
-    platform: 'yqq.json',
-    needNewCode: '0',
-  });
-  const data = await jsonpRequest(
-    `${C_BASE}/qzone/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg?${params.toString()}`,
-    callbackName,
-  );
-
-  const cdlist = isRecord(data) && Array.isArray(data.cdlist) ? data.cdlist : [];
-  const cd = cdlist.find((item) => isRecord(item));
-  const songlist = cd && isRecord(cd) && Array.isArray(cd.tracklist) ? cd.tracklist : [];
-  const tracks = songlist
-    .filter(isRecord)
-    .map(mapTrack)
-    .filter((track): track is MusicTrack => track !== null);
-  if (tracks.length === 0) throw new Error('歌单为空或解析失败');
-  return tracks;
-}
-
-/** 歌词在线获取：返回 LRC 原文（与服务端 /api/music/lyric 数据结构一致）；无歌词返回空串 */
+/** 歌词在线获取：musicu.fcg 的 PlayLyricInfo 模块（实测对 github.io Referer 宽松）。
+ * 返回 LRC 原文（与服务端 /api/music/lyric 数据结构一致）；无歌词返回空串。
+ * 注意回调名不要用下划线开头：部分 QQ 接口会剥掉回调名的下划线导致
+ * ReferenceError（musicu.fcg 实测会原样返回，这里统一用字母开头防患）。
+ */
 export async function fetchLyricViaJsonp(songmid: string): Promise<string> {
-  const callbackName = `__qqMusicLyric_${Date.now().toString(36)}_${Math.random()
+  const callbackName = `qqMusicLyric_${Date.now().toString(36)}_${Math.random()
     .toString(36)
     .slice(2, 8)}`;
+  const payload = {
+    req_1: {
+      module: 'music.musichallSong.PlayLyricInfo',
+      method: 'GetPlayLyricInfo',
+      param: { songMID: songmid },
+    },
+  };
   const params = new URLSearchParams({
-    songmid,
     format: 'jsonp',
     outCharset: 'utf-8',
-    pcachetime: String(Date.now()),
-    g_tk: '1124214810',
-    loginUin: '0',
-    hostUin: '0',
     notice: '0',
     platform: 'yqq.json',
     needNewCode: '0',
+    data: JSON.stringify(payload),
   });
-  const data = await jsonpRequest(
-    `${C_BASE}/lyric/fcgi-bin/fcg_query_lyric_new.fcg?${params.toString()}`,
-    callbackName,
-  );
+  const data = await jsonpRequest(`${U_BASE}?${params.toString()}`, callbackName);
 
-  const lyricBase64 = isRecord(data) ? pickStr(data, ['lyric']) : undefined;
+  const req = isRecord(data) && isRecord(data.req_1) ? data.req_1 : undefined;
+  const lyricBase64 = req?.code === 0 && isRecord(req.data) ? pickStr(req.data, ['lyric']) : undefined;
   if (!lyricBase64) return '';
   try {
     return decodeBase64Utf8(lyricBase64);
