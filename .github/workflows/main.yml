@@ -4,7 +4,7 @@
 # Source 必须选择「GitHub Actions」，否则 deploy 阶段会报错。
 #
 # 与本项目（bun.lock + package.json 全部脚本基于 bun）对齐：
-#  - 依赖安装使用 bun install --frozen-lockfile（与 vercel.json 一致）；
+#  - 依赖安装使用 bun install --frozen-lockfile；
 #  - 构建执行 bun run build（即 bun run --bun next build）。
 #
 # 说明：站点为 GitHub Pages 专用（唯一部署目标），Next.js 无条件静态导出
@@ -34,11 +34,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # 捐赠渠道开关密钥建议迁移到同名 Environment secrets（Settings → Environments
-    # → pages-build → Environment secrets，11 个密钥与下方 env 同名）：
-    # environment 作用域只对本 job 开放，比 repo secrets 暴露面更小；
-    # 引用语法不变（environment 层优先于 repo 层）。
-    # 注意：不要给该 environment 配 required reviewers，否则每次部署需人工批准。
+    # pages-build environment（Environment secrets 作用域隔离用）：
+    # 不要给它配 required reviewers，否则每次部署需人工批准。
     environment: pages-build
     env:
       # Pages 项目站点前缀：客户端 bundle（SW 注册、manifest、CSP meta）构建时内联
@@ -52,7 +49,7 @@ jobs:
       - name: 安装 Bun
         uses: oven-sh/setup-bun@v2
         with:
-          # 与本地验证及 vercel.json 的 bunVersion 对齐，避免 latest 漂移
+          # 与本地验证一致，避免 latest 漂移
           bun-version: 1.4.5
 
       - name: 缓存 Bun 依赖
@@ -78,6 +75,8 @@ jobs:
         run: bun run build
 
       # 静态托管无法下发 Service-Worker-Allowed：SW 必须位于作用域根目录，
+      # scope 才能覆盖整站。Serwist route 的产物复制到 out 根（注册端按 basePath 感知）。
+      - name: SW 副本放站点根
         run: |
           cp out/service-worker/sw.js out/sw.js
           cp out/service-worker/sw.js.map out/sw.js.map
