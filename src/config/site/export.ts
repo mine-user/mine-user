@@ -34,5 +34,12 @@ export const SITE_BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
  * （client-qq-music.ts / client-qq-vkey.ts，游客态）。
  * 主站 / 本地为空串（保持同源动态路由）。支付下单、留言等需要密钥与
  * 服务端状态的能力无法静态自建（见 docs/github-pages-deploy.md）。
+ *
+ * 信号用 IS_PAGES_DEPLOY（NEXT_PUBLIC_SITE_DEPLOY 内联，客户端可见）而非
+ * SITE_BASE_PATH 非空：自定义域名部署后 basePath 为空串，旧判据会让
+ * Pages 构建误走主站同源 API 分支（GET /api/music/playlist 在静态托管上
+ * 404）。前缀值本身仍由 SITE_BASE_PATH 派生（子路径部署时保留 /<repo>/api）。
  */
-export const STATIC_API_PREFIX = SITE_BASE_PATH ? `${SITE_BASE_PATH}/api` : '';
+export const STATIC_API_PREFIX = IS_PAGES_DEPLOY
+  ? `${SITE_BASE_PATH}/api`
+  : '';
