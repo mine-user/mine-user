@@ -1,9 +1,27 @@
+
 'use client';
 
 import { SerwistProvider } from '@serwist/turbopack/react';
 import { useEffect, type ReactNode } from 'react';
 
-import { SITE_BASE_PATH, SITE_PWA } from '@/config/site';
+import { IS_PAGES_DEPLOY, SITE_BASE_PATH, SITE_PWA } from '@/config/site';
+
+/**
+ * 部署形态对应的 SW 脚本地址：
+ * - GitHub Pages 静态导出（IS_PAGES_DEPLOY）：注册站点根的副本
+ *   （out/sw.js，由 CI 从 out/service-worker/sw.js 复制）。Serwist route
+ *   产物位于 /service-worker/，静态托管会剥离其 Service-Worker-Allowed: /
+ *   响应头，浏览器据此把该脚本的最大作用域限制为 /service-worker/，注册
+ *   scope '/' 必然被拒（SecurityError）。副本位于站点根，作用域不受限。
+ *   信号用 IS_PAGES_DEPLOY（NEXT_PUBLIC_SITE_DEPLOY 内联，客户端/服务端
+ *   同值）：NEXT_STATIC_EXPORT 不会内联进客户端 bundle，客户端侧不可用。
+ * - 主站 / 本地（Vercel，可自定义响应头）：保持 Serwist route 的
+ *   SITE_PWA.swUrl，由 next.config headers() 下发 Service-Worker-Allowed。
+ */
+const swScriptUrl = IS_PAGES_DEPLOY
+  ? `${SITE_BASE_PATH}${SITE_PWA.staticExportSwUrl}`
+  : SITE_PWA.swUrl;
+const swScope = IS_PAGES_DEPLOY ? `${SITE_BASE_PATH}/` : SITE_PWA.scope;
 
 /**
  * 迁移清理：旧版本把 SW 注册在 /sw.js，上一版在 /serwist/sw.js，旧地址不再提供脚本后
@@ -59,14 +77,14 @@ export function PwaRegistration({ children }: { children: ReactNode }) {
   return (
     // GitHub Pages 版：SW 副本放在站点根（out/sw.js，由 CI 复制），scope 即最大合法
     // scope —— 静态托管无法下发 Service-Worker-Allowed，SW 必须位于作用域根目录。
-    // 主站 / 本地（SITE_BASE_PATH 为空串）保持 SITE_PWA 原值。
+    // 主站 / 本地（IS_PAGES_DEPLOY 为 false）保持 SITE_PWA 原值。
     <SerwistProvider
-      swUrl={SITE_BASE_PATH ? `${SITE_BASE_PATH}/sw.js` : SITE_PWA.swUrl}
+      swUrl={swScriptUrl}
       disable={!isProduction}
       cacheOnNavigation={SITE_PWA.cacheOnNavigation}
       reloadOnOnline={SITE_PWA.reloadOnOnline}
       options={{
-        scope: SITE_BASE_PATH ? `${SITE_BASE_PATH}/` : SITE_PWA.scope,
+        scope: swScope,
         updateViaCache: SITE_PWA.updateViaCache,
       }}
     >
