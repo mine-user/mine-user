@@ -47,11 +47,13 @@ jobs:
     env:
       # 开启 next.config.ts 的静态导出开关（output: 'export' + basePath + trailingSlash）
       NEXT_STATIC_EXPORT: '1'
+      # 部署形态信号（客户端可见）：NEXT_STATIC_EXPORT 不是 NEXT_PUBLIC_*，
+      # 不会内联进客户端 bundle；客户端侧的形态判断（SW 注册走站点根副本）
+      # 用本变量，见 src/config/site/export.ts 的 SITE_DEPLOY。
+      NEXT_PUBLIC_SITE_DEPLOY: pages
       # 站点通过仓库根目录 CNAME 绑定自定义域名 www.zhang-wentao.tech，
       # 正式地址为域名根路径，不带 /<repo>/ 前缀 —— basePath 必须为空串，
       # 否则构建产物内的链接都会多出 /mine-user.github.io/ 一段。
-      # （Pages 默认地址 owner.github.io/<repo>/ 绑定域名后会重定向到正式域名，
-      # 不再单独维护；NEXT_PUBLIC_BASE_PATH 仍可显式覆盖用于子路径部署。）
       NEXT_PUBLIC_BASE_PATH: ''
       # 用提交号作为 BUILD_ID（next.config.ts 已支持），便于把线上版本与提交对应
       BUILD_ID: ${{ github.sha }}
