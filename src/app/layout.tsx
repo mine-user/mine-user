@@ -7,7 +7,8 @@ import { HeadScripts } from '@/components/head-scripts';
 import { SiteInteractionGuard } from '@/components/site-interaction/guard';
 import { SitePreloader } from '@/components/site-preloader';
 import { qqSharingMeta, siteMetadata, siteViewport, structuredData } from '@/config/seo/metadata';
-import { SITE_ANALYTICS_URL, SITE_BASE_PATH, SITE_LANG } from '@/config/site';
+import { SITE_ANALYTICS_URL, SITE_LANG } from '@/config/site';
+import { IS_PAGES_DEPLOY } from '@/config/site/export';
 import { buildPageCsp } from '@/lib/csp';
 
 import './globals.css';
