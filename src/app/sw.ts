@@ -1,3 +1,4 @@
+
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
 
@@ -46,6 +47,15 @@ const serwist = new Serwist({
         sameOrigin &&
         pathname.startsWith(`${__BASE_PATH__}${SITE_PWA.apiPrefix}`) &&
         !pathname.endsWith('.json'),
+      handler: new NetworkOnly(),
+    },
+    // 统计脚本与上报接口（script.js / recorder.js / /api/event 等）直连网络：
+    // defaultCache 末尾的「所有跨域请求」规则用 NetworkFirst，统计服务网络抖动时
+    // SW 会抛 no-response 未捕获错误（FetchEvent ... network error response），
+    // 且缓存第三方脚本无离线价值。直连后失败由浏览器自行处理，不再有 SW 报错。
+    {
+      matcher: ({ url, sameOrigin }) =>
+        !sameOrigin && SITE_PWA.analyticsHostnames.includes(url.hostname),
       handler: new NetworkOnly(),
     },
     ...defaultCache,
