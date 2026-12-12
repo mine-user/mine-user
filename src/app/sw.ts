@@ -18,7 +18,7 @@ declare const self: ServiceWorkerGlobalScope;
 
 // —— 构建期注入的部署常量（由 service-worker/[path]/route.ts 的 esbuild define 提供）——
 // SW 由 esbuild 单独编译，process.env 不会注入，须以 define 写进产物：
-// 主站（Vercel）构建为空串；GitHub Pages 版为 /<repo>。
+// CI 注入空串（自定义域名无前缀）；未注入时仅静态导出才按仓库名推导。
 declare const __BASE_PATH__: string;
 
 const serwist = new Serwist({
