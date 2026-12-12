@@ -9,6 +9,18 @@
 export const IS_STATIC_EXPORT = process.env.NEXT_STATIC_EXPORT === '1';
 
 /**
+ * 部署形态（客户端可见）。NEXT_STATIC_EXPORT 不是 NEXT_PUBLIC_* 变量，
+ * 不会内联进客户端 bundle（客户端求值为 undefined），因此客户端侧的
+ * 形态判断必须用本信号：CI 的 Pages 构建注入 NEXT_PUBLIC_SITE_DEPLOY=pages，
+ * Vercel / 本地构建不注入（空串）。与 IS_STATIC_EXPORT 服务端判定等价，
+ * 但客户端与服务端求值一致，避免 hydration 分支漂移。
+ */
+export const SITE_DEPLOY = process.env.NEXT_PUBLIC_SITE_DEPLOY ?? '';
+
+/** 是否 GitHub Pages 静态导出部署（客户端 / 服务端同值） */
+export const IS_PAGES_DEPLOY = SITE_DEPLOY === 'pages';
+
+/**
  * GitHub Pages 项目站点前缀（如 /mine-user）；主站与本地构建为空串。
  * 必须读 NEXT_PUBLIC_* 变量：客户端 bundle 只内联 NEXT_PUBLIC_*，
  * CI 会同时设置 NEXT_STATIC_EXPORT 与 NEXT_PUBLIC_BASE_PATH。
