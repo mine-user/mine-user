@@ -17,8 +17,9 @@ const allowedDevOrigins = (process.env.NEXT_ALLOWED_DEV_ORIGINS ?? '')
 // 仅在 CI（NEXT_STATIC_EXPORT=1，见 .github/workflows/main.yml）时启用 output: 'export'：
 // GitHub Pages 只能托管静态文件，需要把站点导出为纯 HTML/静态资源。
 // Vercel / 本地 dev 与 build 不受影响（开关默认关闭）。
-// basePath 取 GITHUB_REPOSITORY 的仓库名段（owner/repo → /repo），
-// 对应 Pages 项目站点 URL https://owner.github.io/repo/；可用 NEXT_PUBLIC_BASE_PATH 显式覆盖。
+// 站点通过仓库根目录 CNAME（www.zhang-wentao.tech）绑定自定义域名，
+// 正式地址无 /<repo>/ 前缀，CI 注入 NEXT_PUBLIC_BASE_PATH=''；该变量
+// 仍可显式覆盖（客户端 bundle 内联用，如临时验证子路径部署）。
 const IS_STATIC_EXPORT = process.env.NEXT_STATIC_EXPORT === '1';
 const githubPagesBasePath = process.env.NEXT_PUBLIC_BASE_PATH
   ?? (process.env.GITHUB_REPOSITORY
