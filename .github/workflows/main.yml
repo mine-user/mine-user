@@ -47,8 +47,12 @@ jobs:
     env:
       # 开启 next.config.ts 的静态导出开关（output: 'export' + basePath + trailingSlash）
       NEXT_STATIC_EXPORT: '1'
-      # Pages 项目站点前缀：客户端 bundle（SW 注册、manifest、CSP meta）构建时内联
-      NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      # 站点通过仓库根目录 CNAME 绑定自定义域名 www.zhang-wentao.tech，
+      # 正式地址为域名根路径，不带 /<repo>/ 前缀 —— basePath 必须为空串，
+      # 否则构建产物内的链接都会多出 /mine-user.github.io/ 一段。
+      # （Pages 默认地址 owner.github.io/<repo>/ 绑定域名后会重定向到正式域名，
+      # 不再单独维护；NEXT_PUBLIC_BASE_PATH 仍可显式覆盖用于子路径部署。）
+      NEXT_PUBLIC_BASE_PATH: ''
       # 用提交号作为 BUILD_ID（next.config.ts 已支持），便于把线上版本与提交对应
       BUILD_ID: ${{ github.sha }}
       # —— 捐赠渠道开关：generate-static-api.ts 只输出「是否已配置」的布尔
