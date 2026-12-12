@@ -33,7 +33,7 @@ export default function RootLayout({
             以 SITE_BASE_PATH（NEXT_PUBLIC_*，客户端同值）作部署信号，避免
             服务端/客户端求值不一致导致 hydration 后 meta 被移除。
             API 全部同源（Pages 版走构建期预生成的静态 JSON），无需放行跨域。 */}
-        {SITE_BASE_PATH && (
+          {IS_PAGES_DEPLOY && (
           <meta
             httpEquiv="Content-Security-Policy"
             content={buildPageCsp({ allowUpgradeInsecureRequests: true })}
