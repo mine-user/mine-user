@@ -1,4 +1,11 @@
+
 import { SITE_ANALYTICS_URL } from './analytics';
+
+/**
+ * 统计服务主机名（从 SITE_ANALYTICS_URL 解析）。SW 由 esbuild 单独编译、
+ * 不能用路径别名，src/app/sw.ts 通过相对路径引用本文件消费此清单。
+ */
+const ANALYTICS_HOSTNAME = new URL(SITE_ANALYTICS_URL).hostname;
 
 /**
  * PWA / Service Worker 配置：路径、主题色、注册行为、生命周期与 SW CSP 白名单。
@@ -50,6 +57,15 @@ export const SITE_PWA = {
   clientsClaim: true,
   navigationPreload: true,
   apiPrefix: '/api/',
+
+  /**
+   * 统计服务主机名清单：src/app/sw.ts 据此把这些域名的跨域请求设为
+   * NetworkOnly。defaultCache 末尾的「所有跨域请求」规则用 NetworkFirst，
+   * 统计脚本（script.js / recorder.js / /api/event 上报）网络抖动时 SW 会
+   * 抛 no-response 未捕获错误且缓存第三方脚本无离线价值；直连网络后失败
+   * 由浏览器自行处理，控制台不再有 SW 报错。
+   */
+  analyticsHostnames: [ANALYTICS_HOSTNAME],
 
   /**
    * CSP 跨域白名单的单一数据源：next.config.ts 据此分别生成页面 CSP 与 SW CSP，
