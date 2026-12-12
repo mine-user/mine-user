@@ -9,8 +9,8 @@ const revision = process.env.BUILD_ID ?? randomUUID();
 
 // —— 部署常量注入（esbuild define，见 sw.ts 顶部的 declare）——
 // SW 由 esbuild 单独编译、读不到 process.env，须在编译期写进产物：
-// GitHub Pages 版（NEXT_STATIC_EXPORT=1）注入 basePath；主站 / 本地构建为空串。
-// NEXT_PUBLIC_BASE_PATH 可显式覆盖。
+// CI 注入 NEXT_PUBLIC_BASE_PATH=''（自定义域名无前缀，basePath 为空串）；
+// 未注入时仅静态导出（NEXT_STATIC_EXPORT=1）才按 GITHUB_REPOSITORY 推导。
 const isStaticExport = process.env.NEXT_STATIC_EXPORT === '1';
 const basePath =
   process.env.NEXT_PUBLIC_BASE_PATH ??
